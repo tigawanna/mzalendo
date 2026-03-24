@@ -7,6 +7,7 @@ import {
 } from "@/data-access-layer/kitchen/kitchen-profile";
 import { queryKeyPrefixes } from "@/data-access-layer/query-keys";
 import { authClient } from "@/lib/better-auth/client";
+import { unwrapUnknownError } from "@/utils/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
@@ -77,12 +78,12 @@ export function useKitchenOnboarding() {
       });
       if (setActiveorgError) {
         toast.error("Failed to set active organization", {
-          description: String(setActiveorgError),
+          description: unwrapUnknownError(setActiveorgError).message,
         });
       }
-      qc.invalidateQueries(viewerqueryOptions);
-      qc.invalidateQueries({ queryKey: [queryKeyPrefixes.organizations, "active"] });
-      router.invalidate();
+      void qc.invalidateQueries(viewerqueryOptions);
+      void qc.invalidateQueries({ queryKey: [queryKeyPrefixes.organizations, "active"] });
+      void router.invalidate();
       setState((prev) => ({
         ...prev,
         basics: data,
@@ -153,12 +154,12 @@ export function useKitchenOnboarding() {
 
   const finishOnboarding = () => {
     if (state.organizationId) {
-      navigate({
+      void navigate({
         to: "/kitchens/$kitchenId",
         params: { kitchenId: state.organizationId },
       });
     } else {
-      navigate({ to: "/kitchens" });
+      void navigate({ to: "/kitchens" });
     }
   };
 

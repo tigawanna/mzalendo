@@ -19,7 +19,6 @@ import {
   verification,
 } from "@api/db/schema";
 
-type TableName = keyof typeof tables;
 const tables = {
   account,
   apikey,
@@ -137,6 +136,10 @@ export const crudRoute = new Hono()
   .post("/:table", async (c) => {
     const tableName = c.req.param("table");
     const raw = await c.req.json();
+    const parsedBody = createBodySchema.safeParse(raw);
+    if (!parsedBody.success) {
+      return c.json({ error: "Invalid body", issues: parsedBody.error.issues }, 400);
+    }
     const config = getCrudTable(tableName);
     if (!config) {
       return c.json({ error: "Table not found", table: tableName }, 404);
@@ -145,7 +148,7 @@ export const crudRoute = new Hono()
     try {
       const result = await db
         .insert(config.table as any)
-        .values(raw as any)
+        .values(parsedBody.data as any)
         .returning();
       const item = Array.isArray(result) ? result[0] : null;
       return c.json({ item }, 201);
@@ -157,6 +160,10 @@ export const crudRoute = new Hono()
     const tableName = c.req.param("table");
     const id = c.req.param("id");
     const raw = await c.req.json();
+    const parsedBody = updateBodySchema.safeParse(raw);
+    if (!parsedBody.success) {
+      return c.json({ error: "Invalid body", issues: parsedBody.error.issues }, 400);
+    }
     const config = getCrudTable(tableName);
     if (!config) {
       return c.json({ error: "Table not found", table: tableName }, 404);
@@ -165,7 +172,7 @@ export const crudRoute = new Hono()
     try {
       const result = await db
         .update(config.table as any)
-        .set(raw as any)
+        .set(parsedBody.data as any)
         .where((config.table as any).id.eq(id))
         .returning();
       const item = Array.isArray(result) ? result[0] : null;

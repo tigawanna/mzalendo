@@ -17,7 +17,7 @@ interface SidebarLinksProps {
 }
 
 export function SidebarLinks({ links, isNested = false }: SidebarLinksProps) {
-  const { state, open } = useSidebar();
+  const { state } = useSidebar();
   const showTooltips = state === "collapsed";
 
   if (links.length === 0) {

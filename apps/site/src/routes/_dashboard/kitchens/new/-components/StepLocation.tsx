@@ -94,7 +94,7 @@ export function StepLocation({ onSubmit, onBack, isPending, initialData }: StepL
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        form.handleSubmit();
+        void form.handleSubmit();
       }}
       className="space-y-4"
     >

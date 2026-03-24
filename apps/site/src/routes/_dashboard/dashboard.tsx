@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_dashboard/dashboard")({
 });
 
 function RouteComponent() {
-  const { data, error } = useSuspenseQuery({
+  const { data } = useSuspenseQuery({
     queryKey: ["multi-session"],
     queryFn: async () => {
       const { data, error } = await authClient.multiSession.listDeviceSessions();
@@ -24,7 +24,7 @@ function RouteComponent() {
       return data;
     },
     onSuccess: (data, variables, onMutResult, ctx) => {
-      ctx.client.invalidateQueries({ queryKey: ["multi-session"] });
+      void ctx.client.invalidateQueries({ queryKey: ["multi-session"] });
     },
   });
   return (

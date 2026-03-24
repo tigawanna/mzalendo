@@ -25,7 +25,6 @@ import { CreateOrg } from "@/routes/_dashboard/kitchens/-components/OrgDialogs";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 
 export function OrgSwitcher() {
   const { isMobile } = useSidebar();
@@ -33,7 +32,6 @@ export function OrgSwitcher() {
   const { data: session } = authClient.useSession();
   const userRole = session?.user?.role || "manager";
   const isAdmin = userRole === "admin";
-  const [createOrgOpen, setCreateOrgOpen] = useState(false);
 
   const { data: activeOrganization, isPending } = authClient.useActiveOrganization();
   const switchOrgMutation = useMutation(setActiveOrganizationMutationOptions);
@@ -180,7 +178,7 @@ export function OrgSwitcher() {
             ))}
             <DropdownMenuSeparator />
             {isAdmin ? (
-              <DropdownMenuItem onClick={() => setCreateOrgOpen(true)} className="gap-2 p-2">
+              <DropdownMenuItem className="gap-2 p-2">
                 <div className="flex w-full justify-center gap-2">
                   <CreateOrg
                     trigger={

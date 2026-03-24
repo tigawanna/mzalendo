@@ -4,10 +4,5 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  lint: {
-    options: { typeAware: true, typeCheck: true },
-    rules: {
-      "typescript/restrict-template-expressions": "off",
-    },
-  },
+  lint: { options: { typeAware: true, typeCheck: true } },
 });

@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { authClient, userRoles } from "@/lib/better-auth/client";
+import { authClient } from "@/lib/better-auth/client";
 import { unwrapUnknownError } from "@/utils/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ban, Key, Loader2, Shield, Trash2, UserCog, UserMinus, Users } from "lucide-react";
@@ -71,7 +71,7 @@ export function UserActionsDialog({
     },
     onSuccess: () => {
       toast.success("Member removed from organization");
-      queryClient.invalidateQueries({ queryKey: ["organizations"] });
+      void queryClient.invalidateQueries({ queryKey: ["organizations"] });
       onSuccess?.();
       onOpenChange(false);
     },
@@ -94,7 +94,7 @@ export function UserActionsDialog({
     },
     onSuccess: () => {
       toast.success("Member role updated");
-      queryClient.invalidateQueries({ queryKey: ["organizations"] });
+      void queryClient.invalidateQueries({ queryKey: ["organizations"] });
       onSuccess?.();
       onOpenChange(false);
     },
@@ -117,7 +117,7 @@ export function UserActionsDialog({
     },
     onSuccess: () => {
       toast.success("User updated");
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
       onSuccess?.();
       onOpenChange(false);
     },
@@ -139,7 +139,7 @@ export function UserActionsDialog({
     },
     onSuccess: () => {
       toast.success("User role updated");
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
       onSuccess?.();
       onOpenChange(false);
     },
@@ -183,7 +183,7 @@ export function UserActionsDialog({
     },
     onSuccess: () => {
       toast.success("User banned");
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
       onSuccess?.();
       onOpenChange(false);
     },
@@ -204,7 +204,7 @@ export function UserActionsDialog({
     },
     onSuccess: () => {
       toast.success("User unbanned");
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
       onSuccess?.();
       onOpenChange(false);
     },
@@ -225,7 +225,7 @@ export function UserActionsDialog({
     },
     onSuccess: () => {
       toast.success("User removed");
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      void queryClient.invalidateQueries({ queryKey: ["users"] });
       onSuccess?.();
       onOpenChange(false);
     },

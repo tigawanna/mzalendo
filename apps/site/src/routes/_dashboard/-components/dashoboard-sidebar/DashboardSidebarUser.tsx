@@ -71,7 +71,7 @@ export function DashboardSidebarUser() {
         });
         await router.invalidate();
         await qc.fetchQuery(viewerqueryOptions);
-        tsrNavigate({ to: location.pathname });
+        void tsrNavigate({ to: location.pathname });
       },
       onError: (error) => {
         toast.error("Failed to switch account", { description: error.message });
@@ -160,15 +160,15 @@ export function DashboardSidebarUser() {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuItem
-                onClick={() =>
-                  tsrNavigate({
+                onClick={() => {
+                  void tsrNavigate({
                     to: "/auth",
                     search: {
                       returnTo: location.pathname || "/dashboard",
                       useAnotherAccount: true,
                     },
-                  })
-                }
+                  });
+                }}
               >
                 <UserPlus className="size-4" />
                 Use another account
@@ -202,7 +202,7 @@ export function DashboardSidebarUser() {
             <DropdownMenuItem
               onClick={() => {
                 logoutMutation.mutate();
-                tsrNavigate({ to: "/auth", search: { returnTo: "/" } });
+                void tsrNavigate({ to: "/auth", search: { returnTo: "/" } });
               }}
             >
               <LogOut />

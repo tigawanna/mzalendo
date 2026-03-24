@@ -3,7 +3,7 @@ import { useTheme } from "@/lib/tanstack/router/use-theme";
 import { Sun, Moon } from "lucide-react";
 interface DashboardThemeProps {}
 
-export function DashboardTheme({}: DashboardThemeProps) {
+export function DashboardTheme(_props: DashboardThemeProps) {
   const { theme, updateTheme } = useTheme();
   const { state } = useSidebar();
 

@@ -69,21 +69,6 @@ function buildPaginatedResponse<T>({
   };
 }
 
-function buildOrderBy({
-  sortBy,
-  sortOrder,
-  columnMap,
-  defaultColumn,
-}: {
-  sortBy?: string;
-  sortOrder?: string;
-  columnMap?: Record<string, any>;
-  defaultColumn: any;
-}) {
-  const column = sortBy && columnMap?.[sortBy] ? columnMap[sortBy] : defaultColumn;
-  return sortOrder === "asc" ? column.asc() : column.desc();
-}
-
 export const kitchenRoute = new Hono()
   .post("/claim-owner", async (c) => {
     const session = await auth.api.getSession({
@@ -208,14 +193,7 @@ export const kitchenRoute = new Hono()
     }
   })
   .get("/cuisines", async (c) => {
-    const {
-      page = 1,
-      perPage = 30,
-      searchTerm,
-      searchOn,
-      sortBy,
-      sortOrder = "asc",
-    } = c.req.query();
+    const { page = 1, perPage = 30 } = c.req.query();
     const pageNum = parseInt(page as string) || 1;
     const perPageNum = parseInt(perPage as string) || 30;
     const offset = calculateOffset(pageNum, perPageNum);
@@ -237,7 +215,7 @@ export const kitchenRoute = new Hono()
   })
   .get("/profile/:kitchenId/cuisines", async (c) => {
     const kitchenId = c.req.param("kitchenId");
-    const { page = 1, perPage = 30, searchTerm, sortOrder = "asc" } = c.req.query();
+    const { page = 1, perPage = 30 } = c.req.query();
     const pageNum = parseInt(page as string) || 1;
     const perPageNum = parseInt(perPage as string) || 30;
     const offset = calculateOffset(pageNum, perPageNum);

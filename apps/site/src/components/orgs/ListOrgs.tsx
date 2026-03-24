@@ -4,7 +4,7 @@ import { AsyncSelect } from "../custom-ui/AsyncSelect";
 
 interface ListOrgsProps {}
 
-export function ListOrgs({}: ListOrgsProps) {
+export function ListOrgs(_props: ListOrgsProps) {
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const usersQueryOptions = userOrgsQueryOptions({});
   return (
