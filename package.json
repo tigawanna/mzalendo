@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "vp run -r build",
-    "dev": "vp run -r dev",
+    "dev": "turbo dev",
     "lint": "vp lint .",
     "lint:fix": "vp lint --fix .",
     "format": "vp fmt .",
@@ -13,9 +13,9 @@
     "quality:fix": "vp lint --fix . && vp fmt .",
     "prepare": "vp config"
   },
-  "dependencies": {},
   "devDependencies": {
     "site": "^2.60.4",
+    "turbo": "^2.8.20",
     "typescript": "5.9.2",
     "vite-plus": "catalog:"
   },

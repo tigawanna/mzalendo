@@ -10,6 +10,11 @@ const config = defineConfig({
   server: {
     host: "::",
   },
+  ssr: {
+    optimizeDeps: {
+      exclude: ["@tanstack/devtools-utils", "@tanstack/pacer-devtools", "solid-js", "solid-js/web"],
+    },
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
