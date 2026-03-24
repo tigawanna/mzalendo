@@ -22,7 +22,7 @@ export type WhereClause = {
 };
 
 export function parseWhereWithHandlers<T extends WhereClause>(
-  whereExression?: BasicExpression<boolean>  ,
+  whereExression?: BasicExpression<boolean>,
 ) {
   const where = parseWhereExpression<T>(whereExression, {
     handlers: {
