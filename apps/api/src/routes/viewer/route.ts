@@ -36,5 +36,3 @@ export const viewerRoute = new Hono()
     });
     return c.json(result);
   });
-
-

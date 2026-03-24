@@ -39,11 +39,11 @@ This monorepo builds **Mzalendo**, a **civic education platform for Kenya** (war
 
 ### Better Auth — suggested plugins
 
-| Plugin | Role in Mzalendo |
-| ------ | ----------------- |
-| Core + **Google** provider | Primary sign-in path |
-| `admin` (if used) | Moderation dashboard, user bans |
-| `bearer` / `openAPI` | Optional API clients and docs |
+| Plugin                     | Role in Mzalendo                |
+| -------------------------- | ------------------------------- |
+| Core + **Google** provider | Primary sign-in path            |
+| `admin` (if used)          | Moderation dashboard, user bans |
+| `bearer` / `openAPI`       | Optional API clients and docs   |
 
 ### Roles (illustrative)
 
@@ -238,11 +238,11 @@ Domain routes under `src/routes/` (and shared `src/lib/`, `src/db/`) with **Hono
 
 Logging, Redis cache, S3-compatible storage, and mail remain valid patterns:
 
-| Cache target | TTL (example) | Key idea |
-| ------------ | ------------- | -------- |
-| Ward detail | 5–15 min | `['ward', id]` |
-| Resolve(lat,lng) quantized | 1–5 min | bucket coordinates to reduce cache cardinality |
-| County list | 1 h | `['counties']` |
+| Cache target               | TTL (example) | Key idea                                       |
+| -------------------------- | ------------- | ---------------------------------------------- |
+| Ward detail                | 5–15 min      | `['ward', id]`                                 |
+| Resolve(lat,lng) quantized | 1–5 min       | bucket coordinates to reduce cache cardinality |
+| County list                | 1 h           | `['counties']`                                 |
 
 **Email** is optional for MVP (no magic-link login); use for **admin notifications** (new proposal) if desired.
 
@@ -317,11 +317,11 @@ EMAIL_FROM=Mzalendo <hello@mzalendo.app>
 
 ## Production notes
 
-| Concern | Suggestion |
-| ------- | ---------- |
-| Database | Neon, Supabase, RDS, or self-hosted Postgres with PostGIS |
-| API hosting | Railway, Render, Fly.io, or any Node-capable host |
-| Frontend | Vercel, Cloudflare Pages, or static + edge |
-| Cache | Upstash Redis or managed Redis |
+| Concern     | Suggestion                                                |
+| ----------- | --------------------------------------------------------- |
+| Database    | Neon, Supabase, RDS, or self-hosted Postgres with PostGIS |
+| API hosting | Railway, Render, Fly.io, or any Node-capable host         |
+| Frontend    | Vercel, Cloudflare Pages, or static + edge                |
+| Cache       | Upstash Redis or managed Redis                            |
 
 For licensing and attribution of boundary datasets, document sources in the product and in `VISION.md` companion pages as you ingest data.

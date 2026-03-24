@@ -4,9 +4,7 @@ import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingCompo
 import { RouterErrorComponent } from "@/lib/tanstack/router/routerErrorComponent";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { DashboardLayout } from "./-components/dashoboard-sidebar/DashboardLayout";
-import {
-  getDashboardRoutes
-} from "./-components/dashoboard-sidebar/dashboard_routes";
+import { getDashboardRoutes } from "./-components/dashoboard-sidebar/dashboard_routes";
 import { viewerMiddleware } from "@/data-access-layer/auth/viewer";
 
 export const Route = createFileRoute("/_dashboard")({

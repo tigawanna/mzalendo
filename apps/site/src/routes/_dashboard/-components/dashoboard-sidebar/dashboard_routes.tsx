@@ -10,12 +10,14 @@ export const dashboard_routes = [
   { title: "Admin", href: "/admin", icon: Shield },
 ] satisfies SidebarItem[];
 
-
 export const getDashboardRoutes = (hasKitchen: boolean) => {
-const routes = dashboard_routes;
-if (hasKitchen) {
-  routes.splice(routes.findIndex(r => r.href === "/profile"), 1);
-  routes.unshift({ title: "My Kitchens", href: "/kitchens", icon: ChefHat });
-}
-return routes satisfies SidebarItem[];
+  const routes = dashboard_routes;
+  if (hasKitchen) {
+    routes.splice(
+      routes.findIndex((r) => r.href === "/profile"),
+      1,
+    );
+    routes.unshift({ title: "My Kitchens", href: "/kitchens", icon: ChefHat });
+  }
+  return routes satisfies SidebarItem[];
 };

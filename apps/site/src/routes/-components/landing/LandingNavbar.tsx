@@ -37,7 +37,8 @@ export function LandingNavbar() {
       <div className="container flex h-16 items-center justify-between">
         <Link
           to="/"
-          className="font-serif text-2xl tracking-tight text-base-100 dark:text-base-content">
+          className="font-serif text-2xl tracking-tight text-base-100 dark:text-base-content"
+        >
           mzalendo<span className="text-primary">.</span>
         </Link>
 
@@ -46,14 +47,16 @@ export function LandingNavbar() {
             <a
               key={item.label}
               href={item.href}
-              className="text-sm text-base-100/70 transition-colors hover:text-base-100 dark:text-base-content/70 dark:hover:text-base-content">
+              className="text-sm text-base-100/70 transition-colors hover:text-base-100 dark:text-base-content/70 dark:hover:text-base-content"
+            >
               {item.label}
             </a>
           ))}
           <button
             onClick={toggleTheme}
             className="rounded-full p-2 text-base-100/70 transition-colors hover:text-base-100 dark:text-base-content/70 dark:hover:text-base-content"
-            aria-label="Toggle theme">
+            aria-label="Toggle theme"
+          >
             {theme === "light" ? <Moon className="size-4" /> : <Sun className="size-4" />}
           </button>
           <Link to="/auth/signup" search={{ returnTo: "/kitchens/new" }}>
@@ -68,7 +71,8 @@ export function LandingNavbar() {
                   Get Started
                 </Button>
               </Link>
-            }>
+            }
+          >
             <DashboardLink />
           </Suspense>
         </div>
@@ -77,13 +81,15 @@ export function LandingNavbar() {
           <button
             onClick={toggleTheme}
             className="rounded-full p-2 text-base-100/70 transition-colors hover:text-base-100 dark:text-base-content/70 dark:hover:text-base-content"
-            aria-label="Toggle theme">
+            aria-label="Toggle theme"
+          >
             {theme === "light" ? <Moon className="size-4" /> : <Sun className="size-4" />}
           </button>
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             className="text-base-100 dark:text-base-content"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}>
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
@@ -96,14 +102,16 @@ export function LandingNavbar() {
               key={item.label}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="block text-base-100/70 transition-colors hover:text-base-100 dark:text-base-content/70 dark:hover:text-base-content">
+              className="block text-base-100/70 transition-colors hover:text-base-100 dark:text-base-content/70 dark:hover:text-base-content"
+            >
               {item.label}
             </a>
           ))}
           <Link
             to="/auth/signup"
             search={{ returnTo: "/kitchens/new/wizard" }}
-            onClick={() => setMobileOpen(false)}>
+            onClick={() => setMobileOpen(false)}
+          >
             <Button variant="outline" className="w-full rounded-full">
               Start Your Kitchen
             </Button>

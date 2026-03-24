@@ -34,9 +34,15 @@ export const kitchenProfile = pgTable(
     neighborhood: text("neighborhood"),
     deliveryRadiusKm: decimal("delivery_radius_km", { precision: 5, scale: 2 }),
     isOpen: boolean("is_open").default(false).notNull(),
-    operatingHours: jsonb("operating_hours").$type<
-      Partial<Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", { opensAt: string; closesAt: string }>>
-    >(),
+    operatingHours:
+      jsonb("operating_hours").$type<
+        Partial<
+          Record<
+            "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun",
+            { opensAt: string; closesAt: string }
+          >
+        >
+      >(),
     coverImage: text("cover_image"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")

@@ -1,4 +1,3 @@
-
 import { authClient, BetterAuthSession } from "@/lib/better-auth/client";
 import { honoClient } from "@/lib/api/client";
 import { safeStringToUrl } from "@/utils/url";
@@ -16,8 +15,6 @@ export type TViewer = {
   session?: ViewerSession;
 };
 export type TViewerLoginPayload = { email: string; password: string };
-
-
 
 export const viewerqueryOptions = queryOptions({
   queryKey: ["viewer"],
@@ -51,12 +48,14 @@ export function useViewer() {
   } as const;
 }
 
-export const viewerMiddleware = createMiddleware()
-.server(async ({ next, request }) => {
+export const viewerMiddleware = createMiddleware().server(async ({ next, request }) => {
   const headers = getRequestHeaders();
-  const data = await honoClient.api.viewer.$get({}, {
-    headers,
-  });
+  const data = await honoClient.api.viewer.$get(
+    {},
+    {
+      headers,
+    },
+  );
   const json = await data.json();
   if (!data.ok || !json.user) {
     const returnTo = safeStringToUrl(request.url)?.pathname ?? "/";

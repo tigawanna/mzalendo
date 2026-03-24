@@ -2,12 +2,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-    Empty,
-    EmptyContent,
-    EmptyDescription,
-    EmptyHeader,
-    EmptyMedia,
-    EmptyTitle,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
 } from "@/components/ui/empty";
 import { fullOrganizationQueryOptions } from "@/data-access-layer/orgs/organisation-query-options";
 import { getRelativeTimeString } from "@/utils/date-helpers";
@@ -203,7 +203,8 @@ export function OrgDetails({ orgId }: OrgDetailsProps) {
                     to: `/kitchens/$kitchenId/staff`,
                     params: { kitchenId: org.id },
                   })
-                }>
+                }
+              >
                 View All
               </Button>
             </div>
@@ -213,7 +214,8 @@ export function OrgDetails({ orgId }: OrgDetailsProps) {
               {org.members.slice(0, 5).map((member) => (
                 <div
                   key={member?.id}
-                  className="hover:bg-muted/50 flex items-center justify-between rounded p-2">
+                  className="hover:bg-muted/50 flex items-center justify-between rounded p-2"
+                >
                   <div>
                     <p className="text-sm font-medium">{member?.userId ?? "Unknown"}</p>
                     <p className="text-muted-foreground text-xs">

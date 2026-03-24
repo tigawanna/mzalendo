@@ -102,24 +102,14 @@ export function StepLocation({ onSubmit, onBack, isPending, initialData }: StepL
         name="address"
         validators={{ onChange: z.string().min(3, "Address is required") }}
       >
-        {(f) => (
-          <f.TextField
-            label="Street Address"
-            placeholder="e.g. 123 Kenyatta Avenue"
-          />
-        )}
+        {(f) => <f.TextField label="Street Address" placeholder="e.g. 123 Kenyatta Avenue" />}
       </form.AppField>
 
       <form.AppField
         name="neighborhood"
         validators={{ onChange: z.string().min(2, "Neighborhood is required") }}
       >
-        {(f) => (
-          <f.TextField
-            label="Neighborhood"
-            placeholder="e.g. Westlands, Kilimani"
-          />
-        )}
+        {(f) => <f.TextField label="Neighborhood" placeholder="e.g. Westlands, Kilimani" />}
       </form.AppField>
 
       <form.AppField
@@ -158,15 +148,10 @@ export function StepLocation({ onSubmit, onBack, isPending, initialData }: StepL
               <div
                 key={day.value}
                 className={`flex items-center gap-3 rounded-lg border p-3 transition-colors ${
-                  isEnabled
-                    ? "border-primary/30 bg-primary/5"
-                    : "border-border bg-muted/30"
+                  isEnabled ? "border-primary/30 bg-primary/5" : "border-border bg-muted/30"
                 }`}
               >
-                <Checkbox
-                  checked={isEnabled}
-                  onCheckedChange={() => toggleDay(day.value)}
-                />
+                <Checkbox checked={isEnabled} onCheckedChange={() => toggleDay(day.value)} />
                 <span className="w-10 text-sm font-medium">{day.short}</span>
 
                 {isEnabled ? (

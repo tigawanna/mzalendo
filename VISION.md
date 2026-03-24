@@ -34,11 +34,11 @@ Civic geography and representation are hard to navigate from scattered PDFs, Wik
 
 ## Target users
 
-| User | Needs |
-| ---- | ----- |
-| **Citizen / visitor** | Understand ward and representatives, compare areas, learn history and context without signing up. |
-| **Contributor** | Add a concise take on a leader, vote on others’ takes, suggest corrections to bad data—after Google sign-in. |
-| **Moderator / admin** | Review edit proposals and flagged content; approve or reject; keep the dataset trustworthy. |
+| User                  | Needs                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Citizen / visitor** | Understand ward and representatives, compare areas, learn history and context without signing up.            |
+| **Contributor**       | Add a concise take on a leader, vote on others’ takes, suggest corrections to bad data—after Google sign-in. |
+| **Moderator / admin** | Review edit proposals and flagged content; approve or reject; keep the dataset trustworthy.                  |
 
 ---
 
@@ -66,13 +66,13 @@ Civic geography and representation are hard to navigate from scattered PDFs, Wik
 
 ## Success metrics (examples)
 
-| Metric | Why it matters |
-| ------ | -------------- |
-| Successful ward resolutions from coordinates | Core “where am I?” loop works. |
-| Return visits without login | Public value is real. |
+| Metric                                       | Why it matters                      |
+| -------------------------------------------- | ----------------------------------- |
+| Successful ward resolutions from coordinates | Core “where am I?” loop works.      |
+| Return visits without login                  | Public value is real.               |
 | Submissions per active contributor (bounded) | Healthy participation without spam. |
-| Moderation queue time to decision | Trust in crowdsourcing. |
-| Data correction acceptance rate | Quality of community fixes. |
+| Moderation queue time to decision            | Trust in crowdsourcing.             |
+| Data correction acceptance rate              | Quality of community fixes.         |
 
 ---
 

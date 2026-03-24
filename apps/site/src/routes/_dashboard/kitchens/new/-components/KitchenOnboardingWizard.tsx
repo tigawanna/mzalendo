@@ -7,7 +7,10 @@ import { StepCuisines } from "./StepCuisines";
 import { StepLocation } from "./StepLocation";
 import { type OnboardingStep, useKitchenOnboarding } from "./useKitchenOnboarding";
 
-const STEP_CONFIG: Record<OnboardingStep, { title: string; description: string; icon: React.ReactNode }> = {
+const STEP_CONFIG: Record<
+  OnboardingStep,
+  { title: string; description: string; icon: React.ReactNode }
+> = {
   basics: {
     title: "Kitchen Identity",
     description: "Name your kitchen and tell customers about it",
@@ -111,9 +114,7 @@ function StepIndicator({ currentStep }: { currentStep: OnboardingStep }) {
           <div key={step} className="flex items-center gap-2">
             {index > 0 && (
               <div
-                className={`h-px w-8 transition-colors ${
-                  isCompleted ? "bg-primary" : "bg-border"
-                }`}
+                className={`h-px w-8 transition-colors ${isCompleted ? "bg-primary" : "bg-border"}`}
               />
             )}
             <div

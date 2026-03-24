@@ -39,7 +39,8 @@ export function KitchenHub() {
                   to: "/kitchens/$kitchenId",
                   params: { kitchenId: org.id },
                 })
-              }>
+              }
+            >
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -100,7 +101,8 @@ function CreateNewKitchenCard({ onNavigate }: { onNavigate: () => void }) {
   return (
     <Card
       className="border-dashed cursor-pointer transition-all hover:border-primary/50 hover:shadow-md"
-      onClick={onNavigate}>
+      onClick={onNavigate}
+    >
       <CardContent className="flex items-center justify-center gap-3 py-8">
         <div className="bg-primary/10 flex size-10 items-center justify-center rounded-full">
           <Plus className="text-primary size-5" />

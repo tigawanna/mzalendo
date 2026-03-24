@@ -88,9 +88,9 @@ pnpm exec turbo run build
 
 ## Vite+ equivalents (current setup)
 
-| Former (Turborepo) | Current (Vite+) |
-| ------------------ | ----------------- |
-| `turbo run build` | `vp run -r build` (via root `pnpm run build`) |
-| `turbo run dev` | `vp run -r dev` |
-| `turbo run check-types` | `vp run -r check-types` |
+| Former (Turborepo)                | Current (Vite+)                                         |
+| --------------------------------- | ------------------------------------------------------- |
+| `turbo run build`                 | `vp run -r build` (via root `pnpm run build`)           |
+| `turbo run dev`                   | `vp run -r dev`                                         |
+| `turbo run check-types`           | `vp run -r check-types`                                 |
 | `turbo run //#lint` + `//#format` | `vp check` (root `quality`) or `vp lint .` + `vp fmt .` |

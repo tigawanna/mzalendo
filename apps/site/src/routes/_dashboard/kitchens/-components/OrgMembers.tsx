@@ -59,14 +59,11 @@ interface StaffSearchParams extends Record<string, unknown> {
 
 import type { OrganizationMember } from "@/data-access-layer/orgs/organization-members-collection";
 
-const sortableColumns = createSortableColumns(
-  organizationMembersCollection,
-  [
-    { value: "createdAt", label: "Joined" },
-    { value: "role", label: "Role" },
-    { value: "userId", label: "User ID" },
-  ],
-) as any;
+const sortableColumns = createSortableColumns(organizationMembersCollection, [
+  { value: "createdAt", label: "Joined" },
+  { value: "role", label: "Role" },
+  { value: "userId", label: "User ID" },
+]) as any;
 
 export function OrgMembers({ orgId }: OrgMembersProps) {
   const qc = useQueryClient();
@@ -96,7 +93,9 @@ export function OrgMembers({ orgId }: OrgMembersProps) {
       const members: any = organizationMembersCollection;
       let dbQuery = q
         .from({ members })
-        .where(({ members: m }: any) => and(eq((m as any).organizationId, orgId), eq((m as any).page, page)));
+        .where(({ members: m }: any) =>
+          and(eq((m as any).organizationId, orgId), eq((m as any).page, page)),
+        );
 
       if (debouncedValue) {
         const searchTerm = `%${debouncedValue}%`;
@@ -106,7 +105,9 @@ export function OrgMembers({ orgId }: OrgMembersProps) {
       }
 
       if (search.filterField === "role" && search.filterValue) {
-        dbQuery = dbQuery.where(({ members: m }: any) => eq((m as any).role, search.filterValue as string));
+        dbQuery = dbQuery.where(({ members: m }: any) =>
+          eq((m as any).role, search.filterValue as string),
+        );
       }
 
       return dbQuery
@@ -132,7 +133,9 @@ export function OrgMembers({ orgId }: OrgMembersProps) {
       }
 
       if (search.filterField === "role" && search.filterValue) {
-        dbQuery = dbQuery.where(({ members: m }: any) => eq((m as any).role, search.filterValue as string));
+        dbQuery = dbQuery.where(({ members: m }: any) =>
+          eq((m as any).role, search.filterValue as string),
+        );
       }
 
       return dbQuery.select(({ members: m }: any) => ({ total: count((m as any).id) }));

@@ -1,15 +1,15 @@
 import { Button } from "@/components/ui/button";
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-    createOrganizationMutationOptions,
-    updateOrganizationMutationOptions,
+  createOrganizationMutationOptions,
+  updateOrganizationMutationOptions,
 } from "@/data-access-layer/orgs/organisation-query-options";
 import { useMutation } from "@tanstack/react-query";
 import { Plus } from "lucide-react";

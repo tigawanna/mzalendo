@@ -129,9 +129,7 @@ export function OrgList() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Your kitchens</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Manage and view all your kitchens
-          </p>
+          <p className="text-muted-foreground mt-1 text-sm">Manage and view all your kitchens</p>
         </div>
 
         <div className="mt-3 md:mt-0">

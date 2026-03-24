@@ -1,9 +1,9 @@
 import { viewerqueryOptions } from "@/data-access-layer/auth/viewer";
 import {
-    createKitchenProfileMutation,
-    createOrganizationMutation,
-    setKitchenCuisinesMutation,
-    type OperatingHours,
+  createKitchenProfileMutation,
+  createOrganizationMutation,
+  setKitchenCuisinesMutation,
+  type OperatingHours,
 } from "@/data-access-layer/kitchen/kitchen-profile";
 import { queryKeyPrefixes } from "@/data-access-layer/query-keys";
 import { authClient } from "@/lib/better-auth/client";

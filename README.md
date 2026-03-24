@@ -22,8 +22,8 @@ Use `vp check` for format, lint, and TypeScript checks; `vp test` for tests.
 
 ## Workspace layout
 
-| Path | Role |
-| ---- | ---- |
-| `apps/site` | Public civic UI; optional Google sign-in for contributions |
-| `apps/api` | JSON API, spatial queries, moderation |
-| `packages/*` | Shared libraries and config |
+| Path         | Role                                                       |
+| ------------ | ---------------------------------------------------------- |
+| `apps/site`  | Public civic UI; optional Google sign-in for contributions |
+| `apps/api`   | JSON API, spatial queries, moderation                      |
+| `packages/*` | Shared libraries and config                                |

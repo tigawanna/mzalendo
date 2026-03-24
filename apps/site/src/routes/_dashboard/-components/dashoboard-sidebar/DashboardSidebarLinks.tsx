@@ -10,9 +10,7 @@ interface DashboardSidebarLinksProps {
 export function DashboardSidebarLinks({ routes, label }: DashboardSidebarLinksProps) {
   return (
     <SidebarGroup className="bg-base-300 h-full">
-      <SidebarGroupLabel className="text-sm font-semibold tracking-wide">
-        {label}
-      </SidebarGroupLabel>
+      <SidebarGroupLabel className="text-sm font-semibold tracking-wide">{label}</SidebarGroupLabel>
       <SidebarLinks links={routes} />
     </SidebarGroup>
   );

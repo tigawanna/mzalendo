@@ -1,7 +1,10 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cuisineTypesQueryOptions, type CuisineType } from "@/data-access-layer/kitchen/cuisine-types";
+import {
+  cuisineTypesQueryOptions,
+  type CuisineType,
+} from "@/data-access-layer/kitchen/cuisine-types";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, UtensilsCrossed } from "lucide-react";
 import { useState } from "react";
@@ -15,9 +18,7 @@ interface StepCuisinesProps {
 }
 
 export function StepCuisines({ onSubmit, onBack, isPending, initialData }: StepCuisinesProps) {
-  const [selected, setSelected] = useState<Set<string>>(
-    new Set(initialData?.cuisineIds ?? []),
-  );
+  const [selected, setSelected] = useState<Set<string>>(new Set(initialData?.cuisineIds ?? []));
 
   const { data, isLoading } = useQuery(cuisineTypesQueryOptions());
   const cuisines = data?.items ?? [];
@@ -76,12 +77,8 @@ export function StepCuisines({ onSubmit, onBack, isPending, initialData }: StepC
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-muted-foreground text-sm">
-          Select the cuisines your kitchen serves
-        </p>
-        {selected.size > 0 && (
-          <Badge variant="secondary">{selected.size} selected</Badge>
-        )}
+        <p className="text-muted-foreground text-sm">Select the cuisines your kitchen serves</p>
+        {selected.size > 0 && <Badge variant="secondary">{selected.size} selected</Badge>}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

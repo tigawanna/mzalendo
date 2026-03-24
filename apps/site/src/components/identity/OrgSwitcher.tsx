@@ -3,19 +3,19 @@
 import { Building2, ChevronsUpDown, Plus } from "lucide-react";
 
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuShortcut,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    useSidebar,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { setActiveOrganizationMutationOptions } from "@/data-access-layer/orgs/organisation-query-options";
@@ -79,7 +79,8 @@ export function OrgSwitcher() {
             <SidebarMenuButton
               size="lg"
               onClick={() => navigate({ to: "/" })}
-              className="justify-center group-data-[collapsible=icon]:justify-center">
+              className="justify-center group-data-[collapsible=icon]:justify-center"
+            >
               <div className="bg-sidebar-primary/10 flex aspect-square size-8 items-center justify-center rounded-lg">
                 <Link to="/" className="flex items-center gap-2 px-2 py-1.5 text-sm">
                   <Building2 className="text-muted-foreground/50 mb-2 h-8 w-8" />
@@ -136,7 +137,8 @@ export function OrgSwitcher() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+            >
               <div className="bg-primary/20 text-primary flex aspect-square size-8 items-center justify-center rounded-lg font-semibold">
                 {displayOrg.name.charAt(0).toUpperCase()}
               </div>
@@ -151,7 +153,8 @@ export function OrgSwitcher() {
             className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
             align="start"
             side={isMobile ? "bottom" : "right"}
-            sideOffset={4}>
+            sideOffset={4}
+          >
             <DropdownMenuLabel asChild className="p-0">
               <Link to="/" className="flex items-center gap-2 px-2 py-1.5 text-sm">
                 <Building2 className="text-muted-foreground/50 mb-2 h-8 w-8" />
@@ -166,7 +169,8 @@ export function OrgSwitcher() {
               <DropdownMenuItem
                 key={org.id}
                 onClick={() => switchOrgMutation.mutate({ organizationId: org.id })}
-                className="gap-2 p-2">
+                className="gap-2 p-2"
+              >
                 <div className="flex size-6 items-center justify-center rounded-md border text-xs font-semibold">
                   {org.name.charAt(0).toUpperCase()}
                 </div>

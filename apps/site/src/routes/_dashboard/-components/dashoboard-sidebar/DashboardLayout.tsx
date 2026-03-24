@@ -25,7 +25,12 @@ interface DashboardLayoutProps {
   sidebar_props?: React.ComponentProps<typeof Sidebar>;
 }
 
-export function DashboardLayout({ sidebarRoutes, sidebarLabel, showOrgSwitcher = true, sidebar_props }: DashboardLayoutProps) {
+export function DashboardLayout({
+  sidebarRoutes,
+  sidebarLabel,
+  showOrgSwitcher = true,
+  sidebar_props,
+}: DashboardLayoutProps) {
   return (
     <SidebarProvider defaultOpen={false}>
       <Helmet title="Mzalendo | Dashboard" description="Manage your kitchens, orders, and more" />

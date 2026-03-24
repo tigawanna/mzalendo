@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { db } from "@api/db/client";
-import { 
+import {
   account,
   apikey,
   cuisineType,
@@ -95,8 +95,19 @@ export const crudRoute = new Hono()
     const offset = calculateOffset(pageNum, perPageNum);
 
     try {
-      const items = await db.select().from(config.table as any).limit(perPageNum).offset(offset);
-      return c.json(buildPaginatedResponse({ items, page: pageNum, perPage: perPageNum, totalItems: items.length }));
+      const items = await db
+        .select()
+        .from(config.table as any)
+        .limit(perPageNum)
+        .offset(offset);
+      return c.json(
+        buildPaginatedResponse({
+          items,
+          page: pageNum,
+          perPage: perPageNum,
+          totalItems: items.length,
+        }),
+      );
     } catch (err) {
       return c.json({ error: err instanceof Error ? err.message : "Internal server error" }, 500);
     }
@@ -110,7 +121,11 @@ export const crudRoute = new Hono()
     }
 
     try {
-      const [item] = await db.select().from(config.table as any).where((config.table as any).id.eq(id)).limit(1);
+      const [item] = await db
+        .select()
+        .from(config.table as any)
+        .where((config.table as any).id.eq(id))
+        .limit(1);
       if (!item) {
         return c.json({ error: "Not found", id }, 404);
       }
@@ -128,7 +143,10 @@ export const crudRoute = new Hono()
     }
 
     try {
-      const result = await db.insert(config.table as any).values(raw as any).returning();
+      const result = await db
+        .insert(config.table as any)
+        .values(raw as any)
+        .returning();
       const item = Array.isArray(result) ? result[0] : null;
       return c.json({ item }, 201);
     } catch (err) {
@@ -145,7 +163,11 @@ export const crudRoute = new Hono()
     }
 
     try {
-      const result = await db.update(config.table as any).set(raw as any).where((config.table as any).id.eq(id)).returning();
+      const result = await db
+        .update(config.table as any)
+        .set(raw as any)
+        .where((config.table as any).id.eq(id))
+        .returning();
       const item = Array.isArray(result) ? result[0] : null;
       if (!item) {
         return c.json({ error: "Not found", id }, 404);
@@ -164,7 +186,10 @@ export const crudRoute = new Hono()
     }
 
     try {
-      const result = await db.delete(config.table as any).where((config.table as any).id.eq(id)).returning();
+      const result = await db
+        .delete(config.table as any)
+        .where((config.table as any).id.eq(id))
+        .returning();
       const item = Array.isArray(result) ? result[0] : null;
       if (!item) {
         return c.json({ error: "Not found", id }, 404);

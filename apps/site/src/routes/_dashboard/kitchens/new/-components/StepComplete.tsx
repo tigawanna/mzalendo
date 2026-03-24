@@ -16,8 +16,8 @@ export function StepComplete({ kitchenName, onFinish }: StepCompleteProps) {
       <div className="space-y-2">
         <h2 className="text-2xl font-bold">{kitchenName} is ready!</h2>
         <p className="text-muted-foreground max-w-md">
-          Your kitchen has been set up successfully. You can now manage your menu,
-          update your profile, and start serving customers.
+          Your kitchen has been set up successfully. You can now manage your menu, update your
+          profile, and start serving customers.
         </p>
       </div>
 

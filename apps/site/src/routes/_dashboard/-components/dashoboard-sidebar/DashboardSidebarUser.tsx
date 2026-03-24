@@ -92,7 +92,8 @@ export function DashboardSidebarUser() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+            >
               <Avatar className="size-6 rounded-lg">
                 <AvatarImage src={avatarUrl} alt={viewer.user?.name} />
                 <AvatarFallback className="rounded-lg">
@@ -110,7 +111,8 @@ export function DashboardSidebarUser() {
             className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
             side={isMobile ? "bottom" : "right"}
             align="end"
-            sideOffset={4}>
+            sideOffset={4}
+          >
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
@@ -140,7 +142,8 @@ export function DashboardSidebarUser() {
                   key={session.id}
                   disabled={setActiveMutation.isPending}
                   onClick={() => handleSelectSession(session.token)}
-                  className="gap-3 py-2">
+                  className="gap-3 py-2"
+                >
                   <Avatar className="size-7 rounded-md">
                     {user.image && <AvatarImage src={user.image} alt={user.name} />}
                     <AvatarFallback className="rounded-md text-xs">
@@ -165,7 +168,8 @@ export function DashboardSidebarUser() {
                       useAnotherAccount: true,
                     },
                   })
-                }>
+                }
+              >
                 <UserPlus className="size-4" />
                 Use another account
               </DropdownMenuItem>
@@ -199,7 +203,8 @@ export function DashboardSidebarUser() {
               onClick={() => {
                 logoutMutation.mutate();
                 tsrNavigate({ to: "/auth", search: { returnTo: "/" } });
-              }}>
+              }}
+            >
               <LogOut />
               Log out
             </DropdownMenuItem>

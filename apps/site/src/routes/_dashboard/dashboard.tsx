@@ -32,7 +32,7 @@ function RouteComponent() {
       <h1 className="text-2xl font-bold">Dashboard</h1>
       <p className="text-base-content/70">Your dashboard</p>
       <ul>
-        {data.map(({session}) => (
+        {data.map(({ session }) => (
           <li key={session.id}>
             <button onClick={() => selectSessionMutation.mutate(session.token)}>
               {session.token}
