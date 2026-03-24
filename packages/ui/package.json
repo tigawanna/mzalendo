@@ -6,7 +6,6 @@
     "./*": "./src/*.tsx"
   },
   "scripts": {
-    "generate:component": "turbo gen react-component",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {

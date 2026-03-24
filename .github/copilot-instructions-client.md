@@ -7,7 +7,7 @@
 - **TanStack Router** (file-based routing)
 - **TanStack Query** (React Query)
 - **TanStack Form** (If a form primitive doesnt exost make one)
-- **Elysia Eden Treaty** (end-to-end type-safe API)
+- **Hono API** in `apps/api` — consume with `fetch` / TanStack Query; add a typed client wrapper if you want stronger contracts (Eden Treaty is Elysia-specific and not used here)
 - **Better Auth**
 - **DaisyUI** (powers themes)
 - **shadcn/ui components**

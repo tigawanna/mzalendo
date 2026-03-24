@@ -1,154 +1,89 @@
-# Dishi - Product Vision
+# Mzalendo — Product Vision
 
-## Overview
+## What we are building
 
-**Dishi** is a hyperlocal food discovery platform connecting neighborhood kitchens with nearby customers. Think "Jiji Kenya, but for food" — a searchable directory of local home cooks, small restaurants, and mom-and-pop food businesses that currently rely on WhatsApp and word-of-mouth.
+Mzalendo is a **civic education platform for Kenyans**: a public, map-aware way to understand **where you are** in the administrative stack—**ward → constituency → county → country**—and **who represents you** at each level (MCA at ward, MP at constituency, governor at county). The product is seeded with authoritative geographic boundaries (including bounding boxes and, over time, full polygons) stored in **PostgreSQL with PostGIS**, so a visitor’s coordinates can resolve to a ward and drive relevant stats, history, and context.
 
----
+Most of the experience is **readable without an account**. **Sign-in is optional** and used when someone contributes or votes. Authentication is **Google only** (no email/password): that pushes much abuse and identity friction to a provider that already enforces account quality, while we add **rate limits** and moderation on our side.
 
-## The Problem
-
-Thousands of small food businesses operate successfully in Kenyan neighborhoods, but they're invisible to anyone outside their immediate social circle:
-
-- **Kitchens** broadcast menus via WhatsApp status updates and physical flyers
-- **Customers** discover them only through word-of-mouth or chance encounters
-- **No centralized place** to find "what's cooking near me right now"
-- **No way to browse** options, compare menus, or discover new spots
-
-These aren't failing businesses — they have loyal customers and great food. They just lack visibility beyond their existing network.
+Beyond static reference data, the platform invites **crowdsourced nuance**: short, structured community blurbs about leaders (e.g. capped length so entries stay scannable), **upvotes** so the most endorsed perspectives surface first, and **proposed fixes** when boundary or biography data is wrong. **Admins** review proposals—accept, merge, or dismiss spam—so quality stays intentional as the dataset grows.
 
 ---
 
-## The Vision
+## The problem
 
-**Dishi makes neighborhood kitchens discoverable.**
-
-We're not replacing WhatsApp or disrupting how these businesses operate. We're creating a front door — a place where hungry customers can browse what's available nearby and connect directly with kitchens.
-
-### Core Principles
-
-1. **Discovery-first** — Phase 1 is purely about browsing and finding. No payments, no complex order management. Just "what's cooking near me?"
-
-2. **Hyperlocal by design** — The unit is the neighborhood, not the city. A 10-minute bike ride radius. These are kitchens run by people you might actually know.
-
-3. **Preserve existing workflows** — Kitchens already have their WhatsApp and M-Pesa flows. We don't replace them; we drive traffic to them.
-
-4. **Community over commerce** — This isn't Uber Eats. It's your neighbor's kitchen. The vibe is mom-and-pop, local, personal.
-
-5. **Mobile-first, data-light** — Built for Android users with varying connectivity. Fast, light, works on 3G.
+Civic geography and representation are hard to navigate from scattered PDFs, Wikipedia fragments, and informal chat. Many Kenyans do not have a single place that answers: **which ward am I in?**, **who is my MCA?**, **what constituency am I in for the National Assembly?**, and **how do these layers relate on a map?** Official data exists but is not always packaged for everyday use; community knowledge is real but unstructured and easy to lose.
 
 ---
 
-## Target Users
+## Principles
 
-### Kitchen Owners (Supply Side)
+1. **Public by default** — Browsing wards, boundaries (as we publish them), and representative roles should not require login.
 
-- Home cooks selling meals to neighbors
-- Small restaurants without online presence
-- Catering services operating via WhatsApp
-- Food vendors with loyal but limited customer base
+2. **Location-aware, privacy-conscious** — Use the browser’s geolocation **with clear consent** to resolve ward and show local context; do not require precise location for read-only exploration (search and map picking remain alternatives).
 
-**What they want:** More customers finding them, without changing how they operate.
+3. **Google sign-in for contribution** — Writing blurbs, voting, or submitting edit proposals requires a signed-in identity via Google; combine with rate limits to limit noise and coordinated abuse.
 
-### Hungry Customers (Demand Side)
+4. **Tier-correct representation** — MCA ↔ ward, MP ↔ constituency, governor ↔ county; data models and UI should never blur those relationships.
 
-- Neighborhood residents looking for affordable, homemade food
-- People tired of expensive delivery apps
-- Those who prefer supporting local over chains
-- Anyone asking "what can I eat nearby right now?"
+5. **Crowdsource with guardrails** — Short blurbs + voting + moderator review + audit trail for accepted changes; reject or sandbox obvious spam.
 
-**What they want:** Easy way to discover local food options and connect with kitchens.
+6. **Progressive geographic fidelity** — Ship with usable boundaries (e.g. bounding boxes or simplified polygons), then refine shapes, maps, and visual boundary drawing as the product matures.
 
 ---
 
-## Phase 1: Discovery Platform (MVP)
+## Target users
 
-### Kitchen Owner Experience
-
-- **Simple profile creation** — Name, location, photo, contact (WhatsApp number)
-- **Menu posting** — Add dishes with photos, descriptions, prices
-- **Availability toggle** — "Open today" / "Closed today"
-- **Daily specials** — Highlight what's cooking today (many kitchens rotate menus)
-
-### Customer Experience
-
-- **Location-based feed** — See kitchens near you
-- **Browse menus** — View what each kitchen offers
-- **Filter & search** — By cuisine type, "open now", distance
-- **Direct contact** — Tap to WhatsApp the kitchen directly
-- **Save favorites** — Follow kitchens you like
-
-### What Phase 1 Does NOT Include
-
-- Payment processing (kitchens handle their own M-Pesa)
-- In-app ordering or checkout
-- Delivery coordination
-- Ratings and reviews (consider for Phase 1.5)
-- Order history or tracking
+| User | Needs |
+| ---- | ----- |
+| **Citizen / visitor** | Understand ward and representatives, compare areas, learn history and context without signing up. |
+| **Contributor** | Add a concise take on a leader, vote on others’ takes, suggest corrections to bad data—after Google sign-in. |
+| **Moderator / admin** | Review edit proposals and flagged content; approve or reject; keep the dataset trustworthy. |
 
 ---
 
-## Success Metrics (Phase 1)
+## Core experiences (phased)
 
-| Metric              | Description                                     |
-| ------------------- | ----------------------------------------------- |
-| Kitchens onboarded  | Number of active kitchen profiles               |
-| Customer signups    | Users browsing the platform                     |
-| WhatsApp taps       | Connections made between customers and kitchens |
-| Repeat visits       | Customers returning to browse                   |
-| Geographic coverage | Neighborhoods with 5+ active kitchens           |
+### Phase 1 — Foundation
 
----
+- Seed **country → county → constituency → ward** with geometries suitable for **spatial queries** (PostGIS `GEOGRAPHY` / `GEOMETRY`, SRID 4326).
+- **Public pages**: explore hierarchy, ward detail with parent constituency and county, representative slots (MCA / MP / governor) as data becomes available.
+- **Optional geolocation**: resolve point → containing ward; show ward stats and copy where data exists.
+- **Google-only auth** for any write path; **rate limiting** on submissions and votes.
 
-## Competitive Positioning
+### Phase 2 — Depth and trust
 
-| Platform          | Focus                               | Dishi Difference                          |
-| ----------------- | ----------------------------------- | ----------------------------------------- |
-| Uber Eats / Glovo | Big restaurants, city-wide delivery | We're hyperlocal, informal, no commission |
-| Jiji Kenya        | General classifieds                 | We're food-specific with better UX        |
-| WhatsApp          | Communication                       | We're discoverable, searchable            |
-| Google Maps       | Business listings                   | We're community-focused, real-time menus  |
+- **Leader blurbs**: short text (e.g. character cap), one or many per leader/scope as designed, **ranked by votes**.
+- **Edit proposals**: structured suggestions (“fix boundary label”, “correct MP name”, etc.) → **admin queue** → accept / reject.
+- **History**: MPs over time, notable votes or public activity where we can source and cite reliably (design for provenance).
 
----
+### Phase 3 — Maps and refinement
 
-## Future Phases (Post-MVP)
-
-### Phase 2: Engagement & Trust
-
-- Ratings and reviews
-- Kitchen verification badges
-- Customer profiles and order history
-- Push notifications for favorite kitchens
-
-### Phase 3: Transactions
-
-- M-Pesa integration for in-app payments
-- Order management for kitchens
-- Digital receipts
-
-### Phase 4: Logistics
-
-- Delivery coordination
-- Shared neighborhood rider network
-- Pickup scheduling
+- **Interactive map**: draw or refine boundaries, better visual hierarchy, compare wards.
+- Richer analytics and exports for researchers and journalists (within privacy and licensing constraints).
 
 ---
 
-## Go-to-Market Thinking
+## Success metrics (examples)
 
-- **Launch neighborhood by neighborhood** — Dense coverage beats wide but sparse
-- **Kitchen champions** — Onboard 1-2 popular kitchens per area first; customers follow
-- **WhatsApp groups** — Seed discovery in existing neighborhood WhatsApp communities
-- **Word of mouth** — If the product is good, kitchens will tell other kitchens
-
----
-
-## The Dishi Promise
-
-**For kitchens:** "Get discovered by hungry neighbors without changing how you work."
-
-**For customers:** "Find great homemade food near you, from people in your community."
+| Metric | Why it matters |
+| ------ | -------------- |
+| Successful ward resolutions from coordinates | Core “where am I?” loop works. |
+| Return visits without login | Public value is real. |
+| Submissions per active contributor (bounded) | Healthy participation without spam. |
+| Moderation queue time to decision | Trust in crowdsourcing. |
+| Data correction acceptance rate | Quality of community fixes. |
 
 ---
 
-_Dishi — Your neighborhood, one dish at a time._
+## Non-goals (for now)
+
+- Replacing IEBC or official government systems of record.
+- Email/password authentication as a primary path.
+- Anonymous voting or anonymous permanent attribution of sensitive claims without moderation.
+
+---
+
+## Promise
+
+**Mzalendo** — Know your place in Kenya’s democracy: your ward, your representatives, and what your community thinks—grounded in geography, open to read, accountable when you contribute.

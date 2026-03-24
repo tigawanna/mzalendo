@@ -23,7 +23,6 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@elysia-api/*": ["../../apps/elysia/src/*"],
       "@api/*": ["../../apps/api/src/*"]
     }
   }

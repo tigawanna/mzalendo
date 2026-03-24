@@ -2,21 +2,20 @@
   "name": "mzalendo",
   "private": true,
   "scripts": {
-    "build": "turbo run build",
-    "dev": "turbo run dev",
+    "build": "vp run -r build",
+    "dev": "vp run -r dev",
     "lint": "vp lint .",
     "lint:fix": "vp lint --fix .",
     "format": "vp fmt .",
     "format:fix": "vp fmt .",
-    "check-types": "turbo run check-types",
-    "quality": "turbo run //#lint //#format",
-    "quality:fix": "turbo run //#lint:fix //#format:fix",
+    "check-types": "vp run -r check-types",
+    "quality": "vp check",
+    "quality:fix": "vp lint --fix . && vp fmt .",
     "prepare": "vp config"
   },
   "dependencies": {},
   "devDependencies": {
     "site": "^2.60.4",
-    "turbo": "^2.7.3",
     "typescript": "5.9.2",
     "vite-plus": "catalog:"
   },
