@@ -1,15 +1,14 @@
+import { useEffect, useState } from "react";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { TanStackDevtools } from "@tanstack/react-devtools";
+import { TanStackDevtools, type TanStackDevtoolsReactPlugin } from "@tanstack/react-devtools";
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
-import { pacerDevtoolsPlugin } from "@tanstack/react-pacer-devtools";
 
 export function TanstackDevtools() {
-  return (
-    <TanStackDevtools
-      config={{
-        position: "bottom-right",
-      }}
-      plugins={[
+  const [plugins, setPlugins] = useState<TanStackDevtoolsReactPlugin[] | null>(null);
+
+  useEffect(() => {
+    void import("@tanstack/react-pacer-devtools").then(({ pacerDevtoolsPlugin }) => {
+      setPlugins([
         {
           name: "Tanstack Router",
           render: <TanStackRouterDevtoolsPanel />,
@@ -19,7 +18,20 @@ export function TanstackDevtools() {
           render: <ReactQueryDevtoolsPanel />,
         },
         pacerDevtoolsPlugin(),
-      ]}
+      ]);
+    });
+  }, []);
+
+  if (!plugins) {
+    return null;
+  }
+
+  return (
+    <TanStackDevtools
+      config={{
+        position: "bottom-right",
+      }}
+      plugins={plugins}
     />
   );
 }
