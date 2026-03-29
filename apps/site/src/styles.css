@@ -455,3 +455,41 @@
   font-size: 11px;
   font-weight: 600;
 }
+
+[data-theme="dark"] .ward-label--neighbour {
+  background: rgb(30 41 59 / 0.92) !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .ward-label {
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4) !important;
+}
+
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: brightness(0.7) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
+}
+
+[data-theme="dark"] .leaflet-container {
+  background: #1e293b;
+}
+
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-popup-tip {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .leaflet-control-zoom a {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .leaflet-control-attribution {
+  background: rgb(30 41 59 / 0.8);
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .leaflet-control-attribution a {
+  color: #60a5fa;
+}
