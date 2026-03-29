@@ -19,7 +19,7 @@ const PER_PAGE = 20;
 
 export function WardsListView() {
   const search = useSearch({ from: "__root__" });
-  const navigate = useNavigate({ from: "/wards" });
+  const navigate = useNavigate({ from: "/wards/" });
   const globalPage =
     "globalPage" in search ? (search as { globalPage?: number }).globalPage : undefined;
   const currentPage = globalPage ?? 1;
