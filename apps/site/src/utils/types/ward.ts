@@ -11,6 +11,7 @@ export interface Ward {
 
 export interface WardWithDistance extends Ward {
   distance: number;
+  geojson: string;
 }
 
 export interface WardByLocationResponse {

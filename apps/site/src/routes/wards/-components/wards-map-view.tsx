@@ -1,11 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { wardsByLocationQueryOptions } from "@/data-access-layer/wards/wards-query-options";
 import { useGeolocation } from "@/hooks/use-geolocation";
-import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from "react-leaflet";
-import { useEffect, useMemo } from "react";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  GeoJSON,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import L from "leaflet";
+import type { GeoJsonObject } from "geojson";
 import "leaflet/dist/leaflet.css";
 import { Loader, MapPin, AlertTriangle, LocateFixed } from "lucide-react";
+import type { WardWithDistance } from "@/utils/types/ward";
 
 const USER_ICON = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -22,8 +32,21 @@ L.Marker.prototype.options.icon = USER_ICON;
 function RecenterMap({ lat, lng }: { lat: number; lng: number }) {
   const map = useMap();
   useEffect(() => {
-    map.setView([lat, lng], 12);
+    map.setView([lat, lng], map.getZoom());
   }, [map, lat, lng]);
+  return null;
+}
+
+function MapDoubleClickHandler({
+  onDoubleClick,
+}: {
+  onDoubleClick: (lat: number, lng: number) => void;
+}) {
+  useMapEvents({
+    dblclick(e) {
+      onDoubleClick(e.latlng.lat, e.latlng.lng);
+    },
+  });
   return null;
 }
 
@@ -32,15 +55,78 @@ function formatDistance(meters: number): string {
   return `${(meters / 1000).toFixed(1)} km`;
 }
 
-export function WardsMapView() {
-  const { latitude, longitude, error: geoError, loading: geoLoading, requestLocation } = useGeolocation();
+const PRIMARY_COLOR = "#2563eb";
+const NEIGHBOUR_COLOR = "#64748b";
 
-  const hasCoords = latitude !== null && longitude !== null;
+function WardBoundary({ ward, isPrimary }: { ward: WardWithDistance; isPrimary: boolean }) {
+  const geojsonData = useMemo<GeoJsonObject | null>(() => {
+    try {
+      return JSON.parse(ward.geojson) as GeoJsonObject;
+    } catch {
+      return null;
+    }
+  }, [ward.geojson]);
+
+  const color = isPrimary ? PRIMARY_COLOR : NEIGHBOUR_COLOR;
+
+  if (!geojsonData) return null;
+
+  return (
+    <GeoJSON
+      data={geojsonData}
+      style={{
+        color,
+        weight: isPrimary ? 3 : 2,
+        fillColor: color,
+        fillOpacity: isPrimary ? 0.18 : 0.06,
+        dashArray: isPrimary ? undefined : "6 4",
+      }}
+      onEachFeature={(_feature, layer) => {
+        layer.bindTooltip(ward.ward, {
+          permanent: true,
+          direction: "center",
+          className: isPrimary
+            ? "ward-label ward-label--primary"
+            : "ward-label ward-label--neighbour",
+        });
+        layer.bindPopup(
+          `<div style="min-width:160px">
+            <strong>${ward.ward}</strong><br/>
+            <span>${ward.constituency}, ${ward.county}</span><br/>
+            <span style="color:${color};font-weight:600">${formatDistance(ward.distance)} away</span>
+          </div>`,
+        );
+      }}
+    />
+  );
+}
+
+export function WardsMapView() {
+  const {
+    latitude,
+    longitude,
+    error: geoError,
+    loading: geoLoading,
+    requestLocation,
+  } = useGeolocation();
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+
+  useEffect(() => {
+    if (latitude !== null && longitude !== null && coords === null) {
+      setCoords({ lat: latitude, lng: longitude });
+    }
+  }, [latitude, longitude, coords]);
+
+  const handleMapDoubleClick = useCallback((lat: number, lng: number) => {
+    setCoords({ lat, lng });
+  }, []);
+
+  const hasCoords = coords !== null;
 
   const { data, isLoading, error } = useQuery(
     wardsByLocationQueryOptions({
-      lat: latitude ?? 0,
-      lng: longitude ?? 0,
+      lat: coords?.lat ?? 0,
+      lng: coords?.lng ?? 0,
       limit: 10,
       enabled: hasCoords,
     }),
@@ -86,36 +172,36 @@ export function WardsMapView() {
 
       <div className="relative h-[70vh] w-full overflow-hidden rounded-xl border border-base-300">
         <MapContainer
-          center={[latitude, longitude]}
+          center={[coords.lat, coords.lng]}
           zoom={12}
           scrollWheelZoom
+          doubleClickZoom={false}
           className="z-0 h-full w-full"
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <RecenterMap lat={latitude} lng={longitude} />
+          <RecenterMap lat={coords.lat} lng={coords.lng} />
+          <MapDoubleClickHandler onDoubleClick={handleMapDoubleClick} />
 
-          <Marker position={[latitude, longitude]} icon={USER_ICON}>
+          <Marker position={[coords.lat, coords.lng]} icon={USER_ICON}>
             <Popup>
-              <div className="p-1 font-semibold">Your Location</div>
+              <div className="p-1 font-semibold">
+                {coords.lat === latitude && coords.lng === longitude
+                  ? "Your Location"
+                  : "Selected Location"}
+              </div>
             </Popup>
           </Marker>
 
-          {wards.length > 0 && (
-            <Circle
-              center={[latitude, longitude]}
-              radius={Math.max(...wards.map((w) => w.distance), 1000)}
-              pathOptions={{
-                color: "#3b82f6",
-                fillColor: "#3b82f6",
-                fillOpacity: 0.08,
-                weight: 2,
-                dashArray: "8 4",
-              }}
+          {wards.map((ward, idx) => (
+            <WardBoundary
+              key={`${ward.id}-${coords.lat}-${coords.lng}`}
+              ward={ward}
+              isPrimary={idx === 0}
             />
-          )}
+          ))}
         </MapContainer>
 
         {isLoading && (
@@ -123,7 +209,29 @@ export function WardsMapView() {
             <Loader className="size-8 animate-spin text-primary" />
           </div>
         )}
+
+        <div className="absolute bottom-4 right-4 z-1000 flex flex-col gap-2">
+          <div className="rounded-lg bg-base-100/90 px-3 py-1.5 text-xs shadow backdrop-blur">
+            {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+          </div>
+          {latitude !== null &&
+            longitude !== null &&
+            (coords.lat !== latitude || coords.lng !== longitude) && (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm shadow"
+                onClick={() => setCoords({ lat: latitude, lng: longitude })}
+              >
+                <LocateFixed className="size-4" />
+                My Location
+              </button>
+            )}
+        </div>
       </div>
+
+      <p className="text-center text-xs text-base-content/50">
+        Double-click anywhere on the map to search wards near that location
+      </p>
 
       {wards.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -134,7 +242,9 @@ export function WardsMapView() {
             >
               <div className="card-body gap-1 p-4">
                 <h3 className="card-title text-base">{ward.ward}</h3>
-                <p className="text-sm opacity-70">{ward.constituency}, {ward.county}</p>
+                <p className="text-sm opacity-70">
+                  {ward.constituency}, {ward.county}
+                </p>
                 {ward.subCounty && (
                   <p className="text-xs opacity-50">Sub-County: {ward.subCounty}</p>
                 )}

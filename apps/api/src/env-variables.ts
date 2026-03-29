@@ -4,6 +4,15 @@ import { createMiddleware } from "hono/factory";
 const envSchema = z.object({
   IS_DEV: z.coerce.boolean().default(false),
   DATABASE_URL: z.url(),
+  CORS_ORIGINS: z
+    .string()
+    .default("http://localhost:3040")
+    .transform((v) =>
+      v
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
 });
 
 export type EnvVariables = z.infer<typeof envSchema>;

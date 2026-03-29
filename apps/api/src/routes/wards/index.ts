@@ -66,6 +66,10 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
           sql<number>`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`.as(
             "distance",
           ),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaWards.geometry}, 0.001))`.as(
+            "geojson",
+          ),
       })
       .from(kenyaWards)
       .orderBy(sql`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`)
