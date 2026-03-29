@@ -1,0 +1,19 @@
+import { z } from "zod";
+import { createMiddleware } from "hono/factory";
+
+const envSchema = z.object({
+  PG_DATABASE_URL: z.url(),
+});
+
+export type EnvVariables = z.infer<typeof envSchema>;
+
+export const envGuard = createMiddleware<{
+  Bindings: CloudflareBindings;
+}>(async (c, next) => {
+  const result = envSchema.safeParse(c.env);
+  if (!result.success) {
+    console.error("Invalid environment variables:", z.prettifyError(result.error));
+    return c.json({ error: "Something went wrong : Contact support if the problem persists" }, 500);
+  }
+  await next();
+});

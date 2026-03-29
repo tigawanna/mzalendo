@@ -1,0 +1,1 @@
+PG_DATABASE_URL=postgres://user:password@host:5432/dbname
