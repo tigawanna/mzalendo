@@ -1,8 +1,7 @@
 import { customType } from "drizzle-orm/pg-core";
 import { serial, varchar } from "drizzle-orm/pg-core";
 import { pgTable, text, integer } from "drizzle-orm/pg-core";
-import { index } from "drizzle-orm/pg-core";
-
+import { index, uniqueIndex } from "drizzle-orm/pg-core";
 
 const multiPolygon = customType<{ data: string }>({
   dataType() {
@@ -23,5 +22,10 @@ export const kenyaWards = pgTable(
     constituencyCode: integer("constituency_code").notNull(),
     geometry: multiPolygon("geometry").notNull(),
   },
-  (t) => [index("kenya_wards_geometry_gix").using("gist", t.geometry)],
+  (t) => [
+    uniqueIndex("kenya_wards_ward_code_idx").on(t.wardCode),
+    index("kenya_wards_county_code_idx").on(t.countyCode),
+    index("kenya_wards_constituency_code_idx").on(t.constituencyCode),
+    index("kenya_wards_geometry_gix").using("gist", t.geometry),
+  ],
 );

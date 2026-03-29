@@ -1,4 +1,6 @@
-import "dotenv/config";
+import * as dotenv from "dotenv";
+dotenv.config({ path: ".dev.vars" });
+
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
