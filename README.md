@@ -27,3 +27,11 @@ Use `vp check` for format, lint, and TypeScript checks; `vp test` for tests.
 | `apps/site`  | Public civic UI; optional Google sign-in for contributions |
 | `apps/api`   | JSON API, spatial queries, moderation                      |
 | `packages/*` | Shared libraries and config                                |
+
+## Data accuracy
+
+Ward boundary data is sourced from [tigawanna/kenya_wards_geojson_data](https://github.com/tigawanna/kenya_wards_geojson_data) and relies heavily on crowdsourced contributions. Exact precision of boundaries may vary — if you spot an inaccuracy, please open an issue or submit a data-fix proposal through the platform.
+
+## Hat tip
+
+- [tigawanna/kenya_wards_geojson_data](https://github.com/tigawanna/kenya_wards_geojson_data) — GeoJSON ward boundaries for all 1,450+ wards established by the 2010 constitution and adopted in the 2019 census.

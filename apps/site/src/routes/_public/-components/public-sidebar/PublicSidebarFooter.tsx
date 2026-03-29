@@ -21,9 +21,9 @@ export function PublicSidebarFooter() {
     const newTheme = theme === "light" ? "dark" : "light";
     if (typeof document !== "undefined" && "startViewTransition" in document) {
       try {
-        (document as unknown as { startViewTransition: (cb: () => void) => void }).startViewTransition(
-          () => updateTheme(newTheme),
-        );
+        (
+          document as unknown as { startViewTransition: (cb: () => void) => void }
+        ).startViewTransition(() => updateTheme(newTheme));
         return;
       } catch {
         /* fallback below */

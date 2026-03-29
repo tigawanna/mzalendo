@@ -9,7 +9,6 @@ import { homeRoute } from "./routes/home/route";
 import { sessionRoute } from "./routes/session/route";
 import { adminRoute } from "./routes/admin/route";
 
-
 export const app = new Hono()
   .basePath("/api")
   .use("*", logger())
@@ -26,7 +25,7 @@ export const app = new Hono()
   })
   .route("/session", sessionRoute)
   .route("/viewer", viewerRoute)
-  .route("/admin", adminRoute)
+  .route("/admin", adminRoute);
 
 const port = envVariables.PORT;
 

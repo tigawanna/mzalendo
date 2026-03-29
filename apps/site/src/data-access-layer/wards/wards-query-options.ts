@@ -40,7 +40,12 @@ export const wardsByLocationQueryOptions = (params: {
   enabled?: boolean;
 }) =>
   queryOptions({
-    queryKey: [queryKeyPrefixes.wardsByLocation, params.lat, params.lng, params.limit ?? 5] as const,
+    queryKey: [
+      queryKeyPrefixes.wardsByLocation,
+      params.lat,
+      params.lng,
+      params.limit ?? 5,
+    ] as const,
     queryFn: async () => {
       const response = await (honoClient as Record<string, Record<string, Function>>)[
         "api/wards/by-location"

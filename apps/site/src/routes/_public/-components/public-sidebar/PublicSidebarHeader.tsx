@@ -13,11 +13,7 @@ export function PublicSidebarHeader() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton
-          size="lg"
-          asChild
-          onClick={() => setOpenMobile(false)}
-        >
+        <SidebarMenuButton size="lg" asChild onClick={() => setOpenMobile(false)}>
           <Link
             to="/"
             className="hover:bg-base-300 flex w-full cursor-pointer items-center gap-2 rounded-sm p-1"

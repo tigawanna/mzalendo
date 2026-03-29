@@ -38,7 +38,11 @@ function RecenterMap({ lat, lng }: { lat: number; lng: number }) {
   return null;
 }
 
-function DoubleClickHandler({ onDoubleClick }: { onDoubleClick: (lat: number, lng: number) => void }) {
+function DoubleClickHandler({
+  onDoubleClick,
+}: {
+  onDoubleClick: (lat: number, lng: number) => void;
+}) {
   useMapEvents({
     dblclick(e) {
       onDoubleClick(e.latlng.lat, e.latlng.lng);
@@ -98,7 +102,13 @@ function WardBoundary({ ward, isPrimary }: { ward: WardWithDistance; isPrimary: 
 }
 
 export function WardsMapView() {
-  const { latitude, longitude, error: geoError, loading: geoLoading, requestLocation } = useGeolocation();
+  const {
+    latitude,
+    longitude,
+    error: geoError,
+    loading: geoLoading,
+    requestLocation,
+  } = useGeolocation();
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {

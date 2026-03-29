@@ -12,10 +12,7 @@ function cleanQueryParams(raw: Record<string, string>) {
   return Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined && v !== ""));
 }
 
-function buildWardsWhereClause(filters: {
-  ward_id?: number;
-  q?: string;
-}): WhereClause | undefined {
+function buildWardsWhereClause(filters: { ward_id?: number; q?: string }): WhereClause | undefined {
   const conditions: (SQL | undefined)[] = [];
 
   if (filters.ward_id !== undefined) conditions.push(eq(kenyaWards.id, filters.ward_id));
