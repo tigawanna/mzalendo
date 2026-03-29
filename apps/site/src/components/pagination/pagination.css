@@ -1,113 +1,77 @@
-/*
---pagination-font-family
---pagination-font-weight
---pagination-line-height
---pagination-margin-top
---pagination-margin-bottom
---pagination-justify-content
---pagination-padding-y
---pagination-padding-x
---pagination-item-margin-x
---pagination-color
---pagination-bg
---pagination-border-width
---pagination-border-color
---pagination-border-radius
---pagination-hover-color
---pagination-hover-bg
---pagination-hover-border-color
---pagination-active-color
---pagination-active-bg
---pagination-active-border-color
---pagination-disabled-color
---pagination-disabled-bg
---pagination-disabled-border-color
-*/
-
 .pagination {
-  font-family: var(
-    --pagination-font-family,
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    "Noto Sans",
-    "Liberation Sans",
-    Arial,
-    sans-serif,
-    "Apple Color Emoji",
-    "Segoe UI Emoji",
-    "Segoe UI Symbol",
-    "Noto Color Emoji"
-  );
-  font-weight: var(--pagination-font-weight, 400);
-  line-height: var(--pagination-line-height, 1.5);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-weight: 500;
+  line-height: 1;
   display: flex;
+  align-items: center;
+  gap: 0.25rem;
   padding-left: 0;
-  margin-top: var(--pagination-margin-top, 0);
-  margin-bottom: var(--pagination-margin-bottom, 0);
+  margin: 0;
   list-style: none;
-  justify-content: var(--pagination-justify-content, var(--pagination-justify-content-fb));
+  justify-content: center;
 }
 
 .pagination .page-link {
   position: relative;
-  display: block;
-  padding: var(--pagination-padding-y, 0.375rem) var(--pagination-padding-x, 0.75rem);
-  font-size: var(--pagination-font-size, 1rem);
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   text-decoration: none;
-  color: theme("colors.base-content");
-  background-color: theme("colors.base-300");
-  border: var(--pagination-border-width, 1px) solid theme("colors.base-content");
-  border-radius: var(--pagination-border-radius, 0.375rem);
-  margin: 0 var(--pagination-item-margin-x, 0.2rem);
+  color: var(--color-base-content);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  user-select: none;
   transition:
-    color 0.15s ease-in-out,
-    background-color 0.15s ease-in-out,
-    border-color 0.15s ease-in-out,
-    box-shadow 0.15s ease-in-out;
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
+
 @media (prefers-reduced-motion: reduce) {
   .pagination .page-link {
     transition: none;
   }
 }
+
 .pagination .page-link:hover {
   z-index: 2;
-  color: theme("colors.base-content");
-  background-color: theme("colors.base-300");
-  border: var(--pagination-border-width, 1px) solid theme("colors.base-content");
+  color: var(--color-base-content);
+  background-color: var(--color-base-300);
+  border-color: color-mix(in oklch, var(--color-base-content) 12%, transparent);
 }
-.pagination .page-link:focus {
+
+.pagination .page-link:focus-visible {
   z-index: 3;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
+
 .pagination .active > .page-link {
   z-index: 3;
-  color: theme("colors.secondary-content");
-  background-color: theme("colors.primary");
-
-  border-color: var(
-    --pagination-active-border-color,
-    var(--pagination-active-bg, var(--pagination-color, #0d6efd))
-  );
+  color: var(--color-primary-content);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 1px 3px color-mix(in oklch, var(--color-primary) 35%, transparent);
+  font-weight: 600;
 }
+
+.pagination .active > .page-link:hover {
+  background-color: color-mix(in oklch, var(--color-primary) 88%, black);
+  border-color: color-mix(in oklch, var(--color-primary) 88%, black);
+}
+
 .pagination .disabled > .page-link {
-  color: theme("colors.error");
+  color: color-mix(in oklch, var(--color-base-content) 30%, transparent);
   pointer-events: none;
-  pointer-events: none;
-  background-color: theme("colors.base-100");
-  border-color: var(--pagination-disabled-border-color, var(--pagination-border-color, #dee2e6));
-}
-
-.pagination.justify-content-start {
-  --pagination-justify-content-fb: flex-start;
-}
-
-.pagination.justify-content-end {
-  --pagination-justify-content-fb: flex-end;
-}
-
-.pagination.justify-content-center {
-  --pagination-justify-content-fb: center;
+  background-color: transparent;
+  border-color: transparent;
+  opacity: 0.6;
 }

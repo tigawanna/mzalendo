@@ -15,6 +15,7 @@ import { Route as DashboardLayoutRouteImport } from './routes/_dashboard/layout'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WardsIndexRouteImport } from './routes/wards/index'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
+import { Route as WardsMapRouteImport } from './routes/wards/map'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as DashboardSettingsRouteImport } from './routes/_dashboard/settings'
 import { Route as DashboardReviewsRouteImport } from './routes/_dashboard/reviews'
@@ -64,6 +65,11 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthLayoutRoute,
+} as any)
+const WardsMapRoute = WardsMapRouteImport.update({
+  id: '/wards/map',
+  path: '/wards/map',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
   id: '/signup',
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof DashboardReviewsRoute
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/wards/map': typeof WardsMapRoute
   '/auth/': typeof AuthIndexRoute
   '/wards/': typeof WardsIndexRoute
   '/admin/': typeof DashboardAdminIndexRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/reviews': typeof DashboardReviewsRoute
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/wards/map': typeof WardsMapRoute
   '/auth': typeof AuthIndexRoute
   '/wards': typeof WardsIndexRoute
   '/admin': typeof DashboardAdminIndexRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/_dashboard/reviews': typeof DashboardReviewsRoute
   '/_dashboard/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
+  '/wards/map': typeof WardsMapRoute
   '/auth/': typeof AuthIndexRoute
   '/wards/': typeof WardsIndexRoute
   '/_dashboard/admin/': typeof DashboardAdminIndexRoute
@@ -272,6 +281,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/settings'
     | '/auth/signup'
+    | '/wards/map'
     | '/auth/'
     | '/wards/'
     | '/admin/'
@@ -298,6 +308,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/settings'
     | '/auth/signup'
+    | '/wards/map'
     | '/auth'
     | '/wards'
     | '/admin'
@@ -326,6 +337,7 @@ export interface FileRouteTypes {
     | '/_dashboard/reviews'
     | '/_dashboard/settings'
     | '/auth/signup'
+    | '/wards/map'
     | '/auth/'
     | '/wards/'
     | '/_dashboard/admin/'
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   DashboardLayoutRoute: typeof DashboardLayoutRouteWithChildren
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
   SearchRoute: typeof SearchRoute
+  WardsMapRoute: typeof WardsMapRoute
   WardsIndexRoute: typeof WardsIndexRoute
 }
 
@@ -394,6 +407,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/'
       preLoaderRoute: typeof AuthIndexRouteImport
       parentRoute: typeof AuthLayoutRoute
+    }
+    '/wards/map': {
+      id: '/wards/map'
+      path: '/wards/map'
+      fullPath: '/wards/map'
+      preLoaderRoute: typeof WardsMapRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/auth/signup': {
       id: '/auth/signup'
@@ -610,6 +630,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardLayoutRoute: DashboardLayoutRouteWithChildren,
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
   SearchRoute: SearchRoute,
+  WardsMapRoute: WardsMapRoute,
   WardsIndexRoute: WardsIndexRoute,
 }
 export const routeTree = rootRouteImport

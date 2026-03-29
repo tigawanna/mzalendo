@@ -2,6 +2,7 @@ import { viewerqueryOptions, type TViewer } from "@/data-access-layer/auth/viewe
 import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import paginationCss from "../components/pagination/pagination.css?url";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -61,6 +62,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       {
         rel: "stylesheet",
         href: appCss,
+      },
+      {
+        rel: "stylesheet",
+        href: paginationCss,
       },
     ],
   }),

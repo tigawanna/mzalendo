@@ -116,8 +116,6 @@ export function WardsListView() {
               {Math.min(currentPage * PER_PAGE, data.totalItems)} of {data.totalItems} wards
             </span>
           </div>
-
-          <ListPagination total_pages={data.totalPages} />
         </>
       )}
 
@@ -127,6 +125,7 @@ export function WardsListView() {
           <p>No wards found matching your filters.</p>
         </div>
       )}
+      {data && data.totalPages && <ListPagination total_pages={data.totalPages} />}
     </div>
   );
 }
