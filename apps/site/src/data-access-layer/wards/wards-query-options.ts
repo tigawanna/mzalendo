@@ -13,8 +13,7 @@ export const wardsListQueryOptions = (params?: WardsQueryParams) =>
       params?.perPage ?? 20,
       params?.sortBy ?? "ward",
       params?.sortOrder ?? "asc",
-      params?.county,
-      params?.constituency,
+      params?.q,
     ] as const,
     queryFn: async () => {
       const response = await (honoClient as Record<string, Record<string, Function>>)[
@@ -25,8 +24,7 @@ export const wardsListQueryOptions = (params?: WardsQueryParams) =>
           perPage: params?.perPage ?? 20,
           sortBy: params?.sortBy ?? "ward",
           sortOrder: params?.sortOrder ?? "asc",
-          ...(params?.county ? { county: params.county } : {}),
-          ...(params?.constituency ? { constituency: params.constituency } : {}),
+          ...(params?.q ? { q: params.q } : {}),
         },
       });
       if (!response.ok) throw new Error("Failed to fetch wards");

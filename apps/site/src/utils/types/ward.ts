@@ -24,6 +24,5 @@ export interface WardsQueryParams {
   sortBy?: string;
   sortOrder?: "asc" | "desc";
   ward_id?: number;
-  county?: string;
-  constituency?: string;
+  q?: string;
 }

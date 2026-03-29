@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { eq, ilike, sql, getTableColumns, type SQL } from "drizzle-orm";
+import { eq, or, ilike, sql, getTableColumns, type SQL } from "drizzle-orm";
 import { kenyaWards } from "@api/db/schema";
 import { getDrizzleInstance } from "@api/db/client/client";
 import { createQueryEngine } from "@api/db/helpers/QueryEngine";
@@ -14,15 +14,21 @@ function cleanQueryParams(raw: Record<string, string>) {
 
 function buildWardsWhereClause(filters: {
   ward_id?: number;
-  county?: string;
-  constituency?: string;
+  q?: string;
 }): WhereClause | undefined {
   const conditions: (SQL | undefined)[] = [];
 
   if (filters.ward_id !== undefined) conditions.push(eq(kenyaWards.id, filters.ward_id));
-  if (filters.county !== undefined) conditions.push(ilike(kenyaWards.county, filters.county));
-  if (filters.constituency !== undefined)
-    conditions.push(ilike(kenyaWards.constituency, filters.constituency));
+
+  if (filters.q !== undefined) {
+    const pattern = `%${filters.q}%`;
+    const keyword = or(
+      ilike(kenyaWards.ward, pattern),
+      ilike(kenyaWards.county, pattern),
+      ilike(kenyaWards.constituency, pattern),
+    );
+    conditions.push(keyword);
+  }
 
   return conditions.length > 0 ? { conditions, operator: "and" } : undefined;
 }
@@ -35,7 +41,7 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     }
 
     const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV });
-    const { ward_id, county, constituency, page, perPage, sortBy, sortOrder } = parsed.data;
+    const { ward_id, q, page, perPage, sortBy, sortOrder } = parsed.data;
 
     const engine = createQueryEngine(db, kenyaWards, { selectColumns: wardColumns });
 
@@ -44,7 +50,7 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
       perPage,
       sortBy: sortBy as keyof typeof kenyaWards.$inferSelect & string,
       sortOrder,
-      where: buildWardsWhereClause({ ward_id, county, constituency }),
+      where: buildWardsWhereClause({ ward_id, q }),
     });
 
     return c.json(result);

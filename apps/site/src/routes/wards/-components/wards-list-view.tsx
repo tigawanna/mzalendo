@@ -1,10 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { wardsListQueryOptions } from "@/data-access-layer/wards/wards-query-options";
 import { ListPagination } from "@/components/pagination/ReactresponsivePagination";
-import { Loader, AlertTriangle, Search } from "lucide-react";
+import { Loader, AlertTriangle, Search, X } from "lucide-react";
 import { useSearch, useNavigate } from "@tanstack/react-router";
 import { useDebouncedValue } from "@/hooks/use-debouncer";
 import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import type { Ward } from "@/utils/types/ward";
 
 const COLUMNS: { label: string; accessor: keyof Ward }[] = [
@@ -24,10 +34,8 @@ export function WardsListView() {
     "globalPage" in search ? (search as { globalPage?: number }).globalPage : undefined;
   const currentPage = globalPage ?? 1;
 
-  const [countyFilter, setCountyFilter] = useState("");
-  const [constituencyFilter, setConstituencyFilter] = useState("");
-  const { debouncedValue: debouncedCounty } = useDebouncedValue(countyFilter, 400);
-  const { debouncedValue: debouncedConstituency } = useDebouncedValue(constituencyFilter, 400);
+  const [keyword, setKeyword] = useState("");
+  const { debouncedValue: debouncedKeyword } = useDebouncedValue(keyword, 400);
 
   const { data, isLoading, error } = useQuery(
     wardsListQueryOptions({
@@ -35,39 +43,36 @@ export function WardsListView() {
       perPage: PER_PAGE,
       sortBy: "ward",
       sortOrder: "asc",
-      county: debouncedCounty || undefined,
-      constituency: debouncedConstituency || undefined,
+      q: debouncedKeyword || undefined,
     }),
   );
 
-  const handleFilterChange = (setter: (val: string) => void) => (val: string) => {
-    setter(val);
+  const handleSearch = (value: string) => {
+    setKeyword(value);
     void navigate({ search: { globalPage: 1 } });
   };
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="flex flex-wrap gap-3">
-        <label className="input input-bordered flex w-full items-center gap-2 sm:w-auto sm:min-w-[220px]">
-          <Search className="size-4 opacity-50" />
-          <input
-            type="text"
-            placeholder="Filter by county..."
-            value={countyFilter}
-            onChange={(e) => handleFilterChange(setCountyFilter)(e.target.value)}
-            className="grow"
-          />
-        </label>
-        <label className="input input-bordered flex w-full items-center gap-2 sm:w-auto sm:min-w-[220px]">
-          <Search className="size-4 opacity-50" />
-          <input
-            type="text"
-            placeholder="Filter by constituency..."
-            value={constituencyFilter}
-            onChange={(e) => handleFilterChange(setConstituencyFilter)(e.target.value)}
-            className="grow"
-          />
-        </label>
+      <div className="relative w-full sm:max-w-sm">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          type="text"
+          placeholder="Search by ward, county, or constituency..."
+          value={keyword}
+          onChange={(e) => handleSearch(e.target.value)}
+          className="pl-9 pr-9"
+        />
+        {keyword && (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={() => handleSearch("")}
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            <X className="size-3.5" />
+          </Button>
+        )}
       </div>
 
       {isLoading && (
@@ -120,12 +125,25 @@ export function WardsListView() {
       )}
 
       {data && data.items.length === 0 && !isLoading && (
-        <div className="flex h-64 flex-col items-center justify-center gap-2 text-base-content/50">
-          <Search className="size-10" />
-          <p>No wards found matching your filters.</p>
-        </div>
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Search />
+            </EmptyMedia>
+            <EmptyTitle>No results found</EmptyTitle>
+            <EmptyDescription>
+              No wards matched &ldquo;{keyword}&rdquo;. Try a different ward name, county, or
+              constituency.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="outline" size="sm" onClick={() => handleSearch("")}>
+              Clear search
+            </Button>
+          </EmptyContent>
+        </Empty>
       )}
-      {data && data.totalPages && <ListPagination total_pages={data.totalPages} />}
+      {data && data.totalPages ? <ListPagination total_pages={data.totalPages} /> : null}
     </div>
   );
 }
