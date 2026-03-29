@@ -10,11 +10,12 @@ import {
   useMap,
   useMapEvents,
 } from "react-leaflet";
-import { useCallback, useEffect, useMemo, useState } from "react";
 import L from "leaflet";
 import type { GeoJsonObject } from "geojson";
 import "leaflet/dist/leaflet.css";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader, MapPin, AlertTriangle, LocateFixed } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { WardWithDistance } from "@/utils/types/ward";
 
 const USER_ICON = L.icon({
@@ -37,11 +38,7 @@ function RecenterMap({ lat, lng }: { lat: number; lng: number }) {
   return null;
 }
 
-function MapDoubleClickHandler({
-  onDoubleClick,
-}: {
-  onDoubleClick: (lat: number, lng: number) => void;
-}) {
+function DoubleClickHandler({ onDoubleClick }: { onDoubleClick: (lat: number, lng: number) => void }) {
   useMapEvents({
     dblclick(e) {
       onDoubleClick(e.latlng.lat, e.latlng.lng);
@@ -56,7 +53,7 @@ function formatDistance(meters: number): string {
 }
 
 const PRIMARY_COLOR = "#2563eb";
-const NEIGHBOUR_COLOR = "#64748b";
+const NEIGHBOUR_COLOR = "#8b5cf6";
 
 function WardBoundary({ ward, isPrimary }: { ward: WardWithDistance; isPrimary: boolean }) {
   const geojsonData = useMemo<GeoJsonObject | null>(() => {
@@ -76,10 +73,9 @@ function WardBoundary({ ward, isPrimary }: { ward: WardWithDistance; isPrimary: 
       data={geojsonData}
       style={{
         color,
-        weight: isPrimary ? 3 : 2,
+        weight: isPrimary ? 3 : 1.5,
         fillColor: color,
-        fillOpacity: isPrimary ? 0.18 : 0.06,
-        dashArray: isPrimary ? undefined : "6 4",
+        fillOpacity: isPrimary ? 0.18 : 0.08,
       }}
       onEachFeature={(_feature, layer) => {
         layer.bindTooltip(ward.ward, {
@@ -102,13 +98,7 @@ function WardBoundary({ ward, isPrimary }: { ward: WardWithDistance; isPrimary: 
 }
 
 export function WardsMapView() {
-  const {
-    latitude,
-    longitude,
-    error: geoError,
-    loading: geoLoading,
-    requestLocation,
-  } = useGeolocation();
+  const { latitude, longitude, error: geoError, loading: geoLoading, requestLocation } = useGeolocation();
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
@@ -138,7 +128,7 @@ export function WardsMapView() {
     return (
       <div className="flex h-[70vh] flex-col items-center justify-center gap-3">
         <Loader className="size-8 animate-spin text-primary" />
-        <p className="text-base-content/70">Getting your location...</p>
+        <p className="text-muted-foreground">Getting your location...</p>
       </div>
     );
   }
@@ -147,16 +137,18 @@ export function WardsMapView() {
     return (
       <div className="flex h-[70vh] flex-col items-center justify-center gap-3">
         <AlertTriangle className="size-8 text-warning" />
-        <p className="text-base-content/70">{geoError}</p>
-        <button type="button" className="btn btn-primary btn-sm" onClick={requestLocation}>
+        <p className="text-muted-foreground">{geoError}</p>
+        <Button variant="default" size="sm" onClick={requestLocation}>
           <LocateFixed className="size-4" />
           Retry
-        </button>
+        </Button>
       </div>
     );
   }
 
   if (!hasCoords) return null;
+
+  const isCustomLocation = coords.lat !== latitude || coords.lng !== longitude;
 
   return (
     <div className="flex h-full w-full flex-col gap-3">
@@ -164,13 +156,13 @@ export function WardsMapView() {
         <div className="alert alert-warning alert-sm">
           <AlertTriangle className="size-4" />
           <span>Using default location (Nairobi). {geoError}</span>
-          <button type="button" className="btn btn-ghost btn-xs" onClick={requestLocation}>
+          <Button variant="ghost" size="sm" onClick={requestLocation}>
             Retry
-          </button>
+          </Button>
         </div>
       )}
 
-      <div className="relative h-[70vh] w-full overflow-hidden rounded-xl border border-base-300">
+      <div className="relative h-[70vh] w-full overflow-hidden rounded-xl border">
         <MapContainer
           center={[coords.lat, coords.lng]}
           zoom={12}
@@ -183,14 +175,16 @@ export function WardsMapView() {
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <RecenterMap lat={coords.lat} lng={coords.lng} />
-          <MapDoubleClickHandler onDoubleClick={handleMapDoubleClick} />
+          <DoubleClickHandler onDoubleClick={handleMapDoubleClick} />
 
           <Marker position={[coords.lat, coords.lng]} icon={USER_ICON}>
             <Popup>
-              <div className="p-1 font-semibold">
-                {coords.lat === latitude && coords.lng === longitude
-                  ? "Your Location"
-                  : "Selected Location"}
+              <div style={{ minWidth: 140 }}>
+                <strong>{isCustomLocation ? "Selected Location" : "Your Location"}</strong>
+                <br />
+                <span style={{ fontSize: 12, opacity: 0.7 }}>
+                  {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+                </span>
               </div>
             </Popup>
           </Marker>
@@ -205,31 +199,30 @@ export function WardsMapView() {
         </MapContainer>
 
         {isLoading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-base-100/50">
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50">
             <Loader className="size-8 animate-spin text-primary" />
           </div>
         )}
 
-        <div className="absolute bottom-4 right-4 z-1000 flex flex-col gap-2">
-          <div className="rounded-lg bg-base-100/90 px-3 py-1.5 text-xs shadow backdrop-blur">
+        <div className="absolute right-3 bottom-3 z-1000 flex flex-col items-end gap-2">
+          <div className="rounded-md bg-base-100/90 px-3 py-1.5 text-xs shadow backdrop-blur">
             {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
           </div>
-          {latitude !== null &&
-            longitude !== null &&
-            (coords.lat !== latitude || coords.lng !== longitude) && (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm shadow"
-                onClick={() => setCoords({ lat: latitude, lng: longitude })}
-              >
-                <LocateFixed className="size-4" />
-                My Location
-              </button>
-            )}
+          {latitude !== null && longitude !== null && isCustomLocation && (
+            <Button
+              variant="default"
+              size="sm"
+              className="shadow-sm"
+              onClick={() => setCoords({ lat: latitude, lng: longitude })}
+            >
+              <LocateFixed className="size-4" />
+              My Location
+            </Button>
+          )}
         </div>
       </div>
 
-      <p className="text-center text-xs text-base-content/50">
+      <p className="text-center text-xs text-muted-foreground">
         Double-click anywhere on the map to search wards near that location
       </p>
 
@@ -238,20 +231,18 @@ export function WardsMapView() {
           {wards.map((ward) => (
             <div
               key={ward.id}
-              className="card card-border bg-base-100 shadow-sm transition-shadow hover:shadow-md"
+              className="rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
             >
-              <div className="card-body gap-1 p-4">
-                <h3 className="card-title text-base">{ward.ward}</h3>
-                <p className="text-sm opacity-70">
-                  {ward.constituency}, {ward.county}
-                </p>
-                {ward.subCounty && (
-                  <p className="text-xs opacity-50">Sub-County: {ward.subCounty}</p>
-                )}
-                <div className="mt-1 flex items-center gap-1 text-sm font-medium text-primary">
-                  <MapPin className="size-3" />
-                  {formatDistance(ward.distance)}
-                </div>
+              <h3 className="font-semibold">{ward.ward}</h3>
+              <p className="text-sm text-muted-foreground">
+                {ward.constituency}, {ward.county}
+              </p>
+              {ward.subCounty && (
+                <p className="text-xs text-muted-foreground/60">Sub-County: {ward.subCounty}</p>
+              )}
+              <div className="mt-1 flex items-center gap-1 text-sm font-medium text-primary">
+                <MapPin className="size-3" />
+                {formatDistance(ward.distance)}
               </div>
             </div>
           ))}
