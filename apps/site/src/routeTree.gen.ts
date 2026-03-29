@@ -11,11 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as AuthLayoutRouteImport } from './routes/auth/layout'
+import { Route as PublicLayoutRouteImport } from './routes/_public/layout'
 import { Route as DashboardLayoutRouteImport } from './routes/_dashboard/layout'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as WardsIndexRouteImport } from './routes/wards/index'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
-import { Route as WardsMapRouteImport } from './routes/wards/map'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as DashboardSettingsRouteImport } from './routes/_dashboard/settings'
 import { Route as DashboardReviewsRouteImport } from './routes/_dashboard/reviews'
@@ -23,19 +22,8 @@ import { Route as DashboardProfileRouteImport } from './routes/_dashboard/profil
 import { Route as DashboardOrdersRouteImport } from './routes/_dashboard/orders'
 import { Route as DashboardFavoritesRouteImport } from './routes/_dashboard/favorites'
 import { Route as DashboardDashboardRouteImport } from './routes/_dashboard/dashboard'
-import { Route as DashboardKitchensIndexRouteImport } from './routes/_dashboard/kitchens/index'
-import { Route as DashboardAdminIndexRouteImport } from './routes/_dashboard/admin/index'
-import { Route as DashboardKitchensNewIndexRouteImport } from './routes/_dashboard/kitchens/new/index'
-import { Route as DashboardKitchensKitchenIdIndexRouteImport } from './routes/_dashboard/kitchens/$kitchenId/index'
-import { Route as DashboardKitchensKitchenIdStaffRouteImport } from './routes/_dashboard/kitchens/$kitchenId/staff'
-import { Route as DashboardKitchensKitchenIdSettingsRouteImport } from './routes/_dashboard/kitchens/$kitchenId/settings'
-import { Route as DashboardKitchensKitchenIdOrdersRouteImport } from './routes/_dashboard/kitchens/$kitchenId/orders'
-import { Route as DashboardKitchensKitchenIdMenuRouteImport } from './routes/_dashboard/kitchens/$kitchenId/menu'
-import { Route as DashboardKitchensKitchenIdCuisinesRouteImport } from './routes/_dashboard/kitchens/$kitchenId/cuisines'
-import { Route as DashboardKitchensKitchenIdAuditRouteImport } from './routes/_dashboard/kitchens/$kitchenId/audit'
-import { Route as DashboardKitchensKitchenIdUsersIndexRouteImport } from './routes/_dashboard/kitchens/$kitchenId/users/index'
-import { Route as DashboardKitchensKitchenIdUsersNewRouteImport } from './routes/_dashboard/kitchens/$kitchenId/users/new'
-import { Route as DashboardKitchensKitchenIdUsersUseridRouteImport } from './routes/_dashboard/kitchens/$kitchenId/users/$userid'
+import { Route as PublicWardsIndexRouteImport } from './routes/_public/wards/index'
+import { Route as PublicWardsMapRouteImport } from './routes/_public/wards/map'
 
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
@@ -47,6 +35,10 @@ const AuthLayoutRoute = AuthLayoutRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PublicLayoutRoute = PublicLayoutRouteImport.update({
+  id: '/_public',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardLayoutRoute = DashboardLayoutRouteImport.update({
   id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
@@ -56,20 +48,10 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WardsIndexRoute = WardsIndexRouteImport.update({
-  id: '/wards/',
-  path: '/wards/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthLayoutRoute,
-} as any)
-const WardsMapRoute = WardsMapRouteImport.update({
-  id: '/wards/map',
-  path: '/wards/map',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
   id: '/signup',
@@ -106,82 +88,16 @@ const DashboardDashboardRoute = DashboardDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => DashboardLayoutRoute,
 } as any)
-const DashboardKitchensIndexRoute = DashboardKitchensIndexRouteImport.update({
-  id: '/kitchens/',
-  path: '/kitchens/',
-  getParentRoute: () => DashboardLayoutRoute,
+const PublicWardsIndexRoute = PublicWardsIndexRouteImport.update({
+  id: '/wards/',
+  path: '/wards/',
+  getParentRoute: () => PublicLayoutRoute,
 } as any)
-const DashboardAdminIndexRoute = DashboardAdminIndexRouteImport.update({
-  id: '/admin/',
-  path: '/admin/',
-  getParentRoute: () => DashboardLayoutRoute,
+const PublicWardsMapRoute = PublicWardsMapRouteImport.update({
+  id: '/wards/map',
+  path: '/wards/map',
+  getParentRoute: () => PublicLayoutRoute,
 } as any)
-const DashboardKitchensNewIndexRoute =
-  DashboardKitchensNewIndexRouteImport.update({
-    id: '/kitchens/new/',
-    path: '/kitchens/new/',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdIndexRoute =
-  DashboardKitchensKitchenIdIndexRouteImport.update({
-    id: '/kitchens/$kitchenId/',
-    path: '/kitchens/$kitchenId/',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdStaffRoute =
-  DashboardKitchensKitchenIdStaffRouteImport.update({
-    id: '/kitchens/$kitchenId/staff',
-    path: '/kitchens/$kitchenId/staff',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdSettingsRoute =
-  DashboardKitchensKitchenIdSettingsRouteImport.update({
-    id: '/kitchens/$kitchenId/settings',
-    path: '/kitchens/$kitchenId/settings',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdOrdersRoute =
-  DashboardKitchensKitchenIdOrdersRouteImport.update({
-    id: '/kitchens/$kitchenId/orders',
-    path: '/kitchens/$kitchenId/orders',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdMenuRoute =
-  DashboardKitchensKitchenIdMenuRouteImport.update({
-    id: '/kitchens/$kitchenId/menu',
-    path: '/kitchens/$kitchenId/menu',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdCuisinesRoute =
-  DashboardKitchensKitchenIdCuisinesRouteImport.update({
-    id: '/kitchens/$kitchenId/cuisines',
-    path: '/kitchens/$kitchenId/cuisines',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdAuditRoute =
-  DashboardKitchensKitchenIdAuditRouteImport.update({
-    id: '/kitchens/$kitchenId/audit',
-    path: '/kitchens/$kitchenId/audit',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdUsersIndexRoute =
-  DashboardKitchensKitchenIdUsersIndexRouteImport.update({
-    id: '/kitchens/$kitchenId/users/',
-    path: '/kitchens/$kitchenId/users/',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdUsersNewRoute =
-  DashboardKitchensKitchenIdUsersNewRouteImport.update({
-    id: '/kitchens/$kitchenId/users/new',
-    path: '/kitchens/$kitchenId/users/new',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
-const DashboardKitchensKitchenIdUsersUseridRoute =
-  DashboardKitchensKitchenIdUsersUseridRouteImport.update({
-    id: '/kitchens/$kitchenId/users/$userid',
-    path: '/kitchens/$kitchenId/users/$userid',
-    getParentRoute: () => DashboardLayoutRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -194,22 +110,9 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof DashboardReviewsRoute
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
-  '/wards/map': typeof WardsMapRoute
   '/auth/': typeof AuthIndexRoute
-  '/wards/': typeof WardsIndexRoute
-  '/admin/': typeof DashboardAdminIndexRoute
-  '/kitchens/': typeof DashboardKitchensIndexRoute
-  '/kitchens/$kitchenId/audit': typeof DashboardKitchensKitchenIdAuditRoute
-  '/kitchens/$kitchenId/cuisines': typeof DashboardKitchensKitchenIdCuisinesRoute
-  '/kitchens/$kitchenId/menu': typeof DashboardKitchensKitchenIdMenuRoute
-  '/kitchens/$kitchenId/orders': typeof DashboardKitchensKitchenIdOrdersRoute
-  '/kitchens/$kitchenId/settings': typeof DashboardKitchensKitchenIdSettingsRoute
-  '/kitchens/$kitchenId/staff': typeof DashboardKitchensKitchenIdStaffRoute
-  '/kitchens/$kitchenId/': typeof DashboardKitchensKitchenIdIndexRoute
-  '/kitchens/new/': typeof DashboardKitchensNewIndexRoute
-  '/kitchens/$kitchenId/users/$userid': typeof DashboardKitchensKitchenIdUsersUseridRoute
-  '/kitchens/$kitchenId/users/new': typeof DashboardKitchensKitchenIdUsersNewRoute
-  '/kitchens/$kitchenId/users/': typeof DashboardKitchensKitchenIdUsersIndexRoute
+  '/wards/map': typeof PublicWardsMapRoute
+  '/wards/': typeof PublicWardsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -221,27 +124,15 @@ export interface FileRoutesByTo {
   '/reviews': typeof DashboardReviewsRoute
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
-  '/wards/map': typeof WardsMapRoute
   '/auth': typeof AuthIndexRoute
-  '/wards': typeof WardsIndexRoute
-  '/admin': typeof DashboardAdminIndexRoute
-  '/kitchens': typeof DashboardKitchensIndexRoute
-  '/kitchens/$kitchenId/audit': typeof DashboardKitchensKitchenIdAuditRoute
-  '/kitchens/$kitchenId/cuisines': typeof DashboardKitchensKitchenIdCuisinesRoute
-  '/kitchens/$kitchenId/menu': typeof DashboardKitchensKitchenIdMenuRoute
-  '/kitchens/$kitchenId/orders': typeof DashboardKitchensKitchenIdOrdersRoute
-  '/kitchens/$kitchenId/settings': typeof DashboardKitchensKitchenIdSettingsRoute
-  '/kitchens/$kitchenId/staff': typeof DashboardKitchensKitchenIdStaffRoute
-  '/kitchens/$kitchenId': typeof DashboardKitchensKitchenIdIndexRoute
-  '/kitchens/new': typeof DashboardKitchensNewIndexRoute
-  '/kitchens/$kitchenId/users/$userid': typeof DashboardKitchensKitchenIdUsersUseridRoute
-  '/kitchens/$kitchenId/users/new': typeof DashboardKitchensKitchenIdUsersNewRoute
-  '/kitchens/$kitchenId/users': typeof DashboardKitchensKitchenIdUsersIndexRoute
+  '/wards/map': typeof PublicWardsMapRoute
+  '/wards': typeof PublicWardsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_dashboard': typeof DashboardLayoutRouteWithChildren
+  '/_public': typeof PublicLayoutRouteWithChildren
   '/auth': typeof AuthLayoutRouteWithChildren
   '/search': typeof SearchRoute
   '/_dashboard/dashboard': typeof DashboardDashboardRoute
@@ -251,22 +142,9 @@ export interface FileRoutesById {
   '/_dashboard/reviews': typeof DashboardReviewsRoute
   '/_dashboard/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
-  '/wards/map': typeof WardsMapRoute
   '/auth/': typeof AuthIndexRoute
-  '/wards/': typeof WardsIndexRoute
-  '/_dashboard/admin/': typeof DashboardAdminIndexRoute
-  '/_dashboard/kitchens/': typeof DashboardKitchensIndexRoute
-  '/_dashboard/kitchens/$kitchenId/audit': typeof DashboardKitchensKitchenIdAuditRoute
-  '/_dashboard/kitchens/$kitchenId/cuisines': typeof DashboardKitchensKitchenIdCuisinesRoute
-  '/_dashboard/kitchens/$kitchenId/menu': typeof DashboardKitchensKitchenIdMenuRoute
-  '/_dashboard/kitchens/$kitchenId/orders': typeof DashboardKitchensKitchenIdOrdersRoute
-  '/_dashboard/kitchens/$kitchenId/settings': typeof DashboardKitchensKitchenIdSettingsRoute
-  '/_dashboard/kitchens/$kitchenId/staff': typeof DashboardKitchensKitchenIdStaffRoute
-  '/_dashboard/kitchens/$kitchenId/': typeof DashboardKitchensKitchenIdIndexRoute
-  '/_dashboard/kitchens/new/': typeof DashboardKitchensNewIndexRoute
-  '/_dashboard/kitchens/$kitchenId/users/$userid': typeof DashboardKitchensKitchenIdUsersUseridRoute
-  '/_dashboard/kitchens/$kitchenId/users/new': typeof DashboardKitchensKitchenIdUsersNewRoute
-  '/_dashboard/kitchens/$kitchenId/users/': typeof DashboardKitchensKitchenIdUsersIndexRoute
+  '/_public/wards/map': typeof PublicWardsMapRoute
+  '/_public/wards/': typeof PublicWardsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -281,22 +159,9 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/settings'
     | '/auth/signup'
-    | '/wards/map'
     | '/auth/'
+    | '/wards/map'
     | '/wards/'
-    | '/admin/'
-    | '/kitchens/'
-    | '/kitchens/$kitchenId/audit'
-    | '/kitchens/$kitchenId/cuisines'
-    | '/kitchens/$kitchenId/menu'
-    | '/kitchens/$kitchenId/orders'
-    | '/kitchens/$kitchenId/settings'
-    | '/kitchens/$kitchenId/staff'
-    | '/kitchens/$kitchenId/'
-    | '/kitchens/new/'
-    | '/kitchens/$kitchenId/users/$userid'
-    | '/kitchens/$kitchenId/users/new'
-    | '/kitchens/$kitchenId/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -308,26 +173,14 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/settings'
     | '/auth/signup'
-    | '/wards/map'
     | '/auth'
+    | '/wards/map'
     | '/wards'
-    | '/admin'
-    | '/kitchens'
-    | '/kitchens/$kitchenId/audit'
-    | '/kitchens/$kitchenId/cuisines'
-    | '/kitchens/$kitchenId/menu'
-    | '/kitchens/$kitchenId/orders'
-    | '/kitchens/$kitchenId/settings'
-    | '/kitchens/$kitchenId/staff'
-    | '/kitchens/$kitchenId'
-    | '/kitchens/new'
-    | '/kitchens/$kitchenId/users/$userid'
-    | '/kitchens/$kitchenId/users/new'
-    | '/kitchens/$kitchenId/users'
   id:
     | '__root__'
     | '/'
     | '/_dashboard'
+    | '/_public'
     | '/auth'
     | '/search'
     | '/_dashboard/dashboard'
@@ -337,31 +190,17 @@ export interface FileRouteTypes {
     | '/_dashboard/reviews'
     | '/_dashboard/settings'
     | '/auth/signup'
-    | '/wards/map'
     | '/auth/'
-    | '/wards/'
-    | '/_dashboard/admin/'
-    | '/_dashboard/kitchens/'
-    | '/_dashboard/kitchens/$kitchenId/audit'
-    | '/_dashboard/kitchens/$kitchenId/cuisines'
-    | '/_dashboard/kitchens/$kitchenId/menu'
-    | '/_dashboard/kitchens/$kitchenId/orders'
-    | '/_dashboard/kitchens/$kitchenId/settings'
-    | '/_dashboard/kitchens/$kitchenId/staff'
-    | '/_dashboard/kitchens/$kitchenId/'
-    | '/_dashboard/kitchens/new/'
-    | '/_dashboard/kitchens/$kitchenId/users/$userid'
-    | '/_dashboard/kitchens/$kitchenId/users/new'
-    | '/_dashboard/kitchens/$kitchenId/users/'
+    | '/_public/wards/map'
+    | '/_public/wards/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardLayoutRoute: typeof DashboardLayoutRouteWithChildren
+  PublicLayoutRoute: typeof PublicLayoutRouteWithChildren
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
   SearchRoute: typeof SearchRoute
-  WardsMapRoute: typeof WardsMapRoute
-  WardsIndexRoute: typeof WardsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -380,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_public': {
+      id: '/_public'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicLayoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_dashboard': {
       id: '/_dashboard'
       path: ''
@@ -394,26 +240,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/wards/': {
-      id: '/wards/'
-      path: '/wards'
-      fullPath: '/wards/'
-      preLoaderRoute: typeof WardsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/auth/': {
       id: '/auth/'
       path: '/'
       fullPath: '/auth/'
       preLoaderRoute: typeof AuthIndexRouteImport
       parentRoute: typeof AuthLayoutRoute
-    }
-    '/wards/map': {
-      id: '/wards/map'
-      path: '/wards/map'
-      fullPath: '/wards/map'
-      preLoaderRoute: typeof WardsMapRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/auth/signup': {
       id: '/auth/signup'
@@ -464,96 +296,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardDashboardRouteImport
       parentRoute: typeof DashboardLayoutRoute
     }
-    '/_dashboard/kitchens/': {
-      id: '/_dashboard/kitchens/'
-      path: '/kitchens'
-      fullPath: '/kitchens/'
-      preLoaderRoute: typeof DashboardKitchensIndexRouteImport
-      parentRoute: typeof DashboardLayoutRoute
+    '/_public/wards/': {
+      id: '/_public/wards/'
+      path: '/wards'
+      fullPath: '/wards/'
+      preLoaderRoute: typeof PublicWardsIndexRouteImport
+      parentRoute: typeof PublicLayoutRoute
     }
-    '/_dashboard/admin/': {
-      id: '/_dashboard/admin/'
-      path: '/admin'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof DashboardAdminIndexRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/new/': {
-      id: '/_dashboard/kitchens/new/'
-      path: '/kitchens/new'
-      fullPath: '/kitchens/new/'
-      preLoaderRoute: typeof DashboardKitchensNewIndexRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/': {
-      id: '/_dashboard/kitchens/$kitchenId/'
-      path: '/kitchens/$kitchenId'
-      fullPath: '/kitchens/$kitchenId/'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdIndexRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/staff': {
-      id: '/_dashboard/kitchens/$kitchenId/staff'
-      path: '/kitchens/$kitchenId/staff'
-      fullPath: '/kitchens/$kitchenId/staff'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdStaffRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/settings': {
-      id: '/_dashboard/kitchens/$kitchenId/settings'
-      path: '/kitchens/$kitchenId/settings'
-      fullPath: '/kitchens/$kitchenId/settings'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdSettingsRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/orders': {
-      id: '/_dashboard/kitchens/$kitchenId/orders'
-      path: '/kitchens/$kitchenId/orders'
-      fullPath: '/kitchens/$kitchenId/orders'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdOrdersRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/menu': {
-      id: '/_dashboard/kitchens/$kitchenId/menu'
-      path: '/kitchens/$kitchenId/menu'
-      fullPath: '/kitchens/$kitchenId/menu'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdMenuRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/cuisines': {
-      id: '/_dashboard/kitchens/$kitchenId/cuisines'
-      path: '/kitchens/$kitchenId/cuisines'
-      fullPath: '/kitchens/$kitchenId/cuisines'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdCuisinesRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/audit': {
-      id: '/_dashboard/kitchens/$kitchenId/audit'
-      path: '/kitchens/$kitchenId/audit'
-      fullPath: '/kitchens/$kitchenId/audit'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdAuditRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/users/': {
-      id: '/_dashboard/kitchens/$kitchenId/users/'
-      path: '/kitchens/$kitchenId/users'
-      fullPath: '/kitchens/$kitchenId/users/'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdUsersIndexRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/users/new': {
-      id: '/_dashboard/kitchens/$kitchenId/users/new'
-      path: '/kitchens/$kitchenId/users/new'
-      fullPath: '/kitchens/$kitchenId/users/new'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdUsersNewRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/kitchens/$kitchenId/users/$userid': {
-      id: '/_dashboard/kitchens/$kitchenId/users/$userid'
-      path: '/kitchens/$kitchenId/users/$userid'
-      fullPath: '/kitchens/$kitchenId/users/$userid'
-      preLoaderRoute: typeof DashboardKitchensKitchenIdUsersUseridRouteImport
-      parentRoute: typeof DashboardLayoutRoute
+    '/_public/wards/map': {
+      id: '/_public/wards/map'
+      path: '/wards/map'
+      fullPath: '/wards/map'
+      preLoaderRoute: typeof PublicWardsMapRouteImport
+      parentRoute: typeof PublicLayoutRoute
     }
   }
 }
@@ -565,19 +320,6 @@ interface DashboardLayoutRouteChildren {
   DashboardProfileRoute: typeof DashboardProfileRoute
   DashboardReviewsRoute: typeof DashboardReviewsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
-  DashboardAdminIndexRoute: typeof DashboardAdminIndexRoute
-  DashboardKitchensIndexRoute: typeof DashboardKitchensIndexRoute
-  DashboardKitchensKitchenIdAuditRoute: typeof DashboardKitchensKitchenIdAuditRoute
-  DashboardKitchensKitchenIdCuisinesRoute: typeof DashboardKitchensKitchenIdCuisinesRoute
-  DashboardKitchensKitchenIdMenuRoute: typeof DashboardKitchensKitchenIdMenuRoute
-  DashboardKitchensKitchenIdOrdersRoute: typeof DashboardKitchensKitchenIdOrdersRoute
-  DashboardKitchensKitchenIdSettingsRoute: typeof DashboardKitchensKitchenIdSettingsRoute
-  DashboardKitchensKitchenIdStaffRoute: typeof DashboardKitchensKitchenIdStaffRoute
-  DashboardKitchensKitchenIdIndexRoute: typeof DashboardKitchensKitchenIdIndexRoute
-  DashboardKitchensNewIndexRoute: typeof DashboardKitchensNewIndexRoute
-  DashboardKitchensKitchenIdUsersUseridRoute: typeof DashboardKitchensKitchenIdUsersUseridRoute
-  DashboardKitchensKitchenIdUsersNewRoute: typeof DashboardKitchensKitchenIdUsersNewRoute
-  DashboardKitchensKitchenIdUsersIndexRoute: typeof DashboardKitchensKitchenIdUsersIndexRoute
 }
 
 const DashboardLayoutRouteChildren: DashboardLayoutRouteChildren = {
@@ -587,28 +329,24 @@ const DashboardLayoutRouteChildren: DashboardLayoutRouteChildren = {
   DashboardProfileRoute: DashboardProfileRoute,
   DashboardReviewsRoute: DashboardReviewsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
-  DashboardAdminIndexRoute: DashboardAdminIndexRoute,
-  DashboardKitchensIndexRoute: DashboardKitchensIndexRoute,
-  DashboardKitchensKitchenIdAuditRoute: DashboardKitchensKitchenIdAuditRoute,
-  DashboardKitchensKitchenIdCuisinesRoute:
-    DashboardKitchensKitchenIdCuisinesRoute,
-  DashboardKitchensKitchenIdMenuRoute: DashboardKitchensKitchenIdMenuRoute,
-  DashboardKitchensKitchenIdOrdersRoute: DashboardKitchensKitchenIdOrdersRoute,
-  DashboardKitchensKitchenIdSettingsRoute:
-    DashboardKitchensKitchenIdSettingsRoute,
-  DashboardKitchensKitchenIdStaffRoute: DashboardKitchensKitchenIdStaffRoute,
-  DashboardKitchensKitchenIdIndexRoute: DashboardKitchensKitchenIdIndexRoute,
-  DashboardKitchensNewIndexRoute: DashboardKitchensNewIndexRoute,
-  DashboardKitchensKitchenIdUsersUseridRoute:
-    DashboardKitchensKitchenIdUsersUseridRoute,
-  DashboardKitchensKitchenIdUsersNewRoute:
-    DashboardKitchensKitchenIdUsersNewRoute,
-  DashboardKitchensKitchenIdUsersIndexRoute:
-    DashboardKitchensKitchenIdUsersIndexRoute,
 }
 
 const DashboardLayoutRouteWithChildren = DashboardLayoutRoute._addFileChildren(
   DashboardLayoutRouteChildren,
+)
+
+interface PublicLayoutRouteChildren {
+  PublicWardsMapRoute: typeof PublicWardsMapRoute
+  PublicWardsIndexRoute: typeof PublicWardsIndexRoute
+}
+
+const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
+  PublicWardsMapRoute: PublicWardsMapRoute,
+  PublicWardsIndexRoute: PublicWardsIndexRoute,
+}
+
+const PublicLayoutRouteWithChildren = PublicLayoutRoute._addFileChildren(
+  PublicLayoutRouteChildren,
 )
 
 interface AuthLayoutRouteChildren {
@@ -628,10 +366,9 @@ const AuthLayoutRouteWithChildren = AuthLayoutRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardLayoutRoute: DashboardLayoutRouteWithChildren,
+  PublicLayoutRoute: PublicLayoutRouteWithChildren,
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
   SearchRoute: SearchRoute,
-  WardsMapRoute: WardsMapRoute,
-  WardsIndexRoute: WardsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

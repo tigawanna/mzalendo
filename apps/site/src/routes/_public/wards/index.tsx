@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WardsListView } from "./-components/wards-list-view";
 
-export const Route = createFileRoute("/wards/")({
+export const Route = createFileRoute("/_public/wards/")({
   component: WardsPage,
   ssr: false,
 });

@@ -6,7 +6,7 @@ const WardsMapView = lazy(() =>
   import("./-components/wards-map-view").then((mod) => ({ default: mod.WardsMapView })),
 );
 
-export const Route = createFileRoute("/wards/map")({
+export const Route = createFileRoute("/_public/wards/map")({
   component: RouteComponent,
   ssr: false,
 });
