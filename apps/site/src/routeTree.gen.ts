@@ -13,6 +13,7 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as AuthLayoutRouteImport } from './routes/auth/layout'
 import { Route as DashboardLayoutRouteImport } from './routes/_dashboard/layout'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WardsIndexRouteImport } from './routes/wards/index'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as DashboardSettingsRouteImport } from './routes/_dashboard/settings'
@@ -52,6 +53,11 @@ const DashboardLayoutRoute = DashboardLayoutRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WardsIndexRoute = WardsIndexRouteImport.update({
+  id: '/wards/',
+  path: '/wards/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
+  '/wards/': typeof WardsIndexRoute
   '/admin/': typeof DashboardAdminIndexRoute
   '/kitchens/': typeof DashboardKitchensIndexRoute
   '/kitchens/$kitchenId/audit': typeof DashboardKitchensKitchenIdAuditRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth': typeof AuthIndexRoute
+  '/wards': typeof WardsIndexRoute
   '/admin': typeof DashboardAdminIndexRoute
   '/kitchens': typeof DashboardKitchensIndexRoute
   '/kitchens/$kitchenId/audit': typeof DashboardKitchensKitchenIdAuditRoute
@@ -236,6 +244,7 @@ export interface FileRoutesById {
   '/_dashboard/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
+  '/wards/': typeof WardsIndexRoute
   '/_dashboard/admin/': typeof DashboardAdminIndexRoute
   '/_dashboard/kitchens/': typeof DashboardKitchensIndexRoute
   '/_dashboard/kitchens/$kitchenId/audit': typeof DashboardKitchensKitchenIdAuditRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/auth/signup'
     | '/auth/'
+    | '/wards/'
     | '/admin/'
     | '/kitchens/'
     | '/kitchens/$kitchenId/audit'
@@ -289,6 +299,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/auth/signup'
     | '/auth'
+    | '/wards'
     | '/admin'
     | '/kitchens'
     | '/kitchens/$kitchenId/audit'
@@ -316,6 +327,7 @@ export interface FileRouteTypes {
     | '/_dashboard/settings'
     | '/auth/signup'
     | '/auth/'
+    | '/wards/'
     | '/_dashboard/admin/'
     | '/_dashboard/kitchens/'
     | '/_dashboard/kitchens/$kitchenId/audit'
@@ -336,6 +348,7 @@ export interface RootRouteChildren {
   DashboardLayoutRoute: typeof DashboardLayoutRouteWithChildren
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
   SearchRoute: typeof SearchRoute
+  WardsIndexRoute: typeof WardsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -366,6 +379,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wards/': {
+      id: '/wards/'
+      path: '/wards'
+      fullPath: '/wards/'
+      preLoaderRoute: typeof WardsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/': {
@@ -590,6 +610,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardLayoutRoute: DashboardLayoutRouteWithChildren,
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
   SearchRoute: SearchRoute,
+  WardsIndexRoute: WardsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

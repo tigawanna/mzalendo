@@ -6,4 +6,6 @@ export const queryKeyPrefixes = {
   kitchenProfile: "kitchenProfile",
   cuisineTypes: "cuisineTypes",
   deviceSessions: "deviceSessions",
+  wards: "wards",
+  wardsByLocation: "wardsByLocation",
 } as const;
