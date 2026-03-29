@@ -1,74 +1,83 @@
-import { Compass, MapPin, Star } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-
-interface FeatureItem {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  iconColor: string;
-  iconBg: string;
-}
-
-const FEATURES: FeatureItem[] = [
-  {
-    icon: MapPin,
-    title: "Hyperlocal",
-    description: "Find kitchens and dishes available in your neighborhood. Fresh food, zero miles.",
-    iconColor: "text-primary",
-    iconBg: "bg-primary/10",
-  },
-  {
-    icon: Compass,
-    title: "Discover",
-    description: "Browse diverse cuisines crafted by passionate home cooks from around the world.",
-    iconColor: "text-earth-green-400",
-    iconBg: "bg-earth-green-400/10",
-  },
-  {
-    icon: Star,
-    title: "Rate & Review",
-    description: "Share your experience and help the community find the best homemade meals.",
-    iconColor: "text-terracotta",
-    iconBg: "bg-terracotta/10",
-  },
-];
-
-function FeatureCard({ feature, index }: { feature: FeatureItem; index: number }) {
-  const Icon = feature.icon;
-
-  return (
-    <div
-      className="animate-fade-in group relative rounded-2xl border border-border bg-base-200 p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5"
-      style={{ animationDelay: `${index * 150}ms` }}
-    >
-      <div
-        className={`mb-6 inline-flex size-14 items-center justify-center rounded-xl ${feature.iconBg} ${feature.iconColor} transition-transform group-hover:scale-110`}
-      >
-        <Icon className="size-7" />
-      </div>
-      <h3 className="mb-3 font-serif text-2xl text-base-content">{feature.title}</h3>
-      <p className="leading-relaxed text-base-content/60">{feature.description}</p>
-    </div>
-  );
-}
+import { CheckCircle, Navigation, ShieldCheck, UsersRound } from "lucide-react";
 
 export function LandingFeatures() {
   return (
-    <section id="features" className="scroll-mt-20 bg-base-100 py-24">
+    <section id="features" className="scroll-mt-20 px-6 py-24">
       <div className="container">
-        <div className="mb-16 text-center">
-          <h2 className="mb-4 font-serif text-4xl text-base-content md:text-5xl">
-            How <span className="italic text-primary">Mzalendo</span> works
-          </h2>
-          <p className="mx-auto max-w-md text-lg text-base-content/60">
-            From kitchen to your table in three simple steps
-          </p>
-        </div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+          <div className="flex min-h-[400px] flex-col justify-between rounded-xl border border-border/20 bg-base-200 p-10 md:col-span-8">
+            <div>
+              <span className="mb-6 inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                ACCURATE GEOGRAPHY
+              </span>
+              <h3 className="mb-6 font-serif text-4xl text-primary">
+                Precise Boundaries. No Ambiguity.
+              </h3>
+              <p className="max-w-lg text-lg text-base-content/60">
+                We map the pulse of Kenya with high-resolution ward and constituency polygons,
+                ensuring you know exactly where your civic duties begin.
+              </p>
+            </div>
+            <div className="mt-8 h-48 overflow-hidden rounded-lg bg-neutral">
+              <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/5 via-earth-green-100/20 to-transparent">
+                <div className="grid size-full grid-cols-6 gap-px opacity-20">
+                  {Array.from({ length: 24 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="border border-primary/30"
+                      style={{
+                        clipPath: `polygon(${Math.random() * 20}% 0%, 100% ${Math.random() * 30}%, ${80 + Math.random() * 20}% 100%, 0% ${70 + Math.random() * 30}%)`,
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-3">
-          {FEATURES.map((feature, index) => (
-            <FeatureCard key={feature.title} feature={feature} index={index} />
-          ))}
+          <div className="flex flex-col justify-center rounded-xl bg-primary p-10 text-primary-content md:col-span-4">
+            <ShieldCheck className="mb-6 size-12" />
+            <h3 className="mb-4 font-serif text-2xl">Correct Roles</h3>
+            <p className="mb-6 leading-relaxed opacity-80">
+              Direct links to your MCA, MP, and Governor with verified profiles. No more guessing
+              who represents your interests.
+            </p>
+            <hr className="mb-6 border-primary-content/20" />
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-sm">
+                <CheckCircle className="size-4" /> Verified Profiles
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <CheckCircle className="size-4" /> Legislative History
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-neutral p-10 md:col-span-4">
+            <h3 className="mb-4 font-serif text-xl text-primary">Location Aware</h3>
+            <p className="mb-6 text-sm text-base-content/60">
+              With your consent, we use precise geolocation to instantly surface the specific ward
+              and constituency you are standing in.
+            </p>
+            <button className="flex items-center gap-2 font-semibold text-primary transition-all hover:gap-3">
+              Grant Access <Navigation className="size-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-8 rounded-xl border border-border/30 bg-base-200 p-10 md:col-span-8">
+            <div className="hidden sm:block">
+              <UsersRound className="size-14 text-terracotta" />
+            </div>
+            <div>
+              <h3 className="mb-2 font-serif text-2xl text-base-content">
+                Community Insights Layer
+              </h3>
+              <p className="text-sm text-base-content/60">
+                Go beyond boundaries. View crowdsourced notes on local progress, public meetings,
+                and community updates specific to your area.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

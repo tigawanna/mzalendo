@@ -1,92 +1,107 @@
-import { lazy, Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
+import { Map } from "lucide-react";
 
-const LandingSearchBar = lazy(() =>
-  import("./LandingSearchBar").then((m) => ({ default: m.LandingSearchBar })),
-);
-
-function SearchBarFallback() {
-  return (
-    <div className="flex flex-col gap-3 sm:flex-row">
-      <Skeleton className="h-12 max-w-md flex-1 rounded-lg bg-base-100/10 dark:bg-base-content/10" />
-      <Skeleton className="h-12 w-36 rounded-lg bg-primary/30" />
-    </div>
-  );
+interface HierarchyCard {
+  level: string;
+  title: string;
+  count: string;
+  description: string;
 }
+
+const HIERARCHY: HierarchyCard[] = [
+  {
+    level: "Level 01",
+    title: "Counties",
+    count: "47",
+    description: "Executive leadership and decentralized governance units.",
+  },
+  {
+    level: "Level 02",
+    title: "Constituencies",
+    count: "290",
+    description: "Legislative representation at the National Assembly.",
+  },
+  {
+    level: "Level 03",
+    title: "Wards",
+    count: "1,450",
+    description: "Your most immediate point of civic engagement and local MCA representation.",
+  },
+];
 
 export function LandingHero() {
   return (
-    <section className="relative flex min-h-screen items-center overflow-hidden">
-      <div className="absolute inset-0">
-        <picture>
-          <source
-            type="image/webp"
-            srcSet="/hero-food-sm.webp 640w, /hero-food-md.webp 1024w, /hero-food-lg.webp 1920w"
-            sizes="100vw"
-          />
-          <source
-            type="image/jpeg"
-            srcSet="/hero-food-sm.jpg 640w, /hero-food-md.jpg 1024w, /hero-food-lg.jpg 1920w"
-            sizes="100vw"
-          />
-          <img
-            src="/hero-food-lg.jpg"
-            alt="Homemade food spread"
-            className="h-full w-full object-cover"
-            loading="eager"
-            fetchPriority="high"
-          />
-        </picture>
-        <div className="absolute inset-0 bg-linear-to-r from-base-content/95 via-base-content/80 to-base-content/50 dark:from-base-100/95 dark:via-base-100/80 dark:to-base-100/50" />
-      </div>
-
-      <div className="container relative z-10 py-20">
-        <div className="max-w-2xl">
-          <div className="animate-fade-in">
-            <span className="mb-6 inline-block rounded-full border border-primary/30 bg-primary/20 px-4 py-1.5 text-sm font-medium text-primary backdrop-blur-sm">
-              Now in your neighborhood
-            </span>
-          </div>
-
-          <h1
-            className="animate-fade-in mb-6 font-serif text-5xl leading-[1.1] text-base-100 dark:text-base-content md:text-7xl"
-            style={{ animationDelay: "100ms" }}
-          >
-            Discover <span className="italic text-primary">homemade</span> food near you
+    <section className="relative overflow-hidden px-6 pt-16 pb-24">
+      <div className="container grid grid-cols-1 items-center gap-16 lg:grid-cols-2">
+        <div className="z-10">
+          <h1 className="animate-fade-in mb-6 font-serif text-5xl leading-tight tracking-tighter text-primary md:text-7xl">
+            Know your ward.
+            <br />
+            Know your representatives.
           </h1>
 
           <p
-            className="animate-fade-in mb-10 max-w-lg text-lg leading-relaxed text-base-100/70 dark:text-base-content/70 md:text-xl"
-            style={{ animationDelay: "200ms" }}
+            className="animate-fade-in mb-10 max-w-xl text-xl leading-relaxed text-base-content/60"
+            style={{ animationDelay: "100ms" }}
           >
-            Mzalendo connects you with talented neighborhood cooks serving authentic, homemade meals
-            right from their kitchens.
+            The definitive digital archive for Kenyan civic structure. From the boundaries of your
+            Ward to the leadership in your County, navigate the hierarchy that defines your voice.
           </p>
 
-          <div className="animate-fade-in" style={{ animationDelay: "300ms" }}>
-            <Suspense fallback={<SearchBarFallback />}>
-              <LandingSearchBar />
-            </Suspense>
-          </div>
-
           <div
-            className="animate-fade-in mt-10 flex items-center gap-6 text-sm text-base-100/60 dark:text-base-content/60"
-            style={{ animationDelay: "600ms" }}
+            className="animate-fade-in flex flex-col gap-4 sm:flex-row"
+            style={{ animationDelay: "200ms" }}
           >
-            <div className="flex -space-x-2">
-              {["A", "M", "S", "R"].map((initial) => (
+            <Link to="/wards/map">
+              <Button
+                size="lg"
+                className="gap-2 rounded-xl bg-primary px-8 text-lg font-semibold text-primary-content"
+              >
+                Explore the map
+                <Map className="size-5" />
+              </Button>
+            </Link>
+            <a href="#how-it-works">
+              <Button
+                variant="outline"
+                size="lg"
+                className="rounded-xl px-8 text-lg font-semibold text-primary"
+              >
+                How it works
+              </Button>
+            </a>
+          </div>
+        </div>
+
+        <div className="animate-fade-in relative" style={{ animationDelay: "300ms" }}>
+          <div className="relative flex aspect-square w-full items-center justify-center">
+            <div className="absolute inset-0 pointer-events-none opacity-10">
+              <div className="size-full rounded-full bg-gradient-to-br from-primary/40 via-earth-green-200/30 to-transparent" />
+            </div>
+
+            <div className="relative z-10 grid w-full grid-cols-2 gap-4">
+              {HIERARCHY.map((card, index) => (
                 <div
-                  key={initial}
-                  className="flex size-8 items-center justify-center rounded-full border-2 border-base-100/30 bg-primary/70 text-xs font-medium text-primary-content dark:border-base-content/30"
+                  key={card.title}
+                  className={`rounded-xl border border-border/10 bg-base-200 p-6 shadow-sm transition-transform duration-500 hover:rotate-0 ${
+                    index === 0
+                      ? "-rotate-3"
+                      : index === 1
+                        ? "translate-y-12 rotate-2"
+                        : "col-span-2 -translate-y-4 translate-x-8 border-l-4 border-l-primary shadow-md hover:translate-x-0"
+                  }`}
                 >
-                  {initial}
+                  <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-terracotta">
+                    {card.level}
+                  </span>
+                  <h3 className="font-serif text-xl text-primary">
+                    {card.count} {card.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-base-content/60">{card.description}</p>
                 </div>
               ))}
             </div>
-            <span>
-              <strong className="text-base-100 dark:text-base-content">2,400+</strong> home cooks
-              already sharing meals
-            </span>
           </div>
         </div>
       </div>

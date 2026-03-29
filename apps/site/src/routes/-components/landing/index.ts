@@ -1,6 +1,9 @@
 export { LandingNavbar } from "./LandingNavbar";
 export { LandingHero } from "./LandingHero";
+export { LandingProblem } from "./LandingProblem";
 export { LandingFeatures } from "./LandingFeatures";
-export { LandingShowcase } from "./LandingShowcase";
+export { LandingHowItWorks } from "./LandingHowItWorks";
+export { LandingTrustBanner } from "./LandingTrustBanner";
+export { LandingAudience } from "./LandingAudience";
 export { LandingCTA } from "./LandingCTA";
 export { LandingFooter } from "./LandingFooter";
