@@ -1,11 +1,11 @@
 import { Hono } from "hono";
 import { envGuard } from "./env-variables";
+import { rootRoute } from "./routes/root";
+import { wardsRoute } from "./routes/wards";
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
-.use(envGuard)
-.get("/message", (c) => {
-  const databaseUrl = c.env.DATABASE_URL;
-  return c.text(`Hello Hono! ${databaseUrl}`);
-});
+  .use(envGuard)
+  .route("/", rootRoute)
+  .route("/wards", wardsRoute);
 
 export default app;

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { createMiddleware } from "hono/factory";
 
 const envSchema = z.object({
-  IS_DEV: z.boolean().default(false),
+  IS_DEV: z.coerce.boolean().default(false),
   DATABASE_URL: z.url(),
 });
 
