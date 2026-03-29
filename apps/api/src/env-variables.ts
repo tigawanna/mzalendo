@@ -2,7 +2,8 @@ import { z } from "zod";
 import { createMiddleware } from "hono/factory";
 
 const envSchema = z.object({
-  PG_DATABASE_URL: z.url(),
+  IS_DEV: z.boolean().default(false),
+  DATABASE_URL: z.url(),
 });
 
 export type EnvVariables = z.infer<typeof envSchema>;

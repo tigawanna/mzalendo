@@ -1,1 +1,2 @@
-PG_DATABASE_URL=postgres://user:password@host:5432/dbname
+DATABASE_URL=postgres://user:password@host:5432/dbname
+IS_DEV=true

@@ -1,3 +1,3 @@
-type EnvVariables = import("./src/env").EnvVariables;
+type EnvVariables = import("./src/env-variables").EnvVariables;
 
 interface CloudflareBindings extends EnvVariables {}
