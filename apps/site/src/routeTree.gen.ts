@@ -23,8 +23,8 @@ import { Route as DashboardOrdersRouteImport } from './routes/_dashboard/orders'
 import { Route as DashboardFavoritesRouteImport } from './routes/_dashboard/favorites'
 import { Route as DashboardDashboardRouteImport } from './routes/_dashboard/dashboard'
 import { Route as PublicWardsIndexRouteImport } from './routes/_public/wards/index'
-import { Route as PublicWardsWardListRouteImport } from './routes/_public/wards/ward-list'
 import { Route as PublicWardsMapRouteImport } from './routes/_public/wards/map'
+import { Route as PublicWardsListRouteImport } from './routes/_public/wards/list'
 
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
@@ -94,14 +94,14 @@ const PublicWardsIndexRoute = PublicWardsIndexRouteImport.update({
   path: '/wards/',
   getParentRoute: () => PublicLayoutRoute,
 } as any)
-const PublicWardsWardListRoute = PublicWardsWardListRouteImport.update({
-  id: '/wards/ward-list',
-  path: '/wards/ward-list',
-  getParentRoute: () => PublicLayoutRoute,
-} as any)
 const PublicWardsMapRoute = PublicWardsMapRouteImport.update({
   id: '/wards/map',
   path: '/wards/map',
+  getParentRoute: () => PublicLayoutRoute,
+} as any)
+const PublicWardsListRoute = PublicWardsListRouteImport.update({
+  id: '/wards/list',
+  path: '/wards/list',
   getParentRoute: () => PublicLayoutRoute,
 } as any)
 
@@ -117,8 +117,8 @@ export interface FileRoutesByFullPath {
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
+  '/wards/list': typeof PublicWardsListRoute
   '/wards/map': typeof PublicWardsMapRoute
-  '/wards/ward-list': typeof PublicWardsWardListRoute
   '/wards/': typeof PublicWardsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -132,8 +132,8 @@ export interface FileRoutesByTo {
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth': typeof AuthIndexRoute
+  '/wards/list': typeof PublicWardsListRoute
   '/wards/map': typeof PublicWardsMapRoute
-  '/wards/ward-list': typeof PublicWardsWardListRoute
   '/wards': typeof PublicWardsIndexRoute
 }
 export interface FileRoutesById {
@@ -151,8 +151,8 @@ export interface FileRoutesById {
   '/_dashboard/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
+  '/_public/wards/list': typeof PublicWardsListRoute
   '/_public/wards/map': typeof PublicWardsMapRoute
-  '/_public/wards/ward-list': typeof PublicWardsWardListRoute
   '/_public/wards/': typeof PublicWardsIndexRoute
 }
 export interface FileRouteTypes {
@@ -169,8 +169,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/auth/signup'
     | '/auth/'
+    | '/wards/list'
     | '/wards/map'
-    | '/wards/ward-list'
     | '/wards/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -184,8 +184,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/auth/signup'
     | '/auth'
+    | '/wards/list'
     | '/wards/map'
-    | '/wards/ward-list'
     | '/wards'
   id:
     | '__root__'
@@ -202,8 +202,8 @@ export interface FileRouteTypes {
     | '/_dashboard/settings'
     | '/auth/signup'
     | '/auth/'
+    | '/_public/wards/list'
     | '/_public/wards/map'
-    | '/_public/wards/ward-list'
     | '/_public/wards/'
   fileRoutesById: FileRoutesById
 }
@@ -315,18 +315,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicWardsIndexRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
-    '/_public/wards/ward-list': {
-      id: '/_public/wards/ward-list'
-      path: '/wards/ward-list'
-      fullPath: '/wards/ward-list'
-      preLoaderRoute: typeof PublicWardsWardListRouteImport
-      parentRoute: typeof PublicLayoutRoute
-    }
     '/_public/wards/map': {
       id: '/_public/wards/map'
       path: '/wards/map'
       fullPath: '/wards/map'
       preLoaderRoute: typeof PublicWardsMapRouteImport
+      parentRoute: typeof PublicLayoutRoute
+    }
+    '/_public/wards/list': {
+      id: '/_public/wards/list'
+      path: '/wards/list'
+      fullPath: '/wards/list'
+      preLoaderRoute: typeof PublicWardsListRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
   }
@@ -355,14 +355,14 @@ const DashboardLayoutRouteWithChildren = DashboardLayoutRoute._addFileChildren(
 )
 
 interface PublicLayoutRouteChildren {
+  PublicWardsListRoute: typeof PublicWardsListRoute
   PublicWardsMapRoute: typeof PublicWardsMapRoute
-  PublicWardsWardListRoute: typeof PublicWardsWardListRoute
   PublicWardsIndexRoute: typeof PublicWardsIndexRoute
 }
 
 const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
+  PublicWardsListRoute: PublicWardsListRoute,
   PublicWardsMapRoute: PublicWardsMapRoute,
-  PublicWardsWardListRoute: PublicWardsWardListRoute,
   PublicWardsIndexRoute: PublicWardsIndexRoute,
 }
 

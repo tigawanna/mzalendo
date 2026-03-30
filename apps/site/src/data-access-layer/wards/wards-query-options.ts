@@ -16,12 +16,10 @@ export const wardsListQueryOptions = (params?: WardsQueryParams) =>
       params?.q,
     ] as const,
     queryFn: async () => {
-      const response = await (honoClient as Record<string, Record<string, Function>>)[
-        "api/wards"
-      ].$get({
+      const response = await honoClient.api.wards.$get({
         query: {
-          page: params?.page ?? 1,
-          perPage: params?.perPage ?? 20,
+          page: String(params?.page ?? 1),
+          perPage: String(params?.perPage ?? 20),
           sortBy: params?.sortBy ?? "ward",
           sortOrder: params?.sortOrder ?? "asc",
           ...(params?.q ? { q: params.q } : {}),
@@ -47,13 +45,11 @@ export const wardsByLocationQueryOptions = (params: {
       params.limit ?? 5,
     ] as const,
     queryFn: async () => {
-      const response = await (honoClient as Record<string, Record<string, Function>>)[
-        "api/wards/by-location"
-      ].$get({
+      const response = await honoClient.api.wards["by-location"].$get({
         query: {
-          lat: params.lat,
-          lng: params.lng,
-          limit: params.limit ?? 5,
+          lat: String(params.lat),
+          lng: String(params.lng),
+          limit: String(params.limit ?? 5),
         },
       });
       if (!response.ok) throw new Error("Failed to fetch wards by location");
