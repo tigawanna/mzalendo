@@ -40,14 +40,14 @@ export default function WardTsdb() {
   }
 
   return (
-    <div className="w-full h-full flex flex-col gap-4">
+    <div className="w-full h-full flex flex-col -center gap-4">
       <WardsFilters />
       <div className="text-sm text-muted-foreground">
         {totalItems} ward{totalItems !== 1 ? "s" : ""} found
       </div>
-      <ul className="flex flex-wrap gap-4">
+      <ul className="flex flex-wrap gap-4 justify-center">
         {paginatedItems.map((ward) => (
-          <Card key={ward.id} className="w-full max-w-sm">
+          <Card key={ward.id} className="w-full max-w-sm grow">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-2xl font-bold tracking-tight">{ward.ward}</CardTitle>
               <CardDescription>{ward.wardCode}</CardDescription>
