@@ -1,6 +1,6 @@
 import { SearchBox } from "@/components/search/SearchBox";
 import { useDebouncer } from "@tanstack/react-pacer";
-import { useSearch, useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 
 export function WardsFilters() {
@@ -22,7 +22,7 @@ export function WardsFilters() {
   }
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center">
+    <div className="w-full flex">
       <SearchBox
         keyword={keyword}
         debouncedValue={wardsSearch.q ?? ""}

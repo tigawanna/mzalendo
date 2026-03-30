@@ -4,17 +4,15 @@ import { Loader } from "lucide-react";
 import { lazy, Suspense } from "react";
 import z from "zod";
 
-
-const WardTsdb = lazy(() => import("./-components/tsdb/ward-tsdb"))
+const WardTsdb = lazy(() => import("./-components/tsdb/ward-tsdb"));
 
 const searchParams = z.object({
   q: z.string().optional(),
   page: z.coerce.number().optional().default(1),
   perPage: z.coerce.number().optional().default(24),
-  sortBy: z.enum(["ward", "county", "constituency", "wardCode"])
-  .optional().default("ward"),
+  sortBy: z.enum(["ward", "county", "constituency", "wardCode"]).optional().default("ward"),
   sortOrder: z.enum(["asc", "desc"]).optional().default("asc"),
-})
+});
 
 export const Route = createFileRoute("/_public/wards/list")({
   component: RouteComponent,
@@ -24,7 +22,7 @@ export const Route = createFileRoute("/_public/wards/list")({
 
 function RouteComponent() {
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center">
+    <div className="w-full h-full flex flex-col">
       <Suspense fallback={<Loader className="size-10 animate-spin" />}>
         <WardTsdb />
       </Suspense>
