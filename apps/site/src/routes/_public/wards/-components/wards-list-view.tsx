@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { wardsListQueryOptions } from "@/data-access-layer/wards/wards-query-options";
 import { ListPagination } from "@/components/pagination/ReactresponsivePagination";
-import { Loader, AlertTriangle, Search, X } from "lucide-react";
+import { Loader, AlertTriangle, Search } from "lucide-react";
 import { useSearch, useNavigate } from "@tanstack/react-router";
 import { useDebouncedValue } from "@/hooks/use-debouncer";
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -17,6 +16,11 @@ import {
 } from "@/components/ui/empty";
 import { WardCard } from "./ward-card";
 import { WardsTable } from "./wards-table";
+import { WardsHeader } from "./wards-header";
+import { WardsSearchFilters } from "./wards-search-filters";
+
+type SortField = "ward" | "county" | "constituency";
+type SortOrder = "asc" | "desc";
 
 const PER_PAGE = 20;
 
@@ -29,13 +33,15 @@ export function WardsListView() {
 
   const [keyword, setKeyword] = useState("");
   const { debouncedValue: debouncedKeyword } = useDebouncedValue(keyword, 400);
+  const [sortBy, setSortBy] = useState<SortField>("ward");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
 
   const { data, isLoading, error } = useQuery(
     wardsListQueryOptions({
       page: currentPage,
       perPage: PER_PAGE,
-      sortBy: "ward",
-      sortOrder: "asc",
+      sortBy,
+      sortOrder,
       q: debouncedKeyword || undefined,
     }),
   );
@@ -45,28 +51,23 @@ export function WardsListView() {
     void navigate({ search: { globalPage: 1 } });
   };
 
+  const handleSortChange = (field: SortField, order: SortOrder) => {
+    setSortBy(field);
+    setSortOrder(order);
+    void navigate({ search: { globalPage: 1 } });
+  };
+
   return (
-    <div className="flex min-w-0 w-full flex-col gap-4">
-      <div className="relative w-full sm:max-w-sm">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="text"
-          placeholder="Search by ward, county, or constituency..."
-          value={keyword}
-          onChange={(e) => handleSearch(e.target.value)}
-          className="pl-9 pr-9"
-        />
-        {keyword && (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            onClick={() => handleSearch("")}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-          >
-            <X className="size-3.5" />
-          </Button>
-        )}
-      </div>
+    <div className="flex min-w-0 w-full flex-col gap-8">
+      <WardsHeader totalItems={data?.totalItems} />
+
+      <WardsSearchFilters
+        keyword={keyword}
+        onSearch={handleSearch}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSortChange={handleSortChange}
+      />
 
       {isLoading && (
         <div className="flex h-64 items-center justify-center">
