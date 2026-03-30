@@ -3,6 +3,7 @@ import { WardsListView } from "./-components/wards-list-view";
 import { z } from "zod";
 
 const wardsSearchParams = z.object({
+  search: z.string().optional(),
   county: z.string().optional(),
   constituency: z.string().optional(),
   sortBy: z.enum(["ward", "county", "constituency", "wardCode"]).optional(),

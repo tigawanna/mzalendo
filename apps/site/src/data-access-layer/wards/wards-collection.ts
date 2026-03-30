@@ -7,7 +7,8 @@ export const wardsCollection = createCollection(
   queryCollectionOptions({
     id: "wards",
     queryKey: ["wards"],
-    queryFn: async () => {
+    queryFn: async (ctx) => {
+     console.log("ctx", ctx);
       const response = await honoClient.api.wards.$get({
         query: {
           page: "1",

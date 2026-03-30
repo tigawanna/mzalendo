@@ -4,7 +4,7 @@ import { useRef } from "react";
 
 interface SearchBoxProps {
   debouncedValue: string;
-  setKeyword: React.Dispatch<React.SetStateAction<string>>;
+  setKeyword:(value:string)=>void;
   isDebouncing: boolean;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   keyword: string;

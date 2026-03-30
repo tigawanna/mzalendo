@@ -10,6 +10,7 @@ import { TanstackDevtools } from "@/lib/tanstack/devtools/devtools";
 import { ThemeProvider } from "@/lib/tanstack/router/theme-provider";
 import type { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { PacerProvider } from "@tanstack/react-pacer";
 
 interface MyRouterContext {
   queryClient: QueryClient;
@@ -80,6 +81,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <PacerProvider>
         <ThemeProvider defaultTheme="system" storageKey="mzalendo.theme">
           <TooltipProvider>
             {children}
@@ -87,6 +89,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <Toaster />
           </TooltipProvider>
         </ThemeProvider>
+        </PacerProvider>
         <Scripts />
       </body>
     </html>
