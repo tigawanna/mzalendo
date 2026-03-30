@@ -1,8 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WardsListView } from "./-components/wards-list-view";
+import { z } from "zod";
+
+const wardsSearchParams = z.object({
+  county: z.string().optional(),
+  constituency: z.string().optional(),
+  sortBy: z.enum(["ward", "county", "constituency", "wardCode"]).optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
+});
 
 export const Route = createFileRoute("/_public/wards/")({
   component: WardsPage,
+  validateSearch: (search) => wardsSearchParams.parse(search),
   ssr: false,
 });
 

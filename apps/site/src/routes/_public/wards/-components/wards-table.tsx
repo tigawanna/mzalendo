@@ -7,7 +7,15 @@ interface WardsTableProps {
   perPage: number;
 }
 
-const HEADERS = ["ID", "Ward Name", "County", "Constituency", "Sub-County", "Ward Code", ""] as const;
+const HEADERS = [
+  "ID",
+  "Ward Name",
+  "County",
+  "Constituency",
+  "Sub-County",
+  "Ward Code",
+  "",
+] as const;
 
 export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
   return (
@@ -31,9 +39,7 @@ export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
               const rowNum = String((currentPage - 1) * perPage + idx + 1).padStart(4, "0");
               return (
                 <tr key={ward.id} className="group transition-colors hover:bg-muted/20">
-                  <td className="px-6 py-5 font-mono text-sm text-muted-foreground">
-                    #{rowNum}
-                  </td>
+                  <td className="px-6 py-5 font-mono text-sm text-muted-foreground">#{rowNum}</td>
                   <td className="px-6 py-5 font-bold text-foreground transition-colors group-hover:text-primary">
                     {ward.ward}
                   </td>
@@ -44,9 +50,7 @@ export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
                   </td>
                   <td className="px-6 py-5 text-muted-foreground">{ward.constituency}</td>
                   <td className="px-6 py-5 text-muted-foreground">{ward.subCounty ?? "—"}</td>
-                  <td className="px-6 py-5 font-mono text-sm text-primary/80">
-                    {ward.wardCode}
-                  </td>
+                  <td className="px-6 py-5 font-mono text-sm text-primary/80">{ward.wardCode}</td>
                   <td className="px-6 py-5 text-right">
                     <button className="text-muted-foreground transition-colors hover:text-foreground">
                       <ChevronRight className="size-5" />

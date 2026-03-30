@@ -1,10 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import { wardsListQueryOptions } from "@/data-access-layer/wards/wards-query-options";
 import { ListPagination } from "@/components/pagination/ReactresponsivePagination";
-import { Loader, AlertTriangle, Search } from "lucide-react";
+import { Loader, Search } from "lucide-react";
 import { useSearch, useNavigate } from "@tanstack/react-router";
 import { useDebouncedValue } from "@/hooks/use-debouncer";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -18,55 +16,100 @@ import { WardCard } from "./ward-card";
 import { WardsTable } from "./wards-table";
 import { WardsHeader } from "./wards-header";
 import { WardsSearchFilters } from "./wards-search-filters";
+import { useWardsLiveQuery, useWardsTotalCount } from "../-hooks/use-wards-live-query";
 
-type SortField = "ward" | "county" | "constituency";
+type SortField = "ward" | "county" | "constituency" | "wardCode";
 type SortOrder = "asc" | "desc";
 
-const PER_PAGE = 20;
+const PER_PAGE = 24;
 
 export function WardsListView() {
-  const search = useSearch({ from: "__root__" });
+  const rootSearch = useSearch({ from: "__root__" });
+  const wardsSearch = useSearch({ from: "/_public/wards/" });
   const navigate = useNavigate({ from: "/wards/" });
+
   const globalPage =
-    "globalPage" in search ? (search as { globalPage?: number }).globalPage : undefined;
+    "globalPage" in rootSearch ? (rootSearch as { globalPage?: number }).globalPage : undefined;
   const currentPage = globalPage ?? 1;
 
   const [keyword, setKeyword] = useState("");
-  const { debouncedValue: debouncedKeyword } = useDebouncedValue(keyword, 400);
-  const [sortBy, setSortBy] = useState<SortField>("ward");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+  const { debouncedValue: debouncedKeyword } = useDebouncedValue(keyword, 300);
 
-  const { data, isLoading, error } = useQuery(
-    wardsListQueryOptions({
-      page: currentPage,
-      perPage: PER_PAGE,
-      sortBy,
-      sortOrder,
-      q: debouncedKeyword || undefined,
-    }),
+  const county = wardsSearch.county ?? "";
+  const constituency = wardsSearch.constituency ?? "";
+  const sortBy = (wardsSearch.sortBy as SortField) ?? "ward";
+  const sortOrder = (wardsSearch.sortOrder as SortOrder) ?? "asc";
+
+  const totalCount = useWardsTotalCount();
+
+  const { items, totalItems, totalPages, isLoading } = useWardsLiveQuery({
+    search: debouncedKeyword,
+    county,
+    constituency,
+    sortBy,
+    sortOrder,
+    page: currentPage,
+    perPage: PER_PAGE,
+  });
+
+  const hasActiveFilters = Boolean(county || constituency || keyword);
+
+  const updateSearch = useCallback(
+    (patch: Record<string, unknown>) => {
+      void navigate({
+        search: (prev: Record<string, unknown>) => ({
+          ...prev,
+          ...patch,
+        }),
+      });
+    },
+    [navigate],
   );
 
   const handleSearch = (value: string) => {
     setKeyword(value);
-    void navigate({ search: { globalPage: 1 } });
+    updateSearch({ globalPage: 1 });
+  };
+
+  const handleCountyChange = (value: string) => {
+    updateSearch({ county: value || undefined, constituency: undefined, globalPage: 1 });
+  };
+
+  const handleConstituencyChange = (value: string) => {
+    updateSearch({ constituency: value || undefined, globalPage: 1 });
   };
 
   const handleSortChange = (field: SortField, order: SortOrder) => {
-    setSortBy(field);
-    setSortOrder(order);
-    void navigate({ search: { globalPage: 1 } });
+    updateSearch({ sortBy: field, sortOrder: order, globalPage: 1 });
+  };
+
+  const handleClearFilters = () => {
+    setKeyword("");
+    updateSearch({
+      county: undefined,
+      constituency: undefined,
+      sortBy: undefined,
+      sortOrder: undefined,
+      globalPage: 1,
+    });
   };
 
   return (
     <div className="flex min-w-0 w-full flex-col gap-8">
-      <WardsHeader totalItems={data?.totalItems} />
+      <WardsHeader totalItems={totalCount} />
 
       <WardsSearchFilters
         keyword={keyword}
         onSearch={handleSearch}
+        county={county}
+        constituency={constituency}
         sortBy={sortBy}
         sortOrder={sortOrder}
+        onCountyChange={handleCountyChange}
+        onConstituencyChange={handleConstituencyChange}
         onSortChange={handleSortChange}
+        onClearFilters={handleClearFilters}
+        hasActiveFilters={hasActiveFilters}
       />
 
       {isLoading && (
@@ -75,21 +118,14 @@ export function WardsListView() {
         </div>
       )}
 
-      {error && (
-        <div className="alert alert-error">
-          <AlertTriangle className="size-4" />
-          <span>Failed to load wards. Please try again.</span>
-        </div>
-      )}
-
-      {data && data.items.length > 0 && (
+      {!isLoading && items.length > 0 && (
         <>
           <div className="hidden md:block">
-            <WardsTable items={data.items} currentPage={currentPage} perPage={PER_PAGE} />
+            <WardsTable items={items} currentPage={currentPage} perPage={PER_PAGE} />
           </div>
 
           <div className="flex flex-col gap-4 md:hidden">
-            {data.items.map((ward) => (
+            {items.map((ward) => (
               <WardCard key={ward.id} ward={ward} />
             ))}
           </div>
@@ -97,19 +133,15 @@ export function WardsListView() {
           <p className="text-center text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground md:text-left md:text-sm">
             Showing{" "}
             <span className="font-semibold text-foreground">
-              {(currentPage - 1) * PER_PAGE + 1}-
-              {Math.min(currentPage * PER_PAGE, data.totalItems)}
+              {(currentPage - 1) * PER_PAGE + 1}-{Math.min(currentPage * PER_PAGE, totalItems)}
             </span>{" "}
-            of{" "}
-            <span className="font-semibold text-foreground">
-              {data.totalItems.toLocaleString()}
-            </span>{" "}
+            of <span className="font-semibold text-foreground">{totalItems.toLocaleString()}</span>{" "}
             wards
           </p>
         </>
       )}
 
-      {data && data.items.length === 0 && !isLoading && (
+      {!isLoading && items.length === 0 && (
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -117,18 +149,18 @@ export function WardsListView() {
             </EmptyMedia>
             <EmptyTitle>No results found</EmptyTitle>
             <EmptyDescription>
-              No wards matched &ldquo;{keyword}&rdquo;. Try a different ward name, county, or
-              constituency.
+              No wards matched your filters. Try a different search term or clear the filters.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" size="sm" onClick={() => handleSearch("")}>
-              Clear search
+            <Button variant="outline" size="sm" onClick={handleClearFilters}>
+              Clear all filters
             </Button>
           </EmptyContent>
         </Empty>
       )}
-      {data && data.totalPages ? <ListPagination total_pages={data.totalPages} /> : null}
+
+      {!isLoading && totalPages > 1 && <ListPagination total_pages={totalPages} />}
     </div>
   );
 }
