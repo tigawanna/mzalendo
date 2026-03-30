@@ -1,12 +1,14 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { wardsCollection, wardsQueryOptions } from "@/data-access-layer/wards/wards-collection";
-import { eq, ilike, or, useLiveQuery } from "@tanstack/react-db";
-import { useSearch } from "@tanstack/react-router";
+import { wardsCollection } from "@/data-access-layer/wards/wards-collection";
+import { ilike, or, useLiveQuery } from "@tanstack/react-db";
+import { useSearch, useNavigate } from "@tanstack/react-router";
 import { WardsFilters } from "./ward-filters";
-import { useQuery } from "@tanstack/react-query";
+import ResponsivePagination from "react-responsive-pagination";
+import { useMemo } from "react";
 
 export default function WardTsdb() {
   const wardsSearch = useSearch({ from: "/_public/wards/list" });
+  const navigate = useNavigate({ from: "/wards/list" });
 
   const { data } = useLiveQuery(
     (q) =>
@@ -20,19 +22,31 @@ export default function WardTsdb() {
             ilike(wards.wardCode, `%${wardsSearch.q}%`),
           ),
         )
-        .where(({ wards }) => eq(wards.page, wardsSearch.page))
-        .limit(wardsSearch.perPage)
         .orderBy(({ wards }) => wards.ward, wardsSearch.sortOrder),
-    [wardsSearch.q, wardsSearch.page, wardsSearch.perPage, wardsSearch.sortOrder],
+    [wardsSearch.q, wardsSearch.sortOrder],
   );
 
-  const { data: meta } = useQuery(wardsQueryOptions);
+  const totalItems = data.length;
+  const totalPages = Math.ceil(totalItems / wardsSearch.perPage);
+  const currentPage = Math.min(wardsSearch.page, Math.max(totalPages, 1));
+
+  const paginatedItems = useMemo(() => {
+    const start = (currentPage - 1) * wardsSearch.perPage;
+    return data.slice(start, start + wardsSearch.perPage);
+  }, [data, currentPage, wardsSearch.perPage]);
+
+  function handlePageChange(page: number) {
+    navigate({ search: { ...wardsSearch, page } });
+  }
 
   return (
     <div className="w-full h-full flex flex-col gap-4">
       <WardsFilters />
+      <div className="text-sm text-muted-foreground">
+        {totalItems} ward{totalItems !== 1 ? "s" : ""} found
+      </div>
       <ul className="flex flex-wrap gap-4">
-        {data.map((ward) => (
+        {paginatedItems.map((ward) => (
           <Card key={ward.id} className="w-full max-w-sm">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-2xl font-bold tracking-tight">{ward.ward}</CardTitle>
@@ -45,6 +59,15 @@ export default function WardTsdb() {
           </Card>
         ))}
       </ul>
+      {totalPages > 1 && (
+        <div className="flex min-w-0 w-full items-center justify-center overflow-hidden max-w-[70%] mx-auto">
+          <ResponsivePagination
+            current={currentPage}
+            total={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
     </div>
   );
 }

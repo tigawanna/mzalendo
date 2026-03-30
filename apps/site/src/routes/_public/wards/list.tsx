@@ -8,6 +8,8 @@ const WardTsdb = lazy(() => import("./-components/tsdb/ward-tsdb"));
 
 const searchParams = z.object({
   q: z.string().optional(),
+  county: z.string().optional(),
+  constituency: z.string().optional(),
   page: z.coerce.number().optional().default(1),
   perPage: z.coerce.number().optional().default(24),
   sortBy: z.enum(["ward", "county", "constituency", "wardCode"]).optional().default("ward"),
