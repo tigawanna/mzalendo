@@ -16,9 +16,8 @@ export function ListPagination({ total_pages }: ListingsPaginationProps) {
   });
 
   return (
-    <div className="flex w-full items-center justify-center">
+    <div className="flex min-w-0 w-full items-center justify-center overflow-hidden">
       <ResponsivePagination
-        maxWidth={800}
         current={globalPage ?? 1}
         total={total_pages}
         onPageChange={(e) => {

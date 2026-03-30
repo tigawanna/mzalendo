@@ -56,7 +56,7 @@ export function DashboardLayout({
             <TSRBreadCrumbs />
           </div>
         </header>
-        <div className="mx-auto flex h-full min-h-screen w-full flex-col items-center justify-center p-6">
+        <div className="mx-auto flex h-full min-h-screen min-w-0 w-full flex-col items-center justify-center overflow-hidden p-6">
           <Outlet />
         </div>
       </SidebarInset>

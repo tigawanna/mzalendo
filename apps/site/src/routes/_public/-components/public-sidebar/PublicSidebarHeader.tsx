@@ -16,7 +16,7 @@ export function PublicSidebarHeader() {
         <SidebarMenuButton size="lg" asChild onClick={() => setOpenMobile(false)}>
           <Link
             to="/"
-            className="hover:bg-base-300 flex w-full cursor-pointer items-center gap-2 rounded-sm p-1"
+            className="hover:bg-base-300 cursor-pointer rounded-sm"
           >
             <UtensilsCrossed className="text-primary size-5" />
             {(state === "expanded" || isMobile) && (

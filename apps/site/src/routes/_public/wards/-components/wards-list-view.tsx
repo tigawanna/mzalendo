@@ -15,15 +15,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import type { Ward } from "@/utils/types/ward";
-
-const COLUMNS: { label: string; accessor: keyof Ward }[] = [
-  { label: "Ward", accessor: "ward" },
-  { label: "Ward Code", accessor: "wardCode" },
-  { label: "County", accessor: "county" },
-  { label: "Constituency", accessor: "constituency" },
-  { label: "Sub-County", accessor: "subCounty" },
-];
+import { WardCard } from "./ward-card";
+import { WardsTable } from "./wards-table";
 
 const PER_PAGE = 20;
 
@@ -53,7 +46,7 @@ export function WardsListView() {
   };
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="flex min-w-0 w-full flex-col gap-4">
       <div className="relative w-full sm:max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -90,29 +83,18 @@ export function WardsListView() {
 
       {data && data.items.length > 0 && (
         <>
-          <div className="w-full overflow-x-auto rounded-xl border border-base-300">
-            <table className="table-zebra table w-full">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  {COLUMNS.map((col) => (
-                    <th key={col.accessor}>{col.label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((ward, idx) => (
-                  <tr key={ward.id} className="hover">
-                    <td className="text-base-content/50">
-                      {(currentPage - 1) * PER_PAGE + idx + 1}
-                    </td>
-                    {COLUMNS.map((col) => (
-                      <td key={`${ward.id}-${col.accessor}`}>{ward[col.accessor] ?? "—"}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="hidden md:block">
+            <WardsTable items={data.items} currentPage={currentPage} perPage={PER_PAGE} />
+          </div>
+
+          <div className="flex flex-col gap-2 md:hidden">
+            {data.items.map((ward, idx) => (
+              <WardCard
+                key={ward.id}
+                ward={ward}
+                index={(currentPage - 1) * PER_PAGE + idx + 1}
+              />
+            ))}
           </div>
 
           <div className="flex items-center justify-between gap-2 text-sm">
