@@ -1,10 +1,10 @@
-import { Hono } from "hono";
-import { eq, or, ilike, sql, getTableColumns, type SQL } from "drizzle-orm";
-import { kenyaWards } from "@api/db/schema";
 import { getDrizzleInstance } from "@api/db/client/client";
-import { createQueryEngine } from "@api/db/helpers/QueryEngine";
 import type { WhereClause } from "@api/db/helpers/QueryEngine";
-import { wardsQuerySchema, wardIdParamSchema, wardByLocationSchema } from "@api/types/ward.types";
+import { createQueryEngine } from "@api/db/helpers/QueryEngine";
+import { kenyaWards } from "@api/db/schema";
+import { wardByLocationSchema, wardIdParamSchema, wardsQuerySchema } from "@api/types/ward.types";
+import { eq, getTableColumns, ilike, or, sql, type SQL } from "drizzle-orm";
+import { Hono } from "hono";
 
 const { geometry: _, ...wardColumns } = getTableColumns(kenyaWards);
 
@@ -50,7 +50,12 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
       where: buildWardsWhereClause({ ward_id, q }),
     });
 
-    return c.json(result);
+    const resultsWithPages = {
+      ...result,
+      items: result.items.map((item) => ({ ...item, page: result.page })),
+    };
+
+    return c.json(resultsWithPages);
   })
   .get("/by-location", async (c) => {
     const parsed = wardByLocationSchema.safeParse(cleanQueryParams(c.req.query()));
