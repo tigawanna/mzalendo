@@ -1,51 +1,45 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Ward } from "@/utils/types/ward";
-import { MapPin, Building2, Landmark } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 interface WardCardProps {
   ward: Ward;
-  index: number;
 }
 
-const DETAIL_FIELDS: {
-  label: string;
-  accessor: keyof Ward;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { label: "County", accessor: "county", icon: MapPin },
-  { label: "Constituency", accessor: "constituency", icon: Landmark },
-  { label: "Sub-County", accessor: "subCounty", icon: Building2 },
-];
-
-export function WardCard({ ward, index }: WardCardProps) {
+export function WardCard({ ward }: WardCardProps) {
   return (
-    <Card className="gap-0 py-0 transition-colors hover:bg-base-300/40">
-      <CardHeader className="flex-row items-baseline gap-2 px-3 pt-3 pb-0">
-        <span className="text-muted-foreground/50 text-[0.65rem] font-semibold tabular-nums leading-none tracking-tight">
-          {index}
-        </span>
-        <CardTitle className="min-w-0 flex-1 truncate text-sm tracking-tight">
+    <Card className="group gap-0 overflow-hidden rounded-2xl border-border/10 py-0 transition-colors hover:bg-muted/40">
+      <CardHeader className="flex-row items-start justify-between gap-3 px-5 pt-5 pb-0">
+        <CardTitle className="min-w-0 truncate text-lg font-bold tracking-tight">
           {ward.ward}
         </CardTitle>
-        <span className="shrink-0 rounded bg-base-300/60 px-1.5 py-0.5 text-[0.6rem] font-medium tabular-nums text-muted-foreground">
+        <span className="shrink-0 rounded border border-primary/20 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary">
           {ward.wardCode}
         </span>
       </CardHeader>
-      <CardContent className="px-3 pt-1.5 pb-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-          {DETAIL_FIELDS.map(({ accessor, icon: Icon }) => {
-            const value = ward[accessor];
-            if (!value) return null;
-            return (
-              <span
-                key={accessor}
-                className="flex items-center gap-1 text-[0.7rem] text-muted-foreground"
-              >
-                <Icon className="size-2.5 shrink-0 opacity-60" />
-                <span>{value}</span>
-              </span>
-            );
-          })}
+
+      <CardContent className="flex flex-col gap-4 px-5 pt-2 pb-5">
+        <div className="flex flex-wrap gap-2">
+          <span className="rounded bg-muted/50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            {ward.county}
+          </span>
+          <span className="rounded bg-muted/50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            {ward.constituency}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-border/10 pt-4">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+              Sub-County
+            </span>
+            <span className="text-sm font-medium text-foreground/80">
+              {ward.subCounty ?? "—"}
+            </span>
+          </div>
+          <button className="rounded-xl bg-primary p-2 text-primary-foreground shadow-lg transition-transform active:scale-95">
+            <ChevronRight className="size-5" />
+          </button>
         </div>
       </CardContent>
     </Card>

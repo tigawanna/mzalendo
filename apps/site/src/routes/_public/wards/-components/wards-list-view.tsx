@@ -87,22 +87,24 @@ export function WardsListView() {
             <WardsTable items={data.items} currentPage={currentPage} perPage={PER_PAGE} />
           </div>
 
-          <div className="flex flex-col gap-2 md:hidden">
-            {data.items.map((ward, idx) => (
-              <WardCard
-                key={ward.id}
-                ward={ward}
-                index={(currentPage - 1) * PER_PAGE + idx + 1}
-              />
+          <div className="flex flex-col gap-4 md:hidden">
+            {data.items.map((ward) => (
+              <WardCard key={ward.id} ward={ward} />
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-sm">
-            <span className="text-base-content/60">
-              Showing {(currentPage - 1) * PER_PAGE + 1}–
-              {Math.min(currentPage * PER_PAGE, data.totalItems)} of {data.totalItems} wards
-            </span>
-          </div>
+          <p className="text-center text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground md:text-left md:text-sm">
+            Showing{" "}
+            <span className="font-semibold text-foreground">
+              {(currentPage - 1) * PER_PAGE + 1}-
+              {Math.min(currentPage * PER_PAGE, data.totalItems)}
+            </span>{" "}
+            of{" "}
+            <span className="font-semibold text-foreground">
+              {data.totalItems.toLocaleString()}
+            </span>{" "}
+            wards
+          </p>
         </>
       )}
 

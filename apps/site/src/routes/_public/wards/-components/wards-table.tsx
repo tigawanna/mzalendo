@@ -1,4 +1,5 @@
 import type { Ward } from "@/utils/types/ward";
+import { ChevronRight } from "lucide-react";
 
 interface WardsTableProps {
   items: Ward[];
@@ -6,39 +7,57 @@ interface WardsTableProps {
   perPage: number;
 }
 
-const COLUMNS: { label: string; accessor: keyof Ward }[] = [
-  { label: "Ward", accessor: "ward" },
-  { label: "Ward Code", accessor: "wardCode" },
-  { label: "County", accessor: "county" },
-  { label: "Constituency", accessor: "constituency" },
-  { label: "Sub-County", accessor: "subCounty" },
-];
+const HEADERS = ["ID", "Ward Name", "County", "Constituency", "Sub-County", "Ward Code", ""] as const;
 
 export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
   return (
-    <div className="w-full overflow-x-auto rounded-xl border border-base-300">
-      <table className="table-zebra table w-full">
-        <thead>
-          <tr>
-            <th>#</th>
-            {COLUMNS.map((col) => (
-              <th key={col.accessor}>{col.label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((ward, idx) => (
-            <tr key={ward.id} className="hover">
-              <td className="text-base-content/50">
-                {(currentPage - 1) * perPage + idx + 1}
-              </td>
-              {COLUMNS.map((col) => (
-                <td key={`${ward.id}-${col.accessor}`}>{ward[col.accessor] ?? "—"}</td>
+    <div className="w-full overflow-hidden rounded-2xl border border-border/30 shadow-2xl">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-border/20 bg-muted/30">
+              {HEADERS.map((header) => (
+                <th
+                  key={header || "actions"}
+                  className="px-6 py-5 text-xs font-bold uppercase tracking-widest text-muted-foreground"
+                >
+                  {header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-border/15">
+            {items.map((ward, idx) => {
+              const rowNum = String((currentPage - 1) * perPage + idx + 1).padStart(4, "0");
+              return (
+                <tr key={ward.id} className="group transition-colors hover:bg-muted/20">
+                  <td className="px-6 py-5 font-mono text-sm text-muted-foreground">
+                    #{rowNum}
+                  </td>
+                  <td className="px-6 py-5 font-bold text-foreground transition-colors group-hover:text-primary">
+                    {ward.ward}
+                  </td>
+                  <td className="px-6 py-5">
+                    <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                      {ward.county}
+                    </span>
+                  </td>
+                  <td className="px-6 py-5 text-muted-foreground">{ward.constituency}</td>
+                  <td className="px-6 py-5 text-muted-foreground">{ward.subCounty ?? "—"}</td>
+                  <td className="px-6 py-5 font-mono text-sm text-primary/80">
+                    {ward.wardCode}
+                  </td>
+                  <td className="px-6 py-5 text-right">
+                    <button className="text-muted-foreground transition-colors hover:text-foreground">
+                      <ChevronRight className="size-5" />
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
