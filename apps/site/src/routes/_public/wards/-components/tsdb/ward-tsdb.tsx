@@ -1,11 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { wardsCollection } from "@/data-access-layer/wards/wards-collection";
+import { wardsCollection, wardsQueryOptions } from "@/data-access-layer/wards/wards-collection";
 import { eq, ilike, or, useLiveQuery } from "@tanstack/react-db";
 import { useSearch } from "@tanstack/react-router";
 import { WardsFilters } from "./ward-filters";
+import { useQuery } from "@tanstack/react-query";
 
 export default function WardTsdb() {
-  const rootSearch = useSearch({ from: "__root__" });
   const wardsSearch = useSearch({ from: "/_public/wards/list" });
 
   const { data } = useLiveQuery(
@@ -25,6 +25,8 @@ export default function WardTsdb() {
         .orderBy(({ wards }) => wards.ward, wardsSearch.sortOrder),
     [wardsSearch.q, wardsSearch.page, wardsSearch.perPage, wardsSearch.sortOrder],
   );
+
+  const { data: meta } = useQuery(wardsQueryOptions);
 
   return (
     <div className="w-full h-full flex flex-col gap-4">
