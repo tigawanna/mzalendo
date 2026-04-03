@@ -7,7 +7,7 @@ import z from "zod";
 const WardTsdb = lazy(() => import("./-components/tsdb/ward-tsdb"));
 
 const searchParams = z.object({
-  q: z.string().optional(),
+  q: z.string().default(""),
   county: z.string().optional(),
   constituency: z.string().optional(),
   page: z.coerce.number().optional().default(1),

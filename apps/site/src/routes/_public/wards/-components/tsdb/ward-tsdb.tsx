@@ -1,39 +1,51 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { wardsCollection } from "@/data-access-layer/wards/wards-collection";
-import { ilike, or, useLiveQuery } from "@tanstack/react-db";
-import { useSearch, useNavigate } from "@tanstack/react-router";
-import { WardsFilters } from "./ward-filters";
+import { count, ilike, or, Query } from "@tanstack/db";
+import { useLiveQuery } from "@tanstack/react-db";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import ResponsivePagination from "react-responsive-pagination";
-import { useMemo } from "react";
+import { WardsFilters } from "./ward-filters";
 
 export default function WardTsdb() {
   const wardsSearch = useSearch({ from: "/_public/wards/list" });
   const navigate = useNavigate({ from: "/wards/list" });
 
+  const searchPattern = `%${wardsSearch.q}%`;
+  const offset = (wardsSearch.page - 1) * wardsSearch.perPage;
+
+  const filteredWardsQuery = new Query()
+    .from({ wards: wardsCollection })
+    .where(({ wards }) =>
+      or(
+        ilike(wards.ward, searchPattern),
+        ilike(wards.county, searchPattern),
+        ilike(wards.constituency, searchPattern),
+        ilike(wards.wardCode, searchPattern),
+      ),
+    )
+    .orderBy(({ wards }) => wards[wardsSearch.sortBy], wardsSearch.sortOrder);
+
   const { data } = useLiveQuery(
     (q) =>
       q
-        .from({ wards: wardsCollection })
-        .where(({ wards }) =>
-          or(
-            ilike(wards.ward, `%${wardsSearch.q}%`),
-            ilike(wards.county, `%${wardsSearch.q}%`),
-            ilike(wards.constituency, `%${wardsSearch.q}%`),
-            ilike(wards.wardCode, `%${wardsSearch.q}%`),
-          ),
-        )
-        .orderBy(({ wards }) => wards.ward, wardsSearch.sortOrder),
-    [wardsSearch.q, wardsSearch.sortOrder],
+        .from({ w: filteredWardsQuery })
+        .orderBy(({ w }) => w[wardsSearch.sortBy], wardsSearch.sortOrder)
+        .limit(wardsSearch.perPage)
+        .offset(offset),
+    [wardsSearch.q, wardsSearch.sortBy, wardsSearch.sortOrder, wardsSearch.page, wardsSearch.perPage],
   );
 
-  const totalItems = data.length;
+  const { data: countData } = useLiveQuery(
+    (q) =>
+      q
+        .from({ w: filteredWardsQuery })
+        .select(({ w }) => ({ total: count(w.id) })),
+    [wardsSearch.q],
+  );
+
+  const totalItems = countData?.[0]?.total ?? 0;
   const totalPages = Math.ceil(totalItems / wardsSearch.perPage);
   const currentPage = Math.min(wardsSearch.page, Math.max(totalPages, 1));
-
-  const paginatedItems = useMemo(() => {
-    const start = (currentPage - 1) * wardsSearch.perPage;
-    return data.slice(start, start + wardsSearch.perPage);
-  }, [data, currentPage, wardsSearch.perPage]);
 
   function handlePageChange(page: number) {
     navigate({ search: { ...wardsSearch, page } });
@@ -46,7 +58,7 @@ export default function WardTsdb() {
         {totalItems} ward{totalItems !== 1 ? "s" : ""} found
       </div>
       <ul className="flex flex-wrap gap-4 justify-center">
-        {paginatedItems.map((ward) => (
+        {data.map((ward) => (
           <Card key={ward.id} className="w-full max-w-sm grow">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-2xl font-bold tracking-tight">{ward.ward}</CardTitle>
