@@ -160,11 +160,14 @@ export function WardsMapView() {
 
   const isCustomLocation = coords.lat !== latitude || coords.lng !== longitude;
 
+  const primaryWard = wards[0];
+  const neighbors = wards.slice(1);
+
   return (
-    <div className="flex h-full w-full flex-col gap-3">
+    <div className="flex min-h-screen w-full flex-col gap-3 overflow-y-scroll">
       {geoError && (
-        <div className="alert alert-warning alert-sm">
-          <AlertTriangle className="size-4" />
+        <div className="shrink-0 flex items-center gap-2 bg-warning/10 px-4 py-2 text-sm text-warning">
+          <AlertTriangle className="size-4 shrink-0" />
           <span>Using default location (Nairobi). {geoError}</span>
           <Button variant="ghost" size="sm" onClick={requestLocation}>
             Retry
@@ -172,14 +175,13 @@ export function WardsMapView() {
         </div>
       )}
 
-      <div className="relative h-[70vh] w-full overflow-hidden rounded-xl border">
+      <div className="relative h-[70vh] w-full shrink-0">
         <MapContainer
           center={[coords.lat, coords.lng]}
           zoom={12}
           scrollWheelZoom
           doubleClickZoom={false}
-          className="z-0 h-full w-full"
-        >
+          className="z-0 h-full w-full">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -223,8 +225,7 @@ export function WardsMapView() {
               variant="default"
               size="sm"
               className="shadow-sm"
-              onClick={() => setCoords({ lat: latitude, lng: longitude })}
-            >
+              onClick={() => setCoords({ lat: latitude, lng: longitude })}>
               <LocateFixed className="size-4" />
               My Location
             </Button>
@@ -232,39 +233,69 @@ export function WardsMapView() {
         </div>
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">
-        Double-click anywhere on the map to search wards near that location
-      </p>
-
-      {wards.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {wards.map((ward) => (
-            <div
-              key={ward.id}
-              className="rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
-            >
-              <h3 className="font-semibold">{ward.ward}</h3>
-              <p className="text-sm text-muted-foreground">
-                {ward.constituency}, {ward.county}
-              </p>
-              {ward.subCounty && (
-                <p className="text-xs text-muted-foreground/60">Sub-County: {ward.subCounty}</p>
-              )}
-              <div className="mt-1 flex items-center gap-1 text-sm font-medium text-primary">
-                <MapPin className="size-3" />
-                {formatDistance(ward.distance)}
+      <div className="flex min-h-0 flex-1 flex-col gap-2 px-4 py-3">
+        {primaryWard ? (
+          <>
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="truncate text-2xl font-extrabold tracking-tight md:text-3xl">
+                  {primaryWard.ward}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  <span className="text-muted-foreground/50">County:</span> {primaryWard.county}
+                  {" · "}
+                  <span className="text-muted-foreground/50">Constituency:</span>{" "}
+                  {primaryWard.constituency}
+                  {primaryWard.subCounty && (
+                    <>
+                      {" · "}
+                      <span className="text-muted-foreground/50">Sub-County:</span>{" "}
+                      {primaryWard.subCounty}
+                    </>
+                  )}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">
+                <MapPin className="size-3.5" />
+                {formatDistance(primaryWard.distance)}
               </div>
             </div>
-          ))}
-        </div>
-      )}
 
-      {!isLoading && wards.length === 0 && error && (
-        <div className="alert alert-error">
-          <AlertTriangle className="size-4" />
-          <span>Failed to load nearby wards.</span>
-        </div>
-      )}
+            {neighbors.length > 0 && (
+              <div className="flex min-h-0 flex-col gap-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
+                  Nearby wards
+                </span>
+                <div className="flex flex-wrap gap-2 pb-1">
+                  {neighbors.map((ward) => (
+                    <div
+                      key={ward.id}
+                      className="flex shrink-0 items-center gap-2 rounded-lg border border-border/30 bg-primary/20 px-3 py-1.5 hover:bg-primary/30 transition-colors cursor-pointer">
+                      <span className="text-sm font-medium">{ward.ward}</span>
+                      <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
+                        <MapPin className="size-2.5" />
+                        {formatDistance(ward.distance)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          !isLoading &&
+          error && (
+            <div className="flex items-center gap-2 text-sm text-destructive">
+              <AlertTriangle className="size-4" />
+              <span>Failed to load nearby wards.</span>
+            </div>
+          )
+        )}
+
+        <p className="text-center text-[10px] text-muted-foreground/50">
+          Double-click the map to search a different location
+        </p>
+      </div>
     </div>
   );
 }

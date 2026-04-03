@@ -13,6 +13,8 @@ export const Route = createFileRoute("/_public/wards/map")({
 
 function RouteComponent() {
   return (
+    <div className="w-full h-full flex flex-col overflow-auto">
+
     <Suspense
       fallback={
         <div className="flex h-[70vh] items-center justify-center">
@@ -22,5 +24,6 @@ function RouteComponent() {
     >
       <WardsMapView />
     </Suspense>
+    </div>
   );
 }
