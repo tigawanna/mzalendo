@@ -20,7 +20,7 @@ import { wardsCollection } from "@/data-access-layer/wards/wards-collection";
 import { count, ilike, or, Query } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { SearchX } from "lucide-react";
+import { Loader, SearchX } from "lucide-react";
 import ResponsivePagination from "react-responsive-pagination";
 import { WardsFilters } from "./ward-filters";
 
@@ -43,7 +43,7 @@ export default function WardTsdb() {
     )
     .orderBy(({ wards }) => wards[wardsSearch.sortBy], wardsSearch.sortOrder);
 
-  const { data } = useLiveQuery(
+  const { data, isLoading } = useLiveQuery(
     (q) =>
       q
         .from({ w: filteredWardsQuery })
@@ -67,7 +67,15 @@ export default function WardTsdb() {
   const totalItems = countData?.[0]?.total ?? 0;
   const totalPages = Math.ceil(totalItems / wardsSearch.perPage);
   // const currentPage = Math.min(wardsSearch.page, Math.max(totalPages, 1));
-
+  if (isLoading) {
+    return (
+      <PageWrapper totalPages={totalPages}>
+        <div className="flex flex- min-h-[70vh] overflow-hidden items-center justify-center h-full w-full">
+          <Loader className="size-8 animate-spin text-primary" />
+        </div>
+      </PageWrapper>
+    );
+  }
   if (data.length === 0) {
     return (
       <PageWrapper totalPages={totalPages}>
@@ -156,7 +164,7 @@ function PageWrapper({ children, totalPages }: { children: React.ReactNode; tota
   const wardsSearch = useSearch({ from: "/_public/wards/list" });
   const navigate = useNavigate({ from: "/wards/list" });
   return (
-    <div className="flex w-full flex-1 min-h-0 flex-col gap-4">
+    <div className="flex w-full h-full min-h-0 flex-col gap-4">
       <div className="shrink-0 w-full sticky top-0 z-50">
         <WardsFilters />
       </div>
