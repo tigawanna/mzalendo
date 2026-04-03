@@ -23,8 +23,8 @@ const SORT_BY_OPTIONS = [
 type SortByValue = (typeof SORT_BY_OPTIONS)[number]["value"];
 
 export function WardsFilters() {
-  const wardsSearch = useSearch({ from: "/_public/wards/list" });
-  const navigate = useNavigate({ from: "/wards/list" });
+  const wardsSearch = useSearch({ from: "/_public/wards/" });
+  const navigate = useNavigate({ from: "/wards/" });
   const [keyword, setKeyword] = useState(wardsSearch.q ?? "");
 
   const debouncer = useDebouncer(

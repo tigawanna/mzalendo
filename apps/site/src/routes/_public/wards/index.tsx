@@ -1,25 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { WardsListView } from "./-components/wards-list-view";
-import { z } from "zod";
+import { Loader } from "lucide-react";
 
-const wardsSearchParams = z.object({
-  search: z.string().optional(),
+import { lazy, Suspense } from "react";
+import z from "zod";
+
+const WardTsdb = lazy(() => import("./-components/wards-cntainer"));
+
+const searchParams = z.object({
+  q: z.string().default(""),
   county: z.string().optional(),
   constituency: z.string().optional(),
-  sortBy: z.enum(["ward", "county", "constituency", "wardCode"]).optional(),
-  sortOrder: z.enum(["asc", "desc"]).optional(),
+  page: z.coerce.number().optional().default(1),
+  perPage: z.coerce.number().optional().default(24),
+  sortBy: z.enum(["ward", "county", "constituency", "wardCode"]).optional().default("ward"),
+  sortOrder: z.enum(["asc", "desc"]).optional().default("asc"),
 });
 
 export const Route = createFileRoute("/_public/wards/")({
-  component: WardsPage,
-  validateSearch: (search) => wardsSearchParams.parse(search),
+  component: RouteComponent,
   ssr: false,
+  validateSearch: (search) => searchParams.parse(search),
 });
 
-function WardsPage() {
+function RouteComponent() {
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 px-4 py-8">
-      <WardsListView />
+    <div className="w-full h-full flex flex-col">
+      <Suspense fallback={<Loader className="size-10 animate-spin" />}>
+        <WardTsdb />
+      </Suspense>
     </div>
   );
 }

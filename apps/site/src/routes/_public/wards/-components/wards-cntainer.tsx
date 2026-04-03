@@ -13,14 +13,14 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, SearchX } from "lucide-react";
 import ResponsivePagination from "react-responsive-pagination";
-import { WardCard } from "../ward-card";
-import { WardsHeader } from "../wards-header";
-import { WardsTable } from "../wards-table";
 import { WardsFilters } from "./ward-filters";
+import { WardCard } from "./ward-card";
+import { WardsHeader } from "./wards-header";
+import { WardsTable } from "./wards-table";
 
-export default function WardTsdb() {
-  const wardsSearch = useSearch({ from: "/_public/wards/list" });
-  const navigate = useNavigate({ from: "/wards/list" });
+export default function WardsContainer() {
+  const wardsSearch = useSearch({ from: "/_public/wards/" });
+  const navigate = useNavigate({ from: "/wards/" });
 
   const searchPattern = `%${wardsSearch.q}%`;
   const offset = (wardsSearch.page - 1) * wardsSearch.perPage;
@@ -134,8 +134,8 @@ interface PageWrapperProps {
 }
 
 function PageWrapper({ children, totalPages, totalItems }: PageWrapperProps) {
-  const wardsSearch = useSearch({ from: "/_public/wards/list" });
-  const navigate = useNavigate({ from: "/wards/list" });
+  const wardsSearch = useSearch({ from: "/_public/wards/" });
+  const navigate = useNavigate({ from: "/wards/" });
   return (
     <div className="flex w-full h-full min-h-0 flex-col gap-4">
       <div className="shrink-0 w-full flex flex-col gap-2">
