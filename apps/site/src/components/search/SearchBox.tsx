@@ -1,10 +1,10 @@
 import { Input } from "@/components/ui/input";
-import { Loader, X } from "lucide-react";
+import { Loader, Search, X } from "lucide-react";
 import { useRef } from "react";
 
 interface SearchBoxProps {
   debouncedValue: string;
-  setKeyword:(value:string)=>void;
+  setKeyword: (value: string) => void;
   isDebouncing: boolean;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   keyword: string;
@@ -12,34 +12,40 @@ interface SearchBoxProps {
 
 export function SearchBox({ isDebouncing, setKeyword, keyword, inputProps }: SearchBoxProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const hasValue = keyword.length > 0;
+
   return (
     <div className="sticky top-0 w-full">
-      <div className="relative w-full">
+      <div className="group relative w-full">
+        <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted-foreground transition-colors group-focus-within:text-foreground" />
         <Input
           ref={inputRef}
-          placeholder="Search"
-          className="bg-base-200/30 w-full"
+          placeholder="Search wards, counties, constituencies..."
+          className="w-full rounded-full border-muted-foreground/20 bg-muted/40 pl-9 pr-9 backdrop-blur-sm placeholder:text-muted-foreground/60 focus-visible:bg-background"
           value={keyword}
           onChange={(e) => {
             setKeyword(e.target.value);
           }}
           {...inputProps}
         />
-        {keyword && keyword.length > 0 && (
-          <div className="absolute inset-y-0 right-0 flex items-center pr-2">
-            <X
-              className="size-4"
+        <div className="absolute inset-y-0 right-2 flex items-center gap-1">
+          {isDebouncing && (
+            <Loader className="size-3.5 animate-spin text-muted-foreground" />
+          )}
+          {hasValue && (
+            <button
+              type="button"
               onClick={() => {
                 setKeyword("");
+                inputRef.current?.focus();
               }}
-            />
-          </div>
-        )}
-        {isDebouncing && (
-          <div className="absolute inset-y-0 right-[3%] flex items-center pr-3">
-            <Loader className="size-4 animate-spin" />
-          </div>
-        )}
+              className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Clear search"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
