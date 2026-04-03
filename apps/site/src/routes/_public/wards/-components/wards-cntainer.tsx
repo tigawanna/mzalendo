@@ -91,7 +91,8 @@ export default function WardsContainer() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => navigate({ search: { ...wardsSearch, q: "", page: 1 } })}>
+                  onClick={() => navigate({ search: { ...wardsSearch, q: "", page: 1 } })}
+                >
                   Clear search
                 </Button>
               </EmptyContent>

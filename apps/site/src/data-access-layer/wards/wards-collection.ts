@@ -16,7 +16,7 @@ const defaultWardsMeta: WardsMeta = { page: -1, perPage: -1, totalItems: -1, tot
 export const wardsQueryOptions = queryOptions({
   queryKey: ["wards", "meta"],
   queryFn: async (ctx) => {
-    const data = await ctx.client.getQueryData(["wards","meta"]) as WardsMeta;
+    const data = (await ctx.client.getQueryData(["wards", "meta"])) as WardsMeta;
     return data ?? defaultWardsMeta;
   },
 });
@@ -25,7 +25,7 @@ export const wardsCollection = createCollection(
   queryCollectionOptions({
     id: "wards",
     queryKey: ["wards"],
-      syncMode: 'on-demand',
+    syncMode: "on-demand",
     queryFn: async (ctx) => {
       console.log("ctx", ctx);
       const response = await honoClient.api.wards.$get({
@@ -38,8 +38,8 @@ export const wardsCollection = createCollection(
       });
       if (!response.ok) throw new Error("Failed to fetch wards");
       const data = await response.json();
-      ctx.client.setQueryData(["wards","meta"], {
-        page: data.page??"yu",
+      ctx.client.setQueryData(["wards", "meta"], {
+        page: data.page ?? "yu",
         perPage: data.perPage,
         totalItems: data.totalItems,
         totalPages: data.totalPages,

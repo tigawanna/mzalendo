@@ -53,7 +53,10 @@ export function LandingHero() {
             className="animate-fade-in flex flex-col gap-4 sm:flex-row"
             style={{ animationDelay: "200ms" }}
           >
-            <Link to="/wards">
+            <Link
+              to="/wards"
+              search={{ page: 1, perPage: 24, sortBy: "ward", sortOrder: "asc", q: "" }}
+            >
               <Button
                 size="lg"
                 className="gap-2 rounded-xl bg-primary px-8 text-lg font-semibold text-primary-content"
@@ -77,7 +80,7 @@ export function LandingHero() {
         <div className="animate-fade-in relative" style={{ animationDelay: "300ms" }}>
           <div className="relative flex aspect-square w-full items-center justify-center">
             <div className="absolute inset-0 pointer-events-none opacity-10">
-              <div className="size-full rounded-full bg-gradient-to-br from-primary/40 via-earth-green-200/30 to-transparent" />
+              <div className="size-full rounded-full bg-linear-to-br from-primary/40 via-earth-green-200/30 to-transparent" />
             </div>
 
             <div className="relative z-10 grid w-full grid-cols-2 gap-4">

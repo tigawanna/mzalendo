@@ -77,7 +77,7 @@ export function LandingFooter() {
         </div>
       </div>
 
-      <div className="w-full overflow-hidden leading-[0]">
+      <div className="w-full overflow-hidden leading-0">
         <div className="flex h-32 w-full items-end justify-center opacity-10 md:h-48">
           <svg
             viewBox="0 0 1200 200"

@@ -82,13 +82,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <PacerProvider>
-        <ThemeProvider defaultTheme="system" storageKey="mzalendo.theme">
-          <TooltipProvider>
-            {children}
-            <TanstackDevtools />
-            <Toaster />
-          </TooltipProvider>
-        </ThemeProvider>
+          <ThemeProvider defaultTheme="system" storageKey="mzalendo.theme">
+            <TooltipProvider>
+              {children}
+              <TanstackDevtools />
+              <Toaster />
+            </TooltipProvider>
+          </ThemeProvider>
         </PacerProvider>
         <Scripts />
       </body>

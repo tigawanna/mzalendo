@@ -35,11 +35,7 @@ export function LandingFeatures() {
               <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/5 via-earth-green-100/20 to-transparent">
                 <div className="grid size-full grid-cols-6 gap-px opacity-20">
                   {POLYGON_CLIPS.map((clip, i) => (
-                    <div
-                      key={i}
-                      className="border border-primary/30"
-                      style={{ clipPath: clip }}
-                    />
+                    <div key={i} className="border border-primary/30" style={{ clipPath: clip }} />
                   ))}
                 </div>
               </div>

@@ -1,24 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { wardNearbyQueryOptions } from "@/data-access-layer/wards/wards-query-options";
-import {
-  MapContainer,
-  TileLayer,
-  GeoJSON,
-  useMap,
-} from "react-leaflet";
+import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { GeoJsonObject } from "geojson";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertTriangle,
-  Landmark,
-  Loader,
-  MapPin,
-  Maximize2,
-  Minimize2,
-  User,
-} from "lucide-react";
+import { AlertTriangle, Landmark, Loader, MapPin, Maximize2, Minimize2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WardWithDistance } from "@/utils/types/ward";
 import { Link } from "@tanstack/react-router";
@@ -135,9 +122,7 @@ function RepresentativeSlot({ level, title, area }: RepresentativeSlotProps) {
         )}
       </div>
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-muted-foreground/40 md:text-base">
-          TBD
-        </p>
+        <p className="truncate text-sm font-semibold text-muted-foreground/40 md:text-base">TBD</p>
         <p className="truncate text-[10px] text-muted-foreground/50 md:text-xs">
           {title} · {level} — {area}
         </p>
@@ -185,9 +170,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
     return (
       <div className="flex h-[70vh] flex-col items-center justify-center gap-3">
         <AlertTriangle className="size-8 text-warning" />
-        <p className="text-muted-foreground">
-          {error?.message ?? "Ward not found."}
-        </p>
+        <p className="text-muted-foreground">{error?.message ?? "Ward not found."}</p>
         <Button variant="default" size="sm" asChild>
           <Link to="/wards">Back to wards</Link>
         </Button>
@@ -202,12 +185,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
         mapExpanded ? "h-[70vh] w-full" : "h-56 w-56 md:h-72 md:w-80"
       }`}
     >
-      <MapContainer
-        center={defaultCenter}
-        zoom={12}
-        scrollWheelZoom
-        className="z-0 h-full w-full"
-      >
+      <MapContainer center={defaultCenter} zoom={12} scrollWheelZoom className="z-0 h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -216,11 +194,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
         <MapResizeHandler trigger={mapExpanded} />
 
         {wards.map((ward, idx) => (
-          <WardBoundary
-            key={ward.id}
-            ward={ward}
-            isPrimary={idx === 0}
-          />
+          <WardBoundary key={ward.id} ward={ward} isPrimary={idx === 0} />
         ))}
       </MapContainer>
 
@@ -259,21 +233,9 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <RepresentativeSlot
-          level="Ward"
-          title="MCA"
-          area={primaryWard.ward}
-        />
-        <RepresentativeSlot
-          level="Constituency"
-          title="MP"
-          area={primaryWard.constituency}
-        />
-        <RepresentativeSlot
-          level="County"
-          title="Governor"
-          area={primaryWard.county}
-        />
+        <RepresentativeSlot level="Ward" title="MCA" area={primaryWard.ward} />
+        <RepresentativeSlot level="Constituency" title="MP" area={primaryWard.constituency} />
+        <RepresentativeSlot level="County" title="Governor" area={primaryWard.county} />
       </div>
     </div>
   );
@@ -319,9 +281,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
         <>
           <div className="hidden md:flex flex-col gap-4 px-4 py-3">
             <div className="flex items-start gap-6">
-              <div className="flex min-w-0 flex-1 flex-col gap-4">
-                {primarySection}
-              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-4">{primarySection}</div>
               <div className="shrink-0">{mapElement}</div>
             </div>
             {neighborsSection}

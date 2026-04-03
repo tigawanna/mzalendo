@@ -29,9 +29,7 @@ export function SearchBox({ isDebouncing, setKeyword, keyword, inputProps }: Sea
           {...inputProps}
         />
         <div className="absolute inset-y-0 right-2 flex items-center gap-1">
-          {isDebouncing && (
-            <Loader className="size-3.5 animate-spin text-muted-foreground" />
-          )}
+          {isDebouncing && <Loader className="size-3.5 animate-spin text-muted-foreground" />}
           {hasValue && (
             <button
               type="button"
