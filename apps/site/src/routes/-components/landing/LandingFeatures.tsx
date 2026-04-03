@@ -1,5 +1,18 @@
 import { CheckCircle, Navigation, ShieldCheck, UsersRound } from "lucide-react";
 
+function seededRandom(seed: number): number {
+  const x = Math.sin(seed + 1) * 10000;
+  return x - Math.floor(x);
+}
+
+const POLYGON_CLIPS = Array.from({ length: 24 }, (_, i) => {
+  const r1 = seededRandom(i * 4);
+  const r2 = seededRandom(i * 4 + 1);
+  const r3 = seededRandom(i * 4 + 2);
+  const r4 = seededRandom(i * 4 + 3);
+  return `polygon(${(r1 * 20).toFixed(2)}% 0%, 100% ${(r2 * 30).toFixed(2)}%, ${(80 + r3 * 20).toFixed(2)}% 100%, 0% ${(70 + r4 * 30).toFixed(2)}%)`;
+});
+
 export function LandingFeatures() {
   return (
     <section id="features" className="scroll-mt-20 px-6 py-24">
@@ -21,13 +34,11 @@ export function LandingFeatures() {
             <div className="mt-8 h-48 overflow-hidden rounded-lg bg-neutral">
               <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/5 via-earth-green-100/20 to-transparent">
                 <div className="grid size-full grid-cols-6 gap-px opacity-20">
-                  {Array.from({ length: 24 }).map((_, i) => (
+                  {POLYGON_CLIPS.map((clip, i) => (
                     <div
                       key={i}
                       className="border border-primary/30"
-                      style={{
-                        clipPath: `polygon(${Math.random() * 20}% 0%, 100% ${Math.random() * 30}%, ${80 + Math.random() * 20}% 100%, 0% ${70 + Math.random() * 30}%)`,
-                      }}
+                      style={{ clipPath: clip }}
                     />
                   ))}
                 </div>
