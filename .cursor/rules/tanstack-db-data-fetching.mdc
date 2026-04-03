@@ -1,0 +1,316 @@
+---
+description: TanStack DB data fetching pattern with collections, live queries, client-side filtering, sorting, pagination, and search via URL params.
+globs:
+  - apps/site/src/data-access-layer/**/*.ts
+  - apps/site/src/routes/**/*-tsdb*.tsx
+  - apps/site/src/routes/**/*-hooks/use-*-live-query.ts
+alwaysApply: false
+---
+
+# TanStack DB Data Fetching Pattern
+
+This project uses **TanStack DB** (`@tanstack/db`, `@tanstack/react-db`) with **query collections** (`@tanstack/query-db-collection`) for client-side reactive data management. Data is fetched once in bulk via the API, stored in a collection, then filtered, sorted, and paginated entirely on the client using live queries.
+
+## Architecture Overview
+
+```
+API (Hono) ──fetch bulk──▸ Collection ──live query──▸ Component
+                             ▲                          │
+                             │                          ▼
+                     queryCollectionOptions      useLiveQuery()
+                     (fetch + cache config)    (reactive filter/sort/paginate)
+```
+
+## Layer 1: Collection Definition
+
+Collections live in `src/data-access-layer/{domain}/{domain}-collection.ts`.
+
+A collection wraps a TanStack Query fetch with `createCollection` + `queryCollectionOptions`. It fetches the full dataset (or a large page) and caches it client-side.
+
+```typescript
+import { honoClient } from "@/lib/api/client";
+import { queryClient } from "@/lib/tanstack/query/queryclient";
+import { createCollection } from "@tanstack/db";
+import { queryCollectionOptions } from "@tanstack/query-db-collection";
+
+export const wardsCollection = createCollection(
+  queryCollectionOptions({
+    id: "wards",
+    queryKey: ["wards"],
+    syncMode: "on-demand",
+    queryFn: async () => {
+      const response = await honoClient.api.wards.$get({
+        query: { page: "1", perPage: "2000", sortBy: "ward", sortOrder: "asc" },
+      });
+      if (!response.ok) throw new Error("Failed to fetch wards");
+      const data = await response.json();
+      return data;
+    },
+    select: (data) => data.items,
+    getKey: (item) => item.id,
+    staleTime: 1000 * 60 * 30,
+    queryClient,
+  }),
+);
+```
+
+### Key options
+
+| Option | Purpose |
+|---|---|
+| `id` | Unique collection identifier |
+| `queryKey` | TanStack Query cache key |
+| `syncMode` | `"on-demand"` fetches when first queried |
+| `queryFn` | Fetches data from the API |
+| `select` | Extracts the items array from the paginated response |
+| `getKey` | Returns a unique key per item |
+| `staleTime` | How long before refetch (ms) |
+| `queryClient` | Shared TanStack Query client instance |
+
+### For CRUD collections, add mutation handlers
+
+```typescript
+export const organizationsCollection = createCollection(
+  queryCollectionOptions({
+    id: "organizations",
+    queryKey: ["organizations"],
+    queryFn: async () => { /* fetch */ },
+    queryClient,
+    getKey: (item) => item.id,
+    onInsert: async ({ transaction }) => {
+      // Process transaction.mutations[].modified
+      return { refetch: false };
+    },
+    onUpdate: async ({ transaction }) => {
+      // Process transaction.mutations[].modified
+      return { refetch: true };
+    },
+    onDelete: async ({ transaction }) => {
+      // Process transaction.mutations[].key
+      return { refetch: true };
+    },
+  }),
+);
+```
+
+## Layer 2: Route Search Params (URL-Driven State)
+
+All filter, sort, and pagination state is stored in URL search params via TanStack Router. Define a Zod schema in the route file.
+
+```typescript
+import { createFileRoute } from "@tanstack/react-router";
+import z from "zod";
+
+const searchParams = z.object({
+  q: z.string().default(""),
+  page: z.coerce.number().optional().default(1),
+  perPage: z.coerce.number().optional().default(24),
+  sortBy: z.enum(["ward", "county", "constituency", "wardCode"]).optional().default("ward"),
+  sortOrder: z.enum(["asc", "desc"]).optional().default("asc"),
+});
+
+export const Route = createFileRoute("/_public/wards/list")({
+  component: RouteComponent,
+  ssr: false,
+  validateSearch: (search) => searchParams.parse(search),
+});
+```
+
+## Layer 3: Live Queries in Components
+
+Use `useLiveQuery` from `@tanstack/react-db` to reactively query the collection. The query re-runs automatically when dependencies change.
+
+### Pattern A: Inline queries (simple cases)
+
+Build the query directly in the component. Use a base `Query` for filtering, then wrap it with `useLiveQuery` for pagination.
+
+```typescript
+import { count, ilike, or, Query } from "@tanstack/db";
+import { useLiveQuery } from "@tanstack/react-db";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+
+export default function WardList() {
+  const search = useSearch({ from: "/_public/wards/list" });
+  const navigate = useNavigate({ from: "/wards/list" });
+
+  const searchPattern = `%${search.q}%`;
+  const offset = (search.page - 1) * search.perPage;
+
+  // Step 1: Build a reusable filtered+sorted base query
+  const filteredQuery = new Query()
+    .from({ wards: wardsCollection })
+    .where(({ wards }) =>
+      or(
+        ilike(wards.ward, searchPattern),
+        ilike(wards.county, searchPattern),
+        ilike(wards.constituency, searchPattern),
+      ),
+    )
+    .orderBy(({ wards }) => wards[search.sortBy], search.sortOrder);
+
+  // Step 2: Paginated data query
+  const { data, isLoading } = useLiveQuery(
+    (q) =>
+      q
+        .from({ w: filteredQuery })
+        .orderBy(({ w }) => w[search.sortBy], search.sortOrder)
+        .limit(search.perPage)
+        .offset(offset),
+    [search.q, search.sortBy, search.sortOrder, search.page, search.perPage],
+  );
+
+  // Step 3: Count query (for pagination controls)
+  const { data: countData } = useLiveQuery(
+    (q) => q.from({ w: filteredQuery }).select(({ w }) => ({ total: count(w.id) })),
+    [search.q],
+  );
+
+  const totalItems = countData?.[0]?.total ?? 0;
+  const totalPages = Math.ceil(totalItems / search.perPage);
+}
+```
+
+### Pattern B: Extracted hook (reusable/complex cases)
+
+For reusable logic or when filters get complex, extract into a custom hook at `routes/{feature}/-hooks/use-{feature}-live-query.ts`.
+
+```typescript
+import { wardsCollection } from "@/data-access-layer/wards/wards-collection";
+import { useLiveQuery } from "@tanstack/react-db";
+import { eq, ilike, or, and } from "@tanstack/db";
+import { useMemo } from "react";
+
+interface UseWardsLiveQueryParams {
+  search: string;
+  county: string;
+  constituency: string;
+  sortBy: "ward" | "county" | "constituency" | "wardCode";
+  sortOrder: "asc" | "desc";
+  page: number;
+  perPage: number;
+}
+
+export function useWardsLiveQuery(params: UseWardsLiveQueryParams) {
+  const { search, county, constituency, sortBy, sortOrder, page, perPage } = params;
+
+  const query = useLiveQuery(
+    (q) =>
+      q
+        .from({ w: wardsCollection })
+        .where(({ w }) => {
+          const conditions = [
+            search ? or(ilike(w.ward, `%${search}%`), ilike(w.county, `%${search}%`)) : undefined,
+            county ? eq(w.county, county) : undefined,
+            constituency ? eq(w.constituency, constituency) : undefined,
+          ].filter((c): c is NonNullable<typeof c> => c != null);
+
+          if (conditions.length === 0) return eq(w.id, w.id);
+          if (conditions.length === 1) return conditions[0];
+          return and(...conditions);
+        })
+        .orderBy(({ w }) => w[sortBy], sortOrder)
+        .select(({ w }) => w),
+    [search, county, constituency, sortBy, sortOrder],
+  );
+
+  const items = query.data ?? [];
+  const totalItems = items.length;
+  const totalPages = Math.ceil(totalItems / perPage);
+  const safeCurrentPage = Math.min(page, Math.max(totalPages, 1));
+
+  const paginatedItems = useMemo(() => {
+    const start = (safeCurrentPage - 1) * perPage;
+    return items.slice(start, start + perPage);
+  }, [items, safeCurrentPage, perPage]);
+
+  return { items: paginatedItems, totalItems, totalPages, currentPage: safeCurrentPage, isLoading: query.isLoading };
+}
+```
+
+## Layer 4: Type-Safe Sortable Columns
+
+Use the `createSortableColumns` utility at `src/lib/tanstack/db/sortable-columns.ts` to define which columns are sortable with compile-time safety.
+
+```typescript
+import { createSortableColumns } from "@/lib/tanstack/db/sortable-columns";
+import { wardsCollection } from "@/data-access-layer/wards/wards-collection";
+
+const sortableColumns = createSortableColumns(wardsCollection, [
+  { value: "ward", label: "Ward" },
+  { value: "county", label: "County" },
+  { value: "constituency", label: "Constituency" },
+  { value: "wardCode", label: "Ward Code" },
+]);
+```
+
+Use with the pre-built filter components:
+- `TanstackDBColumnFilters` — popover-based sort UI
+- `TanstackDBSortSelect` — inline compact sort UI
+
+Both are at `src/lib/tanstack/db/TanstackDBColumnfilters.tsx`.
+
+## Layer 5: Distinct Values for Filters
+
+Query distinct values from a collection for dropdown filter options:
+
+```typescript
+export function useWardsFilterOptions() {
+  const countiesQuery = useLiveQuery(
+    (q) =>
+      q.from({ w: wardsCollection }).select(({ w }) => ({ county: w.county })).distinct(),
+    [],
+  );
+
+  const counties = useMemo(
+    () => (countiesQuery.data ?? []).map((c) => c.county).filter(Boolean).sort(),
+    [countiesQuery.data],
+  );
+
+  return { counties };
+}
+```
+
+## Available Query Operators
+
+Import from `@tanstack/db`:
+
+| Operator | Usage |
+|---|---|
+| `ilike(field, pattern)` | Case-insensitive LIKE (`%term%`) |
+| `eq(field, value)` | Equality |
+| `or(...conditions)` | Logical OR |
+| `and(...conditions)` | Logical AND |
+| `count(field)` | Aggregate count |
+
+## File Structure Convention
+
+```
+src/
+├── data-access-layer/
+│   └── {domain}/
+│       ├── {domain}-collection.ts        # createCollection definition
+│       └── {domain}-query-options.ts     # Traditional TanStack Query options (non-DB)
+├── lib/tanstack/db/
+│   ├── sortable-columns.ts              # createSortableColumns utility + types
+│   ├── TanstackDBColumnfilters.tsx       # Reusable sort UI components
+│   └── utils.ts                         # parseWhereExpression helpers
+├── routes/{area}/{feature}/
+│   ├── list.tsx                          # Route definition + search params schema
+│   ├── -hooks/
+│   │   └── use-{feature}-live-query.ts   # Extracted live query hook
+│   └── -components/tsdb/
+│       ├── {feature}-tsdb.tsx            # Main list component
+│       └── {feature}-filters.tsx         # Filter bar component
+└── utils/types/
+    └── {domain}.ts                       # Domain type definitions
+```
+
+## Checklist for New Features
+
+1. Define the domain type in `utils/types/{domain}.ts`
+2. Create the collection in `data-access-layer/{domain}/{domain}-collection.ts`
+3. Define the route with Zod-validated search params (q, page, perPage, sortBy, sortOrder)
+4. Build the list component using `useLiveQuery` with a base `Query` for filtering + a paginated query + a count query
+5. Use `createSortableColumns` for type-safe sort column config
+6. Debounce the search input with `useDebouncer` from `@tanstack/react-pacer`
+7. Navigate with `useNavigate` to update URL search params on filter/sort/page changes

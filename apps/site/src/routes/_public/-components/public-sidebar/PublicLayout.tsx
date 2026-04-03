@@ -52,7 +52,7 @@ export function PublicLayout({ sidebarRoutes, sidebarLabel }: PublicLayoutProps)
             <TSRBreadCrumbs />
           </div>
         </header>
-        <div className="flex min-h-0 max-h-[90vh] min-w-0 w-full flex-col items-center overflow-hidden p-4">
+        <div className="flex min-h-0 max-h-[90vh] min-w-0 w-full flex-col items-center overflow-hidden">
           <Outlet />
         </div>
       </SidebarInset>
