@@ -35,12 +35,12 @@ export function LandingCTA() {
         <p className="mx-auto mb-12 max-w-2xl text-lg text-primary-content/80">
           Step into the map and claim your place in the modern archive of Kenyan democracy.
         </p>
-        <Link to="/wards/map">
+        <Link to="/wards">
           <Button
             size="lg"
             className="mx-auto flex items-center gap-3 rounded-xl bg-base-200 px-10 py-5 text-xl font-bold text-primary shadow-xl transition-transform hover:scale-105 hover:bg-base-100"
           >
-            Explore the map
+            Explore wards
             <Compass className="size-5" />
           </Button>
         </Link>

@@ -1,4 +1,5 @@
 import type { Ward } from "@/utils/types/ward";
+import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 
 interface WardsTableProps {
@@ -39,9 +40,15 @@ export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
               const rowNum = String((currentPage - 1) * perPage + idx + 1).padStart(4, "0");
               return (
                 <tr key={ward.id} className="group transition-colors hover:bg-muted/20">
-                  <td className="px-6 py-5 font-mono text-sm text-muted-foreground">#{rowNum}</td>
+                  <td className="px-6 py-5 font-mono text-sm text-muted-foreground">
+                    <Link to="/wards/$wardId" params={{ wardId: String(ward.id) }}>
+                      #{rowNum}
+                    </Link>
+                  </td>
                   <td className="px-6 py-5 font-bold text-foreground transition-colors group-hover:text-primary">
-                    {ward.ward}
+                    <Link to="/wards/$wardId" params={{ wardId: String(ward.id) }}>
+                      {ward.ward}
+                    </Link>
                   </td>
                   <td className="px-6 py-5">
                     <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
@@ -52,9 +59,13 @@ export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
                   <td className="px-6 py-5 text-muted-foreground">{ward.subCounty ?? "—"}</td>
                   <td className="px-6 py-5 font-mono text-sm text-primary/80">{ward.wardCode}</td>
                   <td className="px-6 py-5 text-right">
-                    <button className="text-muted-foreground transition-colors hover:text-foreground">
+                    <Link
+                      to="/wards/$wardId"
+                      params={{ wardId: String(ward.id) }}
+                      className="text-muted-foreground transition-colors hover:text-foreground"
+                    >
                       <ChevronRight className="size-5" />
-                    </button>
+                    </Link>
                   </td>
                 </tr>
               );

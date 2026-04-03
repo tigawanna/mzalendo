@@ -58,3 +58,16 @@ export const wardsByLocationQueryOptions = (params: {
     enabled: params.enabled ?? true,
     staleTime: 1000 * 60 * 5,
   });
+
+export const wardNearbyQueryOptions = (wardId: number) =>
+  queryOptions({
+    queryKey: [queryKeyPrefixes.wardNearby, wardId] as const,
+    queryFn: async () => {
+      const response = await honoClient.api.wards[":id"].nearby.$get({
+        param: { id: String(wardId) },
+      });
+      if (!response.ok) throw new Error("Failed to fetch ward details");
+      return (await response.json()) as { data: WardWithDistance[] };
+    },
+    staleTime: 1000 * 60 * 10,
+  });

@@ -90,6 +90,56 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
 
     return c.json({ data: wards });
   })
+  .get("/:id/nearby", async (c) => {
+    const parsed = wardIdParamSchema.safeParse({ id: c.req.param("id") });
+    if (!parsed.success) {
+      return c.json({ error: "Invalid ward ID", issues: parsed.error.issues }, 400);
+    }
+
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV });
+
+    const centroid = sql`ST_Centroid(${kenyaWards.geometry})`;
+
+    const [primary] = await db
+      .select({
+        ...wardColumns,
+        distance: sql<number>`0`.as("distance"),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaWards.geometry}, 0.001))`.as(
+            "geojson",
+          ),
+        centroidLat: sql<number>`ST_Y(${centroid})`.as("centroid_lat"),
+        centroidLng: sql<number>`ST_X(${centroid})`.as("centroid_lng"),
+      })
+      .from(kenyaWards)
+      .where(eq(kenyaWards.id, parsed.data.id))
+      .limit(1);
+
+    if (!primary) {
+      return c.json({ error: "Ward not found" }, 404);
+    }
+
+    const point = sql`ST_SetSRID(ST_Point(${primary.centroidLng}, ${primary.centroidLat}), 4326)`;
+
+    const neighbors = await db
+      .select({
+        ...wardColumns,
+        distance:
+          sql<number>`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`.as(
+            "distance",
+          ),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaWards.geometry}, 0.001))`.as(
+            "geojson",
+          ),
+      })
+      .from(kenyaWards)
+      .where(sql`${kenyaWards.id} != ${parsed.data.id}`)
+      .orderBy(sql`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`)
+      .limit(9);
+
+    return c.json({ data: [primary, ...neighbors] });
+  })
   .get("/:id", async (c) => {
     const parsed = wardIdParamSchema.safeParse({ id: c.req.param("id") });
     if (!parsed.success) {

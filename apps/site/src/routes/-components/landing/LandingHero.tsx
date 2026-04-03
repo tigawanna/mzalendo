@@ -53,12 +53,12 @@ export function LandingHero() {
             className="animate-fade-in flex flex-col gap-4 sm:flex-row"
             style={{ animationDelay: "200ms" }}
           >
-            <Link to="/wards/map">
+            <Link to="/wards">
               <Button
                 size="lg"
                 className="gap-2 rounded-xl bg-primary px-8 text-lg font-semibold text-primary-content"
               >
-                Explore the map
+                Explore wards
                 <Map className="size-5" />
               </Button>
             </Link>

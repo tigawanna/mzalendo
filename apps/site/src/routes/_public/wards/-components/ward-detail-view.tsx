@@ -1,23 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
-import { wardsByLocationQueryOptions } from "@/data-access-layer/wards/wards-query-options";
-import { useGeolocation } from "@/hooks/use-geolocation";
+import { wardNearbyQueryOptions } from "@/data-access-layer/wards/wards-query-options";
 import {
   MapContainer,
   TileLayer,
-  Marker,
-  Popup,
   GeoJSON,
   useMap,
-  useMapEvents,
 } from "react-leaflet";
 import L from "leaflet";
 import type { GeoJsonObject } from "geojson";
 import "leaflet/dist/leaflet.css";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Landmark,
-  LocateFixed,
   Loader,
   MapPin,
   Maximize2,
@@ -26,8 +21,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WardWithDistance } from "@/utils/types/ward";
+import { Link } from "@tanstack/react-router";
 
-const USER_ICON = L.icon({
+L.Marker.prototype.options.icon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
@@ -37,26 +33,29 @@ const USER_ICON = L.icon({
   shadowSize: [48, 48],
 });
 
-L.Marker.prototype.options.icon = USER_ICON;
-
-function RecenterMap({ lat, lng }: { lat: number; lng: number }) {
+function FitBoundsHandler({ wards }: { wards: WardWithDistance[] }) {
   const map = useMap();
-  useEffect(() => {
-    map.setView([lat, lng], map.getZoom());
-  }, [map, lat, lng]);
-  return null;
-}
+  const hasFitted = useRef(false);
 
-function DoubleClickHandler({
-  onDoubleClick,
-}: {
-  onDoubleClick: (lat: number, lng: number) => void;
-}) {
-  useMapEvents({
-    dblclick(e) {
-      onDoubleClick(e.latlng.lat, e.latlng.lng);
-    },
-  });
+  useEffect(() => {
+    if (hasFitted.current || wards.length === 0) return;
+
+    const group = L.featureGroup();
+    for (const ward of wards) {
+      try {
+        const geojson = JSON.parse(ward.geojson) as GeoJsonObject;
+        L.geoJSON(geojson).addTo(group);
+      } catch {
+        /* skip malformed geojson */
+      }
+    }
+
+    if (group.getLayers().length > 0) {
+      map.fitBounds(group.getBounds().pad(0.1));
+      hasFitted.current = true;
+    }
+  }, [map, wards]);
+
   return null;
 }
 
@@ -147,69 +146,54 @@ function RepresentativeSlot({ level, title, area }: RepresentativeSlotProps) {
   );
 }
 
-export function WardsMapView() {
-  const {
-    latitude,
-    longitude,
-    error: geoError,
-    loading: geoLoading,
-    requestLocation,
-  } = useGeolocation();
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+interface WardDetailViewProps {
+  wardId: number;
+}
+
+export function WardDetailView({ wardId }: WardDetailViewProps) {
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (latitude !== null && longitude !== null && coords === null) {
-      setCoords({ lat: latitude, lng: longitude });
-    }
-  }, [latitude, longitude, coords]);
-
-  const handleMapDoubleClick = useCallback((lat: number, lng: number) => {
-    setCoords({ lat, lng });
-  }, []);
-
-  const hasCoords = coords !== null;
-
-  const { data, isLoading, error } = useQuery(
-    wardsByLocationQueryOptions({
-      lat: coords?.lat ?? 0,
-      lng: coords?.lng ?? 0,
-      limit: 10,
-      enabled: hasCoords,
-    }),
-  );
+  const { data, isLoading, error } = useQuery(wardNearbyQueryOptions(wardId));
 
   const wards = useMemo(() => data?.data ?? [], [data]);
+  const primaryWard = wards[0];
+  const neighbors = wards.slice(1);
 
-  if (geoLoading) {
+  const defaultCenter = useMemo<[number, number]>(() => {
+    if (!primaryWard?.geojson) return [-1.286, 36.817];
+    try {
+      const geo = JSON.parse(primaryWard.geojson) as GeoJsonObject;
+      const bounds = L.geoJSON(geo).getBounds();
+      const center = bounds.getCenter();
+      return [center.lat, center.lng];
+    } catch {
+      return [-1.286, 36.817];
+    }
+  }, [primaryWard?.geojson]);
+
+  if (isLoading) {
     return (
       <div className="flex h-[70vh] flex-col items-center justify-center gap-3">
         <Loader className="size-8 animate-spin text-primary" />
-        <p className="text-muted-foreground">Getting your location...</p>
+        <p className="text-muted-foreground">Loading ward details...</p>
       </div>
     );
   }
 
-  if (geoError && !hasCoords) {
+  if (error || !primaryWard) {
     return (
       <div className="flex h-[70vh] flex-col items-center justify-center gap-3">
         <AlertTriangle className="size-8 text-warning" />
-        <p className="text-muted-foreground">{geoError}</p>
-        <Button variant="default" size="sm" onClick={requestLocation}>
-          <LocateFixed className="size-4" />
-          Retry
+        <p className="text-muted-foreground">
+          {error?.message ?? "Ward not found."}
+        </p>
+        <Button variant="default" size="sm" asChild>
+          <Link to="/wards">Back to wards</Link>
         </Button>
       </div>
     );
   }
-
-  if (!hasCoords) return null;
-
-  const isCustomLocation = coords.lat !== latitude || coords.lng !== longitude;
-
-  const primaryWard = wards[0];
-  const neighbors = wards.slice(1);
 
   const mapElement = (
     <div
@@ -219,46 +203,26 @@ export function WardsMapView() {
       }`}
     >
       <MapContainer
-        center={[coords.lat, coords.lng]}
+        center={defaultCenter}
         zoom={12}
         scrollWheelZoom
-        doubleClickZoom={false}
         className="z-0 h-full w-full"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        <RecenterMap lat={coords.lat} lng={coords.lng} />
-        <DoubleClickHandler onDoubleClick={handleMapDoubleClick} />
+        <FitBoundsHandler wards={wards} />
         <MapResizeHandler trigger={mapExpanded} />
-
-        <Marker position={[coords.lat, coords.lng]} icon={USER_ICON}>
-          <Popup>
-            <div style={{ minWidth: 140 }}>
-              <strong>{isCustomLocation ? "Selected Location" : "Your Location"}</strong>
-              <br />
-              <span style={{ fontSize: 12, opacity: 0.7 }}>
-                {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
-              </span>
-            </div>
-          </Popup>
-        </Marker>
 
         {wards.map((ward, idx) => (
           <WardBoundary
-            key={`${ward.id}-${coords.lat}-${coords.lng}`}
+            key={ward.id}
             ward={ward}
             isPrimary={idx === 0}
           />
         ))}
       </MapContainer>
-
-      {isLoading && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50">
-          <Loader className="size-8 animate-spin text-primary" />
-        </div>
-      )}
 
       <Button
         variant="secondary"
@@ -268,29 +232,10 @@ export function WardsMapView() {
       >
         {mapExpanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
       </Button>
-
-      {mapExpanded && (
-        <div className="absolute right-3 bottom-3 z-20 flex flex-col items-end gap-2">
-          <div className="rounded-md bg-base-100/90 px-3 py-1.5 text-xs shadow backdrop-blur">
-            {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
-          </div>
-          {latitude !== null && longitude !== null && isCustomLocation && (
-            <Button
-              variant="default"
-              size="sm"
-              className="shadow-sm"
-              onClick={() => setCoords({ lat: latitude, lng: longitude })}
-            >
-              <LocateFixed className="size-4" />
-              My Location
-            </Button>
-          )}
-        </div>
-      )}
     </div>
   );
 
-  const primarySection = primaryWard ? (
+  const primarySection = (
     <div className="flex flex-col gap-3 md:gap-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -310,10 +255,6 @@ export function WardsMapView() {
               </>
             )}
           </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary md:px-4 md:py-2 md:text-base">
-          <MapPin className="size-3.5 md:size-4" />
-          {formatDistance(primaryWard.distance)}
         </div>
       </div>
 
@@ -335,14 +276,6 @@ export function WardsMapView() {
         />
       </div>
     </div>
-  ) : (
-    !isLoading &&
-    error && (
-      <div className="flex items-center gap-2 text-sm text-destructive">
-        <AlertTriangle className="size-4" />
-        <span>Failed to load nearby wards.</span>
-      </div>
-    )
   );
 
   const neighborsSection = neighbors.length > 0 && (
@@ -352,8 +285,10 @@ export function WardsMapView() {
       </span>
       <div className="flex flex-wrap gap-2 pb-1">
         {neighbors.map((ward) => (
-          <div
+          <Link
             key={ward.id}
+            to="/wards/$wardId"
+            params={{ wardId: String(ward.id) }}
             className="flex grow items-center justify-between gap-3 rounded-xl border border-border/30 bg-primary/20 px-4 py-3 transition-colors hover:bg-primary/30 md:px-5 md:py-4"
           >
             <div className="min-w-0">
@@ -366,27 +301,14 @@ export function WardsMapView() {
               <MapPin className="size-3 md:size-3.5" />
               {formatDistance(ward.distance)}
             </span>
-          </div>
+          </Link>
         ))}
       </div>
-      <p className="text-[10px] text-muted-foreground/50">
-        Double-click the map to search a different location
-      </p>
     </div>
   );
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">
-      {geoError && (
-        <div className="shrink-0 flex items-center gap-2 bg-warning/10 px-4 py-2 text-sm text-warning">
-          <AlertTriangle className="size-4 shrink-0" />
-          <span>Using default location (Nairobi). {geoError}</span>
-          <Button variant="ghost" size="sm" onClick={requestLocation}>
-            Retry
-          </Button>
-        </div>
-      )}
-
       {mapExpanded ? (
         <div className="flex flex-col gap-3 px-4 py-3">
           {mapElement}

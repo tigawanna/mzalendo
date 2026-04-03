@@ -8,4 +8,5 @@ export const queryKeyPrefixes = {
   deviceSessions: "deviceSessions",
   wards: "wards",
   wardsByLocation: "wardsByLocation",
+  wardNearby: "wardNearby",
 } as const;

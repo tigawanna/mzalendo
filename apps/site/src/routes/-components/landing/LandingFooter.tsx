@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 const RESOURCES = [
   { label: "Home", href: "/" },
   { label: "Wards", href: "/wards" },
-  { label: "Ward Map", href: "/wards/map" },
 ] as const;
 
 const COMPANY = [
