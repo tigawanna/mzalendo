@@ -6,7 +6,8 @@ import { wardByLocationSchema, wardIdParamSchema, wardsQuerySchema } from "@api/
 import { eq, getTableColumns, ilike, or, sql, type SQL } from "drizzle-orm";
 import { Hono } from "hono";
 
-const { geometry: _, ...wardColumns } = getTableColumns(kenyaWards);
+const allWardClumns = getTableColumns(kenyaWards);
+const { geometry: _, ...wardColumns } = allWardClumns;
 
 function cleanQueryParams(raw: Record<string, string>) {
   return Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined && v !== ""));
@@ -40,7 +41,7 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV });
     const { ward_id, q, page, perPage, sortBy, sortOrder } = parsed.data;
 
-    const engine = createQueryEngine(db, kenyaWards, { selectColumns: wardColumns });
+    const engine = createQueryEngine(db, kenyaWards, { selectColumns: allWardClumns });
 
     const result = await engine.listPaged({
       page,
