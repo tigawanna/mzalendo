@@ -1,35 +1,20 @@
-import { honoClient, type PaginatedResponse } from "@/lib/api/client";
+import { pgliteClient } from "@/lib/db/db";
 import { queryOptions } from "@tanstack/react-query";
 import { queryKeyPrefixes } from "../query-keys";
-import type { Ward, WardWithDistance, WardsQueryParams } from "@/utils/types/ward";
+import type { WardWithDistance } from "@/utils/types/ward";
 
-export type WardsListResponse = PaginatedResponse<Ward>;
-
-export const wardsListQueryOptions = (params?: WardsQueryParams) =>
-  queryOptions({
-    queryKey: [
-      queryKeyPrefixes.wards,
-      params?.page ?? 1,
-      params?.perPage ?? 20,
-      params?.sortBy ?? "ward",
-      params?.sortOrder ?? "asc",
-      params?.q,
-    ] as const,
-    queryFn: async () => {
-      const response = await honoClient.api.wards.$get({
-        query: {
-          page: String(params?.page ?? 1),
-          perPage: String(params?.perPage ?? 20),
-          sortBy: params?.sortBy ?? "ward",
-          sortOrder: params?.sortOrder ?? "asc",
-          ...(params?.q ? { q: params.q } : {}),
-        },
-      });
-      if (!response.ok) throw new Error("Failed to fetch wards");
-      return (await response.json()) as WardsListResponse;
-    },
-    staleTime: 1000 * 60 * 10,
-  });
+interface NearbyWardRow {
+  id: number;
+  wardCode: string;
+  ward: string;
+  subCounty: string | null;
+  constituency: string;
+  constituencyCode: number;
+  county: string;
+  countyCode: number;
+  distance: number;
+  geojson: string;
+}
 
 export const wardsByLocationQueryOptions = (params: {
   lat: number;
@@ -44,16 +29,31 @@ export const wardsByLocationQueryOptions = (params: {
       params.lng,
       params.limit ?? 5,
     ] as const,
-    queryFn: async () => {
-      const response = await honoClient.api.wards["by-location"].$get({
-        query: {
-          lat: String(params.lat),
-          lng: String(params.lng),
-          limit: String(params.limit ?? 5),
-        },
-      });
-      if (!response.ok) throw new Error("Failed to fetch wards by location");
-      return (await response.json()) as { data: WardWithDistance[] };
+    queryFn: async (): Promise<{ data: WardWithDistance[] }> => {
+      const limit = params.limit ?? 5;
+      const result = await pgliteClient.query<NearbyWardRow>(
+        `SELECT
+           w.id,
+           w.ward_code AS "wardCode",
+           w.name AS ward,
+           w.sub_county AS "subCounty",
+           c.name AS constituency,
+           c.code AS "constituencyCode",
+           co.name AS county,
+           co.code AS "countyCode",
+           ST_Distance(
+             w.geometry::geography,
+             ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography
+           ) AS distance,
+           ST_AsGeoJSON(w.geometry) AS geojson
+         FROM kenya_wards w
+         JOIN kenya_constituencies c ON w.constituency_id = c.id
+         JOIN kenya_counties co ON c.county_id = co.id
+         ORDER BY w.geometry <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)
+         LIMIT $3`,
+        [params.lng, params.lat, limit],
+      );
+      return { data: result.rows };
     },
     enabled: params.enabled ?? true,
     staleTime: 1000 * 60 * 5,
@@ -62,12 +62,33 @@ export const wardsByLocationQueryOptions = (params: {
 export const wardNearbyQueryOptions = (wardId: number) =>
   queryOptions({
     queryKey: [queryKeyPrefixes.wardNearby, wardId] as const,
-    queryFn: async () => {
-      const response = await honoClient.api.wards[":id"].nearby.$get({
-        param: { id: String(wardId) },
-      });
-      if (!response.ok) throw new Error("Failed to fetch ward details");
-      return (await response.json()) as { data: WardWithDistance[] };
+    queryFn: async (): Promise<{ data: WardWithDistance[] }> => {
+      const result = await pgliteClient.query<NearbyWardRow>(
+        `WITH target AS (
+           SELECT ST_Centroid(geometry) AS centroid
+           FROM kenya_wards
+           WHERE id = $1
+         )
+         SELECT
+           w.id,
+           w.ward_code AS "wardCode",
+           w.name AS ward,
+           w.sub_county AS "subCounty",
+           c.name AS constituency,
+           c.code AS "constituencyCode",
+           co.name AS county,
+           co.code AS "countyCode",
+           ST_Distance(w.geometry::geography, target.centroid::geography) AS distance,
+           ST_AsGeoJSON(w.geometry) AS geojson
+         FROM kenya_wards w
+         JOIN kenya_constituencies c ON w.constituency_id = c.id
+         JOIN kenya_counties co ON c.county_id = co.id
+         CROSS JOIN target
+         ORDER BY w.geometry <-> target.centroid
+         LIMIT 6`,
+        [wardId],
+      );
+      return { data: result.rows };
     },
     staleTime: 1000 * 60 * 10,
   });
