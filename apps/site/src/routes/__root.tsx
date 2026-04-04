@@ -1,5 +1,6 @@
 import { viewerqueryOptions, type TViewer } from "@/data-access-layer/auth/viewer";
-import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import { usePgliteInit } from "@/lib/db/use-pglite-init";
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
 import paginationCss from "../components/pagination/pagination.css?url";
@@ -71,8 +72,19 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
   }),
   validateSearch: (search) => searchparams.parse(search),
+  component: RootComponent,
   shellComponent: RootDocument,
 });
+
+function RootComponent() {
+  const pglite = usePgliteInit();
+
+  if (pglite.status === "error") {
+    throw pglite.error;
+  }
+
+  return <Outlet />;
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (

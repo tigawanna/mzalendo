@@ -15,14 +15,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Spinner } from "@/components/ui/spinner";
-import {
-  deviceSessionsQueryOptions,
-  setActiveSessionMutationOptions,
-} from "@/data-access-layer/auth/device-sessions";
-import { viewerqueryOptions } from "@/data-access-layer/auth/viewer";
 import { useViewer } from "@/data-access-layer/auth/viewer";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BadgeCheck,
   Bell,
@@ -31,53 +24,13 @@ import {
   LogOut,
   ShieldCheck,
   Sparkles,
-  UserPlus,
 } from "lucide-react";
-import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
-import { toast } from "sonner";
-
-function getInitials(name: string): string {
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .filter(Boolean)
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-}
+import { Link, useNavigate } from "@tanstack/react-router";
 
 export function DashboardSidebarUser() {
-  const qc = useQueryClient();
-  const router = useRouter();
   const tsrNavigate = useNavigate();
-  const location = useLocation();
   const { isMobile } = useSidebar();
   const { viewer, logoutMutation } = useViewer();
-  const { data: sessions = [] } = useQuery(deviceSessionsQueryOptions);
-  const setActiveMutation = useMutation(setActiveSessionMutationOptions);
-
-  const otherSessions = viewer?.session
-    ? sessions.filter((s) => s.session.id !== viewer.session?.id)
-    : [];
-
-  const handleSelectSession = (sessionToken: string) => {
-    setActiveMutation.mutate(sessionToken, {
-      onSuccess: async () => {
-        toast.success("Account switched");
-        await qc.invalidateQueries({ queryKey: ["viewer"] });
-        await qc.invalidateQueries({
-          queryKey: [deviceSessionsQueryOptions.queryKey],
-        });
-        await router.invalidate();
-        await qc.fetchQuery(viewerqueryOptions);
-        void tsrNavigate({ to: location.pathname });
-      },
-      onError: (error) => {
-        toast.error("Failed to switch account", { description: error.message });
-      },
-    });
-  };
 
   if (!viewer) {
     return null;
@@ -132,48 +85,6 @@ export function DashboardSidebarUser() {
                 </div>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-                Switch account
-              </DropdownMenuLabel>
-              {otherSessions.map(({ session, user }) => (
-                <DropdownMenuItem
-                  key={session.id}
-                  disabled={setActiveMutation.isPending}
-                  onClick={() => handleSelectSession(session.token)}
-                  className="gap-3 py-2"
-                >
-                  <Avatar className="size-7 rounded-md">
-                    {user.image && <AvatarImage src={user.image} alt={user.name} />}
-                    <AvatarFallback className="rounded-md text-xs">
-                      {getInitials(user.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="grid flex-1 text-left text-sm">
-                    <span className="truncate font-medium">{user.name}</span>
-                    <span className="text-muted-foreground truncate text-xs">{user.email}</span>
-                  </div>
-                  {setActiveMutation.isPending && setActiveMutation.variables === session.token && (
-                    <Spinner className="size-4" />
-                  )}
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuItem
-                onClick={() => {
-                  void tsrNavigate({
-                    to: "/auth",
-                    search: {
-                      returnTo: location.pathname || "/dashboard",
-                      useAnotherAccount: true,
-                    },
-                  });
-                }}
-              >
-                <UserPlus className="size-4" />
-                Use another account
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem>

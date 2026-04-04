@@ -8,7 +8,10 @@
     "preview": "vp preview",
     "test": "vp test run",
     "check-types": "tsc -b --noEmit",
-    "deploy": "pnpm run build && wrangler deploy"
+    "deploy": "pnpm run build && wrangler deploy",
+    "db:pglite:generate": "drizzle-kit generate --config=drizzle.pglite.config.ts",
+    "db:pglite:export": "tsx src/lib/db/scripts/export-pglite-migrations.ts",
+    "db:pglite:migrate": "pnpm run db:pglite:generate && pnpm run db:pglite:export"
   },
   "dependencies": {
     "@base-ui/react": "^1.1.0",

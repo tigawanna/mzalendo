@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1775332410792,
+      "tag": "20260404195330_extensions",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1775332422953,
+      "tag": "20260404195342_large_sheva_callister",
+      "breakpoints": true
+    }
+  ]
+}

@@ -8,37 +8,48 @@ import {
   parties,
   wards,
 } from "@api/db/d1/schema";
+import { eq, getTableColumns } from "drizzle-orm";
 import { Hono } from "hono";
 
-const tables = {
-  counties,
-  constituencies,
-  wards,
-  parties,
-  governors,
-  mps,
-  mcas,
-} as const;
-
-type TableName = keyof typeof tables;
-
-const validTables = new Set<string>(Object.keys(tables));
-
-export const dumpRoute = new Hono<{ Bindings: CloudflareBindings }>().get(
-  "/:table",
-  async (c) => {
-    const table = c.req.param("table");
-
-    if (!validTables.has(table)) {
-      return c.json(
-        { error: `Unknown table. Valid: ${[...validTables].join(", ")}` },
-        400,
-      );
-    }
-
+export const dumpRoute = new Hono<{ Bindings: CloudflareBindings }>()
+  .get("/counties", async (c) => {
     const db = getD1Client(c.env.mzalendo);
-    const items = await db.select().from(tables[table as TableName]);
-
-    return c.json(items);
-  },
-);
+    return c.json(await db.select().from(counties));
+  })
+  .get("/constituencies", async (c) => {
+    const db = getD1Client(c.env.mzalendo);
+    return c.json(await db.select().from(constituencies));
+  })
+  .get("/wards", async (c) => {
+    const db = getD1Client(c.env.mzalendo);
+    return c.json(
+      await db
+        .select({
+          ...getTableColumns(wards),
+          countyName: counties.countyName,
+          constituencyName: constituencies.constituencyName,
+        })
+        .from(wards)
+        .innerJoin(
+          constituencies,
+          eq(wards.constituencyCode, constituencies.constituencyCode),
+        )
+        .innerJoin(counties, eq(wards.countyCode, counties.countyCode)),
+    );
+  })
+  .get("/parties", async (c) => {
+    const db = getD1Client(c.env.mzalendo);
+    return c.json(await db.select().from(parties));
+  })
+  .get("/governors", async (c) => {
+    const db = getD1Client(c.env.mzalendo);
+    return c.json(await db.select().from(governors));
+  })
+  .get("/mps", async (c) => {
+    const db = getD1Client(c.env.mzalendo);
+    return c.json(await db.select().from(mps));
+  })
+  .get("/mcas", async (c) => {
+    const db = getD1Client(c.env.mzalendo);
+    return c.json(await db.select().from(mcas));
+  });
