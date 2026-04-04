@@ -1,0 +1,21 @@
+import { createAuth } from "@api/lib/auth";
+import { Hono } from "hono";
+
+export const viewerRoute = new Hono<{ Bindings: CloudflareBindings }>().get(
+  "/",
+  async (c) => {
+    const auth = createAuth(c.env);
+    const session = await auth.api.getSession({
+      headers: c.req.raw.headers,
+    });
+
+    if (!session) {
+      return c.json({ error: "Unauthorized", user: null, session: null }, 401);
+    }
+
+    return c.json({
+      user: session.user,
+      session: session.session,
+    });
+  },
+);

@@ -9,6 +9,7 @@ import { mcasRoute } from "./routes/mcas";
 import { mpsRoute } from "./routes/mps";
 import { partiesRoute } from "./routes/parties";
 import { rootRoute } from "./routes/root";
+import { viewerRoute } from "./routes/viewer";
 import { wardsRoute } from "./routes/wards";
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
@@ -33,6 +34,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
   .use(envGuard)
   .route("/", rootRoute)
   .route("/api/auth", authRoute)
+  .route("/api/viewer", viewerRoute)
   .route("/api/counties", countiesRoute)
   .route("/api/constituencies", constituenciesRoute)
   .route("/api/wards", wardsRoute)
