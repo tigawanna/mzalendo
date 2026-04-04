@@ -1,4 +1,4 @@
-import { integer, timestamp, uuid } from "drizzle-orm/pg-core";
+import { timestamp, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm/sql/sql";
 
 export const commonColumns = {

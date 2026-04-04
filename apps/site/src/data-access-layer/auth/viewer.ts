@@ -50,8 +50,7 @@ export function useViewer() {
 
 export const viewerMiddleware = createMiddleware().server(async ({ next, request }) => {
   const headers = getRequestHeaders();
-  const data = await honoClient.api.viewer.$get(
-    {},
+  const data = await honoClient.api.viewer.$get({},
     {
       headers,
     },

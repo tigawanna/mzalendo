@@ -1,35 +1,69 @@
 import { getDrizzleInstance } from "@api/db/client/client";
-import type { WhereClause } from "@api/db/helpers/QueryEngine";
-import { createQueryEngine } from "@api/db/helpers/QueryEngine";
-import { kenyaWards } from "@api/db/schema";
+import { kenyaWards } from "@api/db/schema/wards";
+import { kenyaConstituencies } from "@api/db/schema/constituencies";
+import { kenyaCounties } from "@api/db/schema/counties";
 import { wardByLocationSchema, wardIdParamSchema, wardsQuerySchema } from "@api/types/ward.types";
-import { eq, getTableColumns, ilike, or, sql, type SQL } from "drizzle-orm";
+import { asc, count, desc, eq, getTableColumns, ilike, or, sql, type SQL } from "drizzle-orm";
 import { Hono } from "hono";
 
-const allWardClumns = getTableColumns(kenyaWards);
-const { geometry: _, ...wardColumns } = allWardClumns;
+const { geometry: _wGeom, ...wardColumns } = getTableColumns(kenyaWards);
+const { geometry: _cGeom, ...constituencyColumns } = getTableColumns(kenyaConstituencies);
+const { geometry: _coGeom, ...countyColumns } = getTableColumns(kenyaCounties);
 
 function cleanQueryParams(raw: Record<string, string>) {
   return Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined && v !== ""));
 }
 
-function buildWardsWhereClause(filters: { ward_id?: number; q?: string }): WhereClause | undefined {
+function buildWardsWhereClause(filters: { ward_id?: number; q?: string }): SQL | undefined {
   const conditions: (SQL | undefined)[] = [];
 
   if (filters.ward_id !== undefined) conditions.push(eq(kenyaWards.id, filters.ward_id));
 
   if (filters.q !== undefined) {
     const pattern = `%${filters.q}%`;
-    const keyword = or(
-      ilike(kenyaWards.ward, pattern),
-      ilike(kenyaWards.county, pattern),
-      ilike(kenyaWards.constituency, pattern),
+    conditions.push(
+      or(
+        ilike(kenyaWards.name, pattern),
+        ilike(kenyaCounties.name, pattern),
+        ilike(kenyaConstituencies.name, pattern),
+      ),
     );
-    conditions.push(keyword);
   }
 
-  return conditions.length > 0 ? { conditions, operator: "and" } : undefined;
+  if (conditions.length === 0) return undefined;
+
+  const valid = conditions.filter((c): c is SQL => c !== undefined);
+  return valid.length === 1 ? valid[0] : sql`${valid[0]} AND ${valid[1]}`;
 }
+
+function wardsBaseQuery(db: ReturnType<typeof getDrizzleInstance>) {
+  return db
+    .select({
+      ...wardColumns,
+      constituency: kenyaConstituencies.name,
+      constituencyCode: kenyaConstituencies.code,
+      county: kenyaCounties.name,
+      countyCode: kenyaCounties.code,
+    })
+    .from(kenyaWards)
+    .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+    .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id));
+}
+
+function wardsCountQuery(db: ReturnType<typeof getDrizzleInstance>) {
+  return db
+    .select({ total: count() })
+    .from(kenyaWards)
+    .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+    .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id));
+}
+
+const sortColumnMap: Record<string, typeof kenyaWards.name> = {
+  name: kenyaWards.name,
+  wardCode: kenyaWards.wardCode,
+  constituency: kenyaConstituencies.name,
+  county: kenyaCounties.name,
+};
 
 export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
   .get("/", async (c) => {
@@ -41,22 +75,32 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV });
     const { ward_id, q, page, perPage, sortBy, sortOrder } = parsed.data;
 
-    const engine = createQueryEngine(db, kenyaWards, { selectColumns: allWardClumns });
+    const whereCondition = buildWardsWhereClause({ ward_id, q });
+    const sortColumn = sortColumnMap[sortBy ?? "name"] ?? kenyaWards.name;
+    const orderFn = sortOrder === "desc" ? desc : asc;
 
-    const result = await engine.listPaged({
+    const countQ = wardsCountQuery(db);
+    const [{ total: totalItems }] = whereCondition
+      ? await countQ.where(whereCondition)
+      : await countQ;
+
+    const offset = (page - 1) * perPage;
+    let dataQ = wardsBaseQuery(db).orderBy(orderFn(sortColumn)).limit(perPage).offset(offset);
+
+    if (whereCondition) {
+      dataQ = dataQ.where(whereCondition) as typeof dataQ;
+    }
+
+    const items = await dataQ;
+
+    return c.json({
+      items: items.map((item) => ({ ...item, page })),
       page,
       perPage,
-      sortBy: sortBy as keyof typeof kenyaWards.$inferSelect & string,
-      sortOrder,
-      where: buildWardsWhereClause({ ward_id, q }),
+      totalItems,
+      totalPages: Math.ceil(totalItems / perPage),
+      status: "success",
     });
-
-    const resultsWithPages = {
-      ...result,
-      items: result.items.map((item) => ({ ...item, page: result.page })),
-    };
-
-    return c.json(resultsWithPages);
   })
   .get("/by-location", async (c) => {
     const parsed = wardByLocationSchema.safeParse(cleanQueryParams(c.req.query()));
@@ -71,6 +115,10 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     const wards = await db
       .select({
         ...wardColumns,
+        constituency: kenyaConstituencies.name,
+        constituencyCode: kenyaConstituencies.code,
+        county: kenyaCounties.name,
+        countyCode: kenyaCounties.code,
         distance:
           sql<number>`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`.as(
             "distance",
@@ -81,6 +129,8 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
           ),
       })
       .from(kenyaWards)
+      .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
       .orderBy(sql`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`)
       .limit(limit);
 
@@ -97,12 +147,15 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     }
 
     const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV });
-
     const centroid = sql`ST_Centroid(${kenyaWards.geometry})`;
 
     const [primary] = await db
       .select({
         ...wardColumns,
+        constituency: kenyaConstituencies.name,
+        constituencyCode: kenyaConstituencies.code,
+        county: kenyaCounties.name,
+        countyCode: kenyaCounties.code,
         distance: sql<number>`0`.as("distance"),
         geojson:
           sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaWards.geometry}, 0.001))`.as(
@@ -112,6 +165,8 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
         centroidLng: sql<number>`ST_X(${centroid})`.as("centroid_lng"),
       })
       .from(kenyaWards)
+      .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
       .where(eq(kenyaWards.id, parsed.data.id))
       .limit(1);
 
@@ -124,6 +179,10 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     const neighbors = await db
       .select({
         ...wardColumns,
+        constituency: kenyaConstituencies.name,
+        constituencyCode: kenyaConstituencies.code,
+        county: kenyaCounties.name,
+        countyCode: kenyaCounties.code,
         distance:
           sql<number>`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`.as(
             "distance",
@@ -134,6 +193,8 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
           ),
       })
       .from(kenyaWards)
+      .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
       .where(sql`${kenyaWards.id} != ${parsed.data.id}`)
       .orderBy(sql`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`)
       .limit(9);
@@ -147,9 +208,9 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     }
 
     const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV });
-    const engine = createQueryEngine(db, kenyaWards, { selectColumns: wardColumns });
 
-    const ward = await engine.getById(parsed.data.id);
+    const [ward] = await wardsBaseQuery(db).where(eq(kenyaWards.id, parsed.data.id)).limit(1);
+
     if (!ward) {
       return c.json({ error: "Ward not found" }, 404);
     }
