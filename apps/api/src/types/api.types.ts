@@ -15,7 +15,7 @@ export function querySchema<T extends z.ZodTypeAny>(schema: T) {
 
 export const paginationSchema = z.object({
   page: z.coerce.number().int().positive().default(1),
-  perPage: z.coerce.number().int().min(1).max(2000).default(30),
+  perPage: z.coerce.number().int().min(1).max(100).default(30),
   sortOrder: z.enum(["asc", "desc"]).default("asc"),
 });
 
