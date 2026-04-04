@@ -1,20 +1,9 @@
 import { z } from "zod";
-import { listQueryParamsSchema } from "@api/db/helpers/QueryEngine";
+import { paginationSchema, searchSchema } from "./api.types";
 
-export const wardsQuerySchema = listQueryParamsSchema.extend({
-  ward_id: z.coerce.number().int().positive().optional(),
-  q: z.string().min(1).optional(),
+export const wardListSchema = paginationSchema.merge(searchSchema).extend({
+  countyCode: z.coerce.number().int().positive().optional(),
+  constituencyCode: z.coerce.number().int().positive().optional(),
 });
 
-export const wardIdParamSchema = z.object({
-  id: z.coerce.number().int().positive(),
-});
-
-export const wardByLocationSchema = z.object({
-  lat: z.coerce.number().min(-90).max(90),
-  lng: z.coerce.number().min(-180).max(180),
-  limit: z.coerce.number().int().min(1).max(10).default(1),
-});
-
-export type WardsQuery = z.infer<typeof wardsQuerySchema>;
-export type WardIdParam = z.infer<typeof wardIdParamSchema>;
+export type WardListQuery = z.infer<typeof wardListSchema>;

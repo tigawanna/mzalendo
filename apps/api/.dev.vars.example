@@ -1,2 +1,6 @@
 DATABASE_URL=postgres://user:password@host:5432/dbname
 IS_DEV=true
+BETTER_AUTH_SECRET=d9a28a9ec75069ffa9351618e7482ea55fe1d61096d9a3849b669e445e53e50c
+BETTER_AUTH_URL=http://localhost:8787
+GOOGLE_CLIENT_ID=your_client_id
+GOOGLE_CLIENT_SECRET=your_client_secret

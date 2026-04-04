@@ -13,6 +13,10 @@ const envSchema = z.object({
         .map((s) => s.trim())
         .filter(Boolean),
     ),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.url(),
+  GOOGLE_CLIENT_ID: z.string().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().min(1),
 });
 
 export type EnvVariables = z.infer<typeof envSchema>;
@@ -22,8 +26,17 @@ export const envGuard = createMiddleware<{
 }>(async (c, next) => {
   const result = envSchema.safeParse(c.env);
   if (!result.success) {
-    console.error("Invalid environment variables:", z.prettifyError(result.error));
-    return c.json({ error: "Something went wrong : Contact support if the problem persists" }, 500);
+    console.error(
+      "Invalid environment variables:",
+      z.prettifyError(result.error),
+    );
+    return c.json(
+      {
+        error:
+          "Something went wrong : Contact support if the problem persists",
+      },
+      500,
+    );
   }
   await next();
 });

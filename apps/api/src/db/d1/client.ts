@@ -1,9 +1,8 @@
 import { drizzle } from "drizzle-orm/d1";
+import * as schema from "./schema";
 
-interface D1DrizzleInstanceParams {
-  bindingName: D1Database;
+export function getD1Client(binding: D1Database) {
+  return drizzle(binding, { schema });
 }
 
-export function getD1Client({ bindingName }: D1DrizzleInstanceParams) {
-  return drizzle(bindingName);
-}
+export type D1DrizzleClient = ReturnType<typeof getD1Client>;
