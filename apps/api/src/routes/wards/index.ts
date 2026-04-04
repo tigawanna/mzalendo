@@ -1,7 +1,7 @@
-import { getDrizzleInstance } from "@api/db/client/client";
-import { kenyaWards } from "@api/db/schema/wards";
+import { getDrizzleInstance } from "@api/db/pg/client";
 import { kenyaConstituencies } from "@api/db/schema/constituencies";
 import { kenyaCounties } from "@api/db/schema/counties";
+import { kenyaWards } from "@api/db/schema/wards";
 import { wardByLocationSchema, wardIdParamSchema, wardsQuerySchema } from "@api/types/ward.types";
 import { asc, count, desc, eq, getTableColumns, ilike, or, sql, type SQL } from "drizzle-orm";
 import { Hono } from "hono";

@@ -2,7 +2,7 @@ import * as dotenv from "dotenv";
 dotenv.config({ path: ".dev.vars" });
 
 import { asc } from "drizzle-orm";
-import { pgDrizzle } from "../client/pg-drizzle";
+import { pgDrizzle } from "../pg/pg-drizzle";
 import { kenyaWards } from "../schema";
 
 async function checkWardCodes() {

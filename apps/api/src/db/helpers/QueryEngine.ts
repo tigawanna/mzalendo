@@ -1,4 +1,4 @@
-import type { DrizzleDB } from "@api/db/client/client";
+import type { DrizzleDB } from "@api/db/pg/client";
 import {
   and,
   asc,
