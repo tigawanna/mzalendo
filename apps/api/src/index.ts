@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { envGuard } from "./env-variables";
 import { rootRoute } from "./routes/root";
 import { wardsRoute } from "./routes/wards";
+import { d1Route } from "./routes/d1";
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
   .use(
@@ -23,6 +24,6 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
   )
   .use(envGuard)
   .route("/", rootRoute)
-  .route("/api/wards", wardsRoute);
-
+  .route("/api/wards", wardsRoute)
+  .route("/api/d1", d1Route);
 export default app;
