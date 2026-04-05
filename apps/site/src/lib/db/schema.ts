@@ -1,6 +1,6 @@
 import { relations } from "drizzle-orm";
 import { customType } from "drizzle-orm/pg-core";
-import { pgTable, serial, varchar, text, integer, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, index, uniqueIndex } from "drizzle-orm/pg-core";
 
 const multiPolygon = customType<{ data: string }>({
   dataType() {
@@ -44,7 +44,7 @@ export const kenyaWards = pgTable(
   "kenya_wards",
   {
     id: serial("id").primaryKey(),
-    wardCode: varchar("ward_code", { length: 10 }).notNull(),
+    wardCode: text("ward_code").notNull(),
     name: text("name").notNull(),
     constituencyId: integer("constituency_id")
       .notNull()

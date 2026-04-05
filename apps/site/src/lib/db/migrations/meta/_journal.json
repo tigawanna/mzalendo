@@ -15,6 +15,13 @@
       "when": 1775332422953,
       "tag": "20260404195342_large_sheva_callister",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1775338271332,
+      "tag": "20260404213111_steep_steel_serpent",
+      "breakpoints": true
     }
   ]
 }

@@ -5,6 +5,24 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { fileURLToPath, URL } from "url";
 import { defineConfig } from "vite-plus";
+import type { Plugin } from "vite-plus";
+
+const pgliteReplCssPath = fileURLToPath(
+  new URL("./node_modules/@electric-sql/pglite-repl/dist/style.css", import.meta.url),
+);
+
+function pgliteReplCssPlugin(): Plugin {
+  const PREFIX = "@electric-sql/pglite-repl/dist/style.css";
+  return {
+    name: "resolve-pglite-repl-css",
+    enforce: "pre",
+    resolveId(id) {
+      if (id.startsWith(PREFIX)) {
+        return pgliteReplCssPath + id.slice(PREFIX.length);
+      }
+    },
+  };
+}
 
 const config = defineConfig({
   server: {
@@ -23,12 +41,13 @@ const config = defineConfig({
     tsconfigPaths: true,
   },
   plugins: [
+    pgliteReplCssPlugin(),
     devtools(),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tailwindcss(),
     tanstackStart({
       router: {
-        routeToken: "layout", // <-- Add this line
+        routeToken: "layout",
       },
     }),
     viteReact({

@@ -13,7 +13,6 @@ const HEADERS = [
   "Ward Name",
   "County",
   "Constituency",
-  "Sub-County",
   "Ward Code",
   "",
 ] as const;
@@ -56,7 +55,6 @@ export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
                     </span>
                   </td>
                   <td className="px-6 py-5 text-muted-foreground">{ward.constituency}</td>
-                  <td className="px-6 py-5 text-muted-foreground">{ward.subCounty ?? "—"}</td>
                   <td className="px-6 py-5 font-mono text-sm text-primary/80">{ward.wardCode}</td>
                   <td className="px-6 py-5 text-right">
                     <Link

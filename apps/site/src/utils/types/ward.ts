@@ -4,7 +4,6 @@ export interface Ward {
   ward: string;
   county: string;
   countyCode: number;
-  subCounty: string | null;
   constituency: string;
   constituencyCode: number;
 }

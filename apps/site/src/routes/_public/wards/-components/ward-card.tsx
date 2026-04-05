@@ -33,11 +33,9 @@ export function WardCard({ ward }: WardCardProps) {
           <div className="flex items-center justify-between border-t border-border/10 pt-4">
             <div className="flex flex-col gap-0.5">
               <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-                Sub-County
+                County
               </span>
-              <span className="text-sm font-medium text-foreground/80">
-                {ward.subCounty ?? "—"}
-              </span>
+              <span className="text-sm font-medium text-foreground/80">{ward.county}</span>
             </div>
             <span className="rounded-xl bg-primary p-2 text-primary-foreground shadow-lg transition-transform group-hover:scale-105 active:scale-95">
               <ChevronRight className="size-5" />

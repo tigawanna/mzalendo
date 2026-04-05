@@ -24,6 +24,7 @@ import { Route as DashboardFavoritesRouteImport } from './routes/_dashboard/favo
 import { Route as DashboardDashboardRouteImport } from './routes/_dashboard/dashboard'
 import { Route as PublicWardsIndexRouteImport } from './routes/_public/wards/index'
 import { Route as PublicNiceIndexRouteImport } from './routes/_public/nice/index'
+import { Route as PublicDevIndexRouteImport } from './routes/_public/dev/index'
 import { Route as PublicWardsWardIdRouteImport } from './routes/_public/wards/$wardId'
 
 const SearchRoute = SearchRouteImport.update({
@@ -99,6 +100,11 @@ const PublicNiceIndexRoute = PublicNiceIndexRouteImport.update({
   path: '/nice/',
   getParentRoute: () => PublicLayoutRoute,
 } as any)
+const PublicDevIndexRoute = PublicDevIndexRouteImport.update({
+  id: '/dev/',
+  path: '/dev/',
+  getParentRoute: () => PublicLayoutRoute,
+} as any)
 const PublicWardsWardIdRoute = PublicWardsWardIdRouteImport.update({
   id: '/wards/$wardId',
   path: '/wards/$wardId',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
   '/wards/$wardId': typeof PublicWardsWardIdRoute
+  '/dev/': typeof PublicDevIndexRoute
   '/nice/': typeof PublicNiceIndexRoute
   '/wards/': typeof PublicWardsIndexRoute
 }
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/auth/signup': typeof AuthSignupRoute
   '/auth': typeof AuthIndexRoute
   '/wards/$wardId': typeof PublicWardsWardIdRoute
+  '/dev': typeof PublicDevIndexRoute
   '/nice': typeof PublicNiceIndexRoute
   '/wards': typeof PublicWardsIndexRoute
 }
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
   '/_public/wards/$wardId': typeof PublicWardsWardIdRoute
+  '/_public/dev/': typeof PublicDevIndexRoute
   '/_public/nice/': typeof PublicNiceIndexRoute
   '/_public/wards/': typeof PublicWardsIndexRoute
 }
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/'
     | '/wards/$wardId'
+    | '/dev/'
     | '/nice/'
     | '/wards/'
   fileRoutesByTo: FileRoutesByTo
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth'
     | '/wards/$wardId'
+    | '/dev'
     | '/nice'
     | '/wards'
   id:
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/auth/signup'
     | '/auth/'
     | '/_public/wards/$wardId'
+    | '/_public/dev/'
     | '/_public/nice/'
     | '/_public/wards/'
   fileRoutesById: FileRoutesById
@@ -322,6 +334,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicNiceIndexRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
+    '/_public/dev/': {
+      id: '/_public/dev/'
+      path: '/dev'
+      fullPath: '/dev/'
+      preLoaderRoute: typeof PublicDevIndexRouteImport
+      parentRoute: typeof PublicLayoutRoute
+    }
     '/_public/wards/$wardId': {
       id: '/_public/wards/$wardId'
       path: '/wards/$wardId'
@@ -356,12 +375,14 @@ const DashboardLayoutRouteWithChildren = DashboardLayoutRoute._addFileChildren(
 
 interface PublicLayoutRouteChildren {
   PublicWardsWardIdRoute: typeof PublicWardsWardIdRoute
+  PublicDevIndexRoute: typeof PublicDevIndexRoute
   PublicNiceIndexRoute: typeof PublicNiceIndexRoute
   PublicWardsIndexRoute: typeof PublicWardsIndexRoute
 }
 
 const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
   PublicWardsWardIdRoute: PublicWardsWardIdRoute,
+  PublicDevIndexRoute: PublicDevIndexRoute,
   PublicNiceIndexRoute: PublicNiceIndexRoute,
   PublicWardsIndexRoute: PublicWardsIndexRoute,
 }

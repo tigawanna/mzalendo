@@ -172,7 +172,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
         <AlertTriangle className="size-8 text-warning" />
         <p className="text-muted-foreground">{error?.message ?? "Ward not found."}</p>
         <Button variant="default" size="sm" asChild>
-          <Link to="/wards">Back to wards</Link>
+          <Link to="..">chBack to wards</Link>
         </Button>
       </div>
     );
@@ -221,13 +221,6 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
             {" · "}
             <span className="text-muted-foreground/50">Constituency:</span>{" "}
             {primaryWard.constituency}
-            {primaryWard.subCounty && (
-              <>
-                {" · "}
-                <span className="text-muted-foreground/50">Sub-County:</span>{" "}
-                {primaryWard.subCounty}
-              </>
-            )}
           </p>
         </div>
       </div>
