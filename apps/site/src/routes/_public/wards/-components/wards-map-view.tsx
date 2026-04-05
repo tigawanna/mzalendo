@@ -251,13 +251,11 @@ export function WardsMapView() {
         </Button>
       </div>
 
-      {mapExpanded && (
-        <div className="absolute right-3 bottom-3 z-20">
-          <div className="rounded-md bg-base-100/90 px-3 py-1.5 text-xs shadow backdrop-blur">
-            {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
-          </div>
-        </div>
-      )}
+      <div className="absolute bottom-2 left-2 z-20 max-w-[60%] rounded-md bg-base-100/80 px-2.5 py-1.5 text-[10px] leading-tight text-muted-foreground/70 shadow backdrop-blur">
+        {isCustomLocation
+          ? `Selected: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`
+          : "Location may be approximate on desktop. Double-click the map to pin your exact spot."}
+      </div>
     </div>
   );
 
@@ -329,7 +327,7 @@ export function WardsMapView() {
   );
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden">
+    <div className="flex h-full w-full flex-col">
       {geoError && (
         <div className="shrink-0 flex items-center gap-2 bg-warning/10 px-4 py-2 text-sm text-warning">
           <AlertTriangle className="size-4 shrink-0" />

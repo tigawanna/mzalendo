@@ -263,7 +263,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
   );
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden">
+    <div className="flex h-full w-full flex-col">
       {mapExpanded ? (
         <div className="flex flex-col gap-3 px-4 py-3">
           {mapElement}

@@ -29,7 +29,7 @@ const CONSTITUENCIES_OUT = resolve(__dirname, "../constituencies");
 const COUNTIES_OUT = resolve(__dirname, "../counties");
 const WARDS_OUT = resolve(__dirname, "../wards");
 
-const COORD_PRECISION = 6;
+
 
 function ensureDir(dir: string): void {
   mkdirSync(dir, { recursive: true });
