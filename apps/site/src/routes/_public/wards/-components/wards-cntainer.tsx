@@ -7,8 +7,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { wardsCollection, wardsMetaQueryOptions } from "@/data-access-layer/wards/wards-collection";
-import { and, eq, ilike, or } from "@tanstack/db";
+import { wardsCollection } from "@/data-access-layer/wards/wards-collection";
+import { count, ilike, or, Query } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, SearchX } from "lucide-react";
@@ -17,7 +17,6 @@ import { WardsFilters } from "./ward-filters";
 import { WardCard } from "./ward-card";
 import { WardsHeader } from "./wards-header";
 import { WardsTable } from "./wards-table";
-import { useQuery } from "@tanstack/react-query";
 
 export default function WardsContainer() {
   const wardsSearch = useSearch({ from: "/_public/wards/" });
@@ -26,35 +25,34 @@ export default function WardsContainer() {
   const searchPattern = `%${wardsSearch.q}%`;
   const offset = (wardsSearch.page - 1) * wardsSearch.perPage;
 
+  const filteredQuery = new Query()
+    .from({ wards: wardsCollection })
+    .where(({ wards }) =>
+      or(
+        ilike(wards.name, searchPattern),
+        ilike(wards.county, searchPattern),
+        ilike(wards.constituency, searchPattern),
+        ilike(wards.wardCode, searchPattern),
+      ),
+    )
+    .orderBy(({ wards }) => wards[wardsSearch.sortBy], wardsSearch.sortOrder);
+
   const { data, isLoading } = useLiveQuery(
     (q) =>
       q
-        .from({ wards: wardsCollection })
-        .where(({ wards }) =>
-          and(
-            eq(wards.page, wardsSearch.page),
-          or(
-            ilike(wards.name, searchPattern),
-            ilike(wards.county, searchPattern),
-            ilike(wards.constituency, searchPattern),
-            ilike(wards.wardCode, searchPattern),
-          ))
-        )
-        .orderBy(({ wards }) => wards[wardsSearch.sortBy], wardsSearch.sortOrder)
+        .from({ w: filteredQuery })
+        .orderBy(({ w }) => w[wardsSearch.sortBy], wardsSearch.sortOrder)
         .limit(wardsSearch.perPage)
         .offset(offset),
-    [
-      wardsSearch.q,
-      wardsSearch.sortBy,
-      wardsSearch.sortOrder,
-      wardsSearch.page,
-      wardsSearch.perPage,
-    ],
+    [wardsSearch.q, wardsSearch.sortBy, wardsSearch.sortOrder, wardsSearch.page, wardsSearch.perPage],
   );
 
-  const { data: metaData } = useQuery(wardsMetaQueryOptions);
+  const { data: countData } = useLiveQuery(
+    (q) => q.from({ w: filteredQuery }).select(({ w }) => ({ total: count(w.id) })),
+    [wardsSearch.q],
+  );
 
-  const totalItems = metaData?.totalItems ?? 0;
+  const totalItems = countData?.[0]?.total ?? 0;
   const totalPages = Math.ceil(totalItems / wardsSearch.perPage);
   // const currentPage = Math.min(wardsSearch.page, Math.max(totalPages, 1));
   if (isLoading) {

@@ -98,11 +98,7 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
         dataQ = dataQ.where(where) as typeof dataQ;
       }
 
-      const items = (await dataQ)
-      .map((ward) => ({
-        ...ward,
-        page: page  
-      }));
+      const items = await dataQ;
 
       return c.json(buildPaginatedResponse({ items, page, perPage, totalItems: total }));
     },
