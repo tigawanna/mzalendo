@@ -8,10 +8,7 @@ export const wardsMetaQueryOptions = queryOptions({
   queryKey: ["wards", "meta"],
   queryFn: async () => {
     return {
-      page: 1,
-      perPage: 50,
-      totalItems: 1437,
-      totalPages: 29,
+      totalItems: 0,
     };
   },
 });
@@ -46,23 +43,20 @@ export const wardsCollection = createCollection(
 
       const page = Number(where?.page) || 1;
       const q = typeof where?.q === "string" ? where.q : undefined;
+      const perPage = Math.min(limit, 100);
 
       const response = await honoClient.api.wards.$get({
         query: {
           page,
-          perPage: limit,
-          sortOrder: orderByObject.direction,
-          sortBy: orderByObject.field,
+          perPage,
+          sortOrder: orderByObject.direction ?? "asc",
           ...(q ? { q } : {}),
         },
       });
       if (!response.ok) throw new Error("Failed to fetch wards");
       const data = await response.json();
       ctx.client.setQueryData(wardsMetaQueryOptions.queryKey, {
-        page: data.page,
-        perPage: data.perPage,
         totalItems: data.totalItems,
-        totalPages: data.totalPages,
       });
       return data;
     },

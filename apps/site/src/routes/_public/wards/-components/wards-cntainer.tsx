@@ -8,7 +8,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { wardsCollection, wardsMetaQueryOptions } from "@/data-access-layer/wards/wards-collection";
-import { and, count, eq, ilike, or, Query } from "@tanstack/db";
+import { and, eq, ilike, or } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, SearchX } from "lucide-react";
@@ -55,7 +55,7 @@ export default function WardsContainer() {
   const { data: metaData } = useQuery(wardsMetaQueryOptions);
 
   const totalItems = metaData?.totalItems ?? 0;
-  const totalPages = metaData?.totalPages ?? 0;
+  const totalPages = Math.ceil(totalItems / wardsSearch.perPage);
   // const currentPage = Math.min(wardsSearch.page, Math.max(totalPages, 1));
   if (isLoading) {
     return (
