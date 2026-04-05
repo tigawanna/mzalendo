@@ -55,7 +55,7 @@ export async function seedWards(
       wardCode: f.properties.ward_code,
       name: f.properties.ward_name,
       constituencyId: constituencyCodeToId.get(f.properties.constituency_code)!,
-      geometry: sql`ST_SetSRID(ST_GeomFromGeoJSON(${toMultiPolygonGeoJSON(f.geometry)}), 4326)`,
+      geometry: sql`ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(${toMultiPolygonGeoJSON(f.geometry)}), 3857), 4326)`,
     }));
     await db.insert(kenyaWards).values(values);
   });
