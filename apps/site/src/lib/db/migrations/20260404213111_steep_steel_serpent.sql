@@ -1,1 +1,0 @@
-ALTER TABLE "kenya_wards" ALTER COLUMN "ward_code" SET DATA TYPE text;

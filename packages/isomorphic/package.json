@@ -13,10 +13,14 @@
     "test": "echo 'Add test script here'"
   },
   "dependencies": {
-    "better-auth": "^1.4.20"
+    "better-auth": "^1.4.20",
+    "drizzle-orm": "^0.45.2",
+    "pg": "^8.20.0"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
+    "@types/pg": "^8.16.0",
+    "tsx": "^4.21.0",
     "typescript": "*"
   }
 }

@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, index } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, date, index } from "drizzle-orm/pg-core";
 import { kenyaConstituencies } from "./constituencies";
 import { kenyaParties } from "./parties";
 
@@ -13,6 +13,8 @@ export const kenyaMPs = pgTable(
     partyId: integer("party_id")
       .notNull()
       .references(() => kenyaParties.id),
+    fromDate: date("from_date"),
+    toDate: date("to_date"),
   },
   (t) => [
     index("kenya_mps_constituency_id_idx").on(t.constituencyId),

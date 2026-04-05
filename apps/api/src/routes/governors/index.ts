@@ -1,5 +1,7 @@
-import { getD1Client } from "@api/db/d1/client";
-import { counties, governors, parties } from "@api/db/d1/schema";
+import { getDrizzleInstance } from "@api/db/pg/client";
+import { kenyaCounties } from "@api/db/schema/counties";
+import { kenyaGovernors } from "@api/db/schema/governors";
+import { kenyaParties } from "@api/db/schema/parties";
 import { adminGuard } from "@api/middleware/admin-guard";
 import {
   buildPaginatedResponse,
@@ -8,41 +10,45 @@ import {
 } from "@api/types/api.types";
 import { governorListSchema } from "@api/types/governor.types";
 import { zValidator } from "@hono/zod-validator";
-import { and, asc, count, desc, eq, like, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, isNull, sql, type SQL } from "drizzle-orm";
 import { Hono } from "hono";
 
 function buildFilters(params: {
   q?: string;
   countyCode?: number;
   partyId?: number;
-  active?: boolean;
+  current?: boolean;
 }): SQL | undefined {
   const conditions: SQL[] = [];
 
   if (params.q) {
-    conditions.push(like(governors.name, `%${params.q}%`));
+    conditions.push(ilike(kenyaGovernors.name, `%${params.q}%`));
   }
   if (params.countyCode !== undefined) {
-    conditions.push(eq(governors.countyCode, params.countyCode));
+    conditions.push(eq(kenyaCounties.code, params.countyCode));
   }
   if (params.partyId !== undefined) {
-    conditions.push(eq(governors.partyId, params.partyId));
+    conditions.push(eq(kenyaGovernors.partyId, params.partyId));
   }
-  if (params.active !== undefined) {
-    conditions.push(eq(governors.active, params.active));
+  if (params.current === true) {
+    conditions.push(isNull(kenyaGovernors.toDate));
+  } else if (params.current === false) {
+    conditions.push(sql`${kenyaGovernors.toDate} IS NOT NULL`);
   }
 
   return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
 const listSelect = {
-  id: governors.id,
-  name: governors.name,
-  countyCode: governors.countyCode,
-  partyId: governors.partyId,
-  active: governors.active,
-  countyName: counties.countyName,
-  partyName: parties.name,
+  id: kenyaGovernors.id,
+  name: kenyaGovernors.name,
+  countyId: kenyaGovernors.countyId,
+  partyId: kenyaGovernors.partyId,
+  fromDate: kenyaGovernors.fromDate,
+  toDate: kenyaGovernors.toDate,
+  county: kenyaCounties.name,
+  countyCode: kenyaCounties.code,
+  party: kenyaParties.name,
 };
 
 export const governorsRoute = new Hono<{ Bindings: CloudflareBindings }>()
@@ -50,52 +56,45 @@ export const governorsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     "/",
     zValidator("query", querySchema(governorListSchema)),
     async (c) => {
-      const { page, perPage, sortOrder, q, countyCode, partyId, active } =
-        c.req.valid("query");
-      const db = getD1Client(c.env.mzalendo);
+      const { page, perPage, sortOrder, q, countyCode, partyId, current } = c.req.valid("query");
+      const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
       const offset = (page - 1) * perPage;
-      const where = buildFilters({ q, countyCode, partyId, active });
+      const where = buildFilters({ q, countyCode, partyId, current });
 
       const countQuery = db
         .select({ total: count() })
-        .from(governors)
-        .innerJoin(counties, eq(governors.countyCode, counties.countyCode))
-        .leftJoin(parties, eq(governors.partyId, parties.id));
+        .from(kenyaGovernors)
+        .innerJoin(kenyaCounties, eq(kenyaGovernors.countyId, kenyaCounties.id))
+        .leftJoin(kenyaParties, eq(kenyaGovernors.partyId, kenyaParties.id));
 
-      const [{ total }] = where
-        ? await countQuery.where(where)
-        : await countQuery;
+      const [{ total }] = where ? await countQuery.where(where) : await countQuery;
 
       const dataQuery = db
         .select(listSelect)
-        .from(governors)
-        .innerJoin(counties, eq(governors.countyCode, counties.countyCode))
-        .leftJoin(parties, eq(governors.partyId, parties.id))
+        .from(kenyaGovernors)
+        .innerJoin(kenyaCounties, eq(kenyaGovernors.countyId, kenyaCounties.id))
+        .leftJoin(kenyaParties, eq(kenyaGovernors.partyId, kenyaParties.id))
         .orderBy(
-          sortOrder === "desc"
-            ? desc(governors.name)
-            : asc(governors.name),
+          sortOrder === "desc" ? desc(kenyaGovernors.name) : asc(kenyaGovernors.name),
         )
         .limit(perPage)
         .offset(offset);
 
       const items = where ? await dataQuery.where(where) : await dataQuery;
 
-      return c.json(
-        buildPaginatedResponse({ items, page, perPage, totalItems: total }),
-      );
+      return c.json(buildPaginatedResponse({ items, page, perPage, totalItems: total }));
     },
   )
   .get("/:id", zValidator("param", idParamSchema), async (c) => {
     const { id } = c.req.valid("param");
-    const db = getD1Client(c.env.mzalendo);
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
 
     const [item] = await db
       .select(listSelect)
-      .from(governors)
-      .innerJoin(counties, eq(governors.countyCode, counties.countyCode))
-      .leftJoin(parties, eq(governors.partyId, parties.id))
-      .where(eq(governors.id, id))
+      .from(kenyaGovernors)
+      .innerJoin(kenyaCounties, eq(kenyaGovernors.countyId, kenyaCounties.id))
+      .leftJoin(kenyaParties, eq(kenyaGovernors.partyId, kenyaParties.id))
+      .where(eq(kenyaGovernors.id, id))
       .limit(1);
 
     if (!item) {

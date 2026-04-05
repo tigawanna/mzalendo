@@ -1,5 +1,5 @@
-import { getD1Client } from "@api/db/d1/client";
-import { counties } from "@api/db/d1/schema";
+import { getDrizzleInstance } from "@api/db/pg/client";
+import { kenyaCounties } from "@api/db/schema/counties";
 import { adminGuard } from "@api/middleware/admin-guard";
 import {
   buildPaginatedResponse,
@@ -8,50 +8,87 @@ import {
 } from "@api/types/api.types";
 import { countyListSchema } from "@api/types/county.types";
 import { zValidator } from "@hono/zod-validator";
-import { asc, count, desc, eq, getTableColumns, like } from "drizzle-orm";
+import { asc, count, desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
 import { Hono } from "hono";
 
-const { geometry: _geo, ...listColumns } = getTableColumns(counties);
+const { geometry: _geo, ...listColumns } = getTableColumns(kenyaCounties);
 
 export const countiesRoute = new Hono<{ Bindings: CloudflareBindings }>()
   .get("/", zValidator("query", querySchema(countyListSchema)), async (c) => {
     const { page, perPage, sortOrder, q } = c.req.valid("query");
-    const db = getD1Client(c.env.mzalendo);
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
     const offset = (page - 1) * perPage;
 
-    const whereClause = q
-      ? like(counties.countyName, `%${q}%`)
-      : undefined;
+    const whereClause = q ? ilike(kenyaCounties.name, `%${q}%`) : undefined;
 
     const [{ total }] = whereClause
-      ? await db.select({ total: count() }).from(counties).where(whereClause)
-      : await db.select({ total: count() }).from(counties);
+      ? await db.select({ total: count() }).from(kenyaCounties).where(whereClause)
+      : await db.select({ total: count() }).from(kenyaCounties);
 
     const baseQuery = db
       .select(listColumns)
-      .from(counties)
-      .orderBy(
-        sortOrder === "desc"
-          ? desc(counties.countyName)
-          : asc(counties.countyName),
-      )
+      .from(kenyaCounties)
+      .orderBy(sortOrder === "desc" ? desc(kenyaCounties.name) : asc(kenyaCounties.name))
       .limit(perPage)
       .offset(offset);
 
-    const items = whereClause
-      ? await baseQuery.where(whereClause)
-      : await baseQuery;
+    const items = whereClause ? await baseQuery.where(whereClause) : await baseQuery;
 
     return c.json(buildPaginatedResponse({ items, page, perPage, totalItems: total }));
   })
+  .get("/:id/nearby", zValidator("param", idParamSchema), async (c) => {
+    const { id } = c.req.valid("param");
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
+    const centroid = sql`ST_Centroid(${kenyaCounties.geometry})`;
+
+    const [primary] = await db
+      .select({
+        ...listColumns,
+        distance: sql<number>`0`.as("distance"),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaCounties.geometry}, 0.001))`.as(
+            "geojson",
+          ),
+        centroidLat: sql<number>`ST_Y(${centroid})`.as("centroid_lat"),
+        centroidLng: sql<number>`ST_X(${centroid})`.as("centroid_lng"),
+      })
+      .from(kenyaCounties)
+      .where(eq(kenyaCounties.id, id))
+      .limit(1);
+
+    if (!primary) {
+      return c.json({ error: "County not found" }, 404);
+    }
+
+    const point = sql`ST_SetSRID(ST_Point(${primary.centroidLng}, ${primary.centroidLat}), 4326)`;
+
+    const neighbors = await db
+      .select({
+        ...listColumns,
+        distance:
+          sql<number>`ST_Distance(${kenyaCounties.geometry}::geography, ${point}::geography)`.as(
+            "distance",
+          ),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaCounties.geometry}, 0.001))`.as(
+            "geojson",
+          ),
+      })
+      .from(kenyaCounties)
+      .where(sql`${kenyaCounties.id} != ${id}`)
+      .orderBy(sql`ST_Distance(${kenyaCounties.geometry}::geography, ${point}::geography)`)
+      .limit(9);
+
+    return c.json({ data: [primary, ...neighbors] });
+  })
   .get("/:id", zValidator("param", idParamSchema), async (c) => {
     const { id } = c.req.valid("param");
-    const db = getD1Client(c.env.mzalendo);
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
 
     const [county] = await db
-      .select()
-      .from(counties)
-      .where(eq(counties.id, id))
+      .select(listColumns)
+      .from(kenyaCounties)
+      .where(eq(kenyaCounties.id, id))
       .limit(1);
 
     if (!county) {

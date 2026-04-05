@@ -13,7 +13,7 @@ export function WardCard({ ward }: WardCardProps) {
       <Card className="group gap-0 overflow-hidden rounded-2xl border-border/10 py-0 transition-colors hover:bg-muted/40">
         <CardHeader className="flex-row items-start justify-between gap-3 px-5 pt-5 pb-0">
           <CardTitle className="min-w-0 truncate text-lg font-bold tracking-tight">
-            {ward.ward}
+            {ward.name}
           </CardTitle>
           <span className="shrink-0 rounded border border-primary/20 bg-primary/10 px-2 py-1 font-mono text-[10px] text-primary">
             {ward.wardCode}

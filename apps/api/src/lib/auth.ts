@@ -1,5 +1,7 @@
 import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, jwt } from "better-auth/plugins";
+import { getDrizzleInstance } from "@api/db/pg/client";
 import { ac, adminRole, moderatorRole, userRole } from "./permissions";
 
 export function createAuth(env: CloudflareBindings) {
@@ -8,8 +10,13 @@ export function createAuth(env: CloudflareBindings) {
     .map((s) => s.trim())
     .filter(Boolean);
 
+  const db = getDrizzleInstance({
+    dburl: env.DATABASE_URL,
+    is_dev: env.IS_DEV === "true",
+  });
+
   return betterAuth({
-    database: env.mzalendo,
+    database: drizzleAdapter(db, { provider: "pg" }),
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins,

@@ -21,14 +21,12 @@ import { DashboardTheme } from "./DashboardTheme";
 interface DashboardLayoutProps {
   sidebarRoutes: SidebarItem[];
   sidebarLabel: string;
-  showOrgSwitcher?: boolean;
   sidebar_props?: React.ComponentProps<typeof Sidebar>;
 }
 
 export function DashboardLayout({
   sidebarRoutes,
   sidebarLabel,
-  showOrgSwitcher = true,
   sidebar_props,
 }: DashboardLayoutProps) {
   return (
@@ -36,7 +34,7 @@ export function DashboardLayout({
       <Helmet title="Mzalendo | Dashboard" description="Manage your kitchens, orders, and more" />
       <Sidebar className="" collapsible="icon" {...sidebar_props}>
         <SidebarHeader>
-          <DashboardSidebarHeader showOrgSwitcher={showOrgSwitcher} />
+          <DashboardSidebarHeader />
         </SidebarHeader>
         <SidebarContent>
           <DashboardSidebarLinks routes={sidebarRoutes} label={sidebarLabel} />

@@ -4,7 +4,6 @@ import { envGuard } from "./env-variables";
 import { authRoute } from "./routes/auth";
 import { constituenciesRoute } from "./routes/constituencies";
 import { countiesRoute } from "./routes/counties";
-import { dumpRoute } from "./routes/dump";
 import { governorsRoute } from "./routes/governors";
 import { mcasRoute } from "./routes/mcas";
 import { mpsRoute } from "./routes/mps";
@@ -36,7 +35,6 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
   .route("/", rootRoute)
   .route("/api/auth", authRoute)
   .route("/api/viewer", viewerRoute)
-  .route("/api/dump", dumpRoute)
   .route("/api/counties", countiesRoute)
   .route("/api/constituencies", constituenciesRoute)
   .route("/api/wards", wardsRoute)

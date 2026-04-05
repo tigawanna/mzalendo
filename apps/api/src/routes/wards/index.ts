@@ -1,12 +1,13 @@
-import { getD1Client } from "@api/db/d1/client";
-import { constituencies, counties, wards } from "@api/db/d1/schema";
-import { adminGuard } from "@api/middleware/admin-guard";
+import { getDrizzleInstance } from "@api/db/pg/client";
+import { kenyaConstituencies } from "@api/db/schema/constituencies";
+import { kenyaCounties } from "@api/db/schema/counties";
+import { kenyaWards } from "@api/db/schema/wards";
 import {
   buildPaginatedResponse,
   idParamSchema,
   querySchema,
 } from "@api/types/api.types";
-import { wardListSchema } from "@api/types/ward.types";
+import { wardByLocationSchema, wardListSchema } from "@api/types/ward.types";
 import { zValidator } from "@hono/zod-validator";
 import {
   and,
@@ -15,12 +16,14 @@ import {
   desc,
   eq,
   getTableColumns,
-  like,
+  ilike,
+  or,
+  sql,
   type SQL,
 } from "drizzle-orm";
 import { Hono } from "hono";
 
-const { geometry: _geo, ...wardListCols } = getTableColumns(wards);
+const { geometry: _wGeom, ...wardColumns } = getTableColumns(kenyaWards);
 
 function buildFilters(params: {
   q?: string;
@@ -30,16 +33,45 @@ function buildFilters(params: {
   const conditions: SQL[] = [];
 
   if (params.q) {
-    conditions.push(like(wards.wardName, `%${params.q}%`));
+    const pattern = `%${params.q}%`;
+    conditions.push(
+      or(
+        ilike(kenyaWards.name, pattern),
+        ilike(kenyaCounties.name, pattern),
+        ilike(kenyaConstituencies.name, pattern),
+      )!,
+    );
   }
   if (params.countyCode !== undefined) {
-    conditions.push(eq(wards.countyCode, params.countyCode));
+    conditions.push(eq(kenyaCounties.code, params.countyCode));
   }
   if (params.constituencyCode !== undefined) {
-    conditions.push(eq(wards.constituencyCode, params.constituencyCode));
+    conditions.push(eq(kenyaConstituencies.code, params.constituencyCode));
   }
 
   return conditions.length > 0 ? and(...conditions) : undefined;
+}
+
+function wardsBaseQuery(db: ReturnType<typeof getDrizzleInstance>) {
+  return db
+    .select({
+      ...wardColumns,
+      constituency: kenyaConstituencies.name,
+      constituencyCode: kenyaConstituencies.code,
+      county: kenyaCounties.name,
+      countyCode: kenyaCounties.code,
+    })
+    .from(kenyaWards)
+    .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+    .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id));
+}
+
+function wardsCountQuery(db: ReturnType<typeof getDrizzleInstance>) {
+  return db
+    .select({ total: count() })
+    .from(kenyaWards)
+    .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+    .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id));
 }
 
 export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
@@ -49,75 +81,126 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     async (c) => {
       const { page, perPage, sortOrder, q, countyCode, constituencyCode } =
         c.req.valid("query");
-      const db = getD1Client(c.env.mzalendo);
+      const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
       const offset = (page - 1) * perPage;
       const where = buildFilters({ q, countyCode, constituencyCode });
 
-      const countQuery = db
-        .select({ total: count() })
-        .from(wards)
-        .innerJoin(
-          constituencies,
-          eq(wards.constituencyCode, constituencies.constituencyCode),
-        )
-        .innerJoin(counties, eq(wards.countyCode, counties.countyCode));
+      const countQ = wardsCountQuery(db);
+      const [{ total }] = where ? await countQ.where(where) : await countQ;
 
-      const [{ total }] = where
-        ? await countQuery.where(where)
-        : await countQuery;
-
-      const dataQuery = db
-        .select({
-          ...wardListCols,
-          constituencyName: constituencies.constituencyName,
-          countyName: counties.countyName,
-        })
-        .from(wards)
-        .innerJoin(
-          constituencies,
-          eq(wards.constituencyCode, constituencies.constituencyCode),
-        )
-        .innerJoin(counties, eq(wards.countyCode, counties.countyCode))
-        .orderBy(
-          sortOrder === "desc"
-            ? desc(wards.wardName)
-            : asc(wards.wardName),
-        )
+      let dataQ = wardsBaseQuery(db)
+        .orderBy(sortOrder === "desc" ? desc(kenyaWards.name) : asc(kenyaWards.name))
         .limit(perPage)
         .offset(offset);
 
-      const items = where ? await dataQuery.where(where) : await dataQuery;
+      if (where) {
+        dataQ = dataQ.where(where) as typeof dataQ;
+      }
 
-      return c.json(
-        buildPaginatedResponse({ items, page, perPage, totalItems: total }),
-      );
+      const items = await dataQ;
+
+      return c.json(buildPaginatedResponse({ items, page, perPage, totalItems: total }));
     },
   )
-  .get("/:id", zValidator("param", idParamSchema), async (c) => {
-    const { id } = c.req.valid("param");
-    const db = getD1Client(c.env.mzalendo);
+  .get("/by-location", zValidator("query", wardByLocationSchema), async (c) => {
+    const { lat, lng, limit } = c.req.valid("query");
+    const point = sql`ST_SetSRID(ST_Point(${lng}, ${lat}), 4326)`;
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
 
-    const [item] = await db
+    const wards = await db
       .select({
-        ...getTableColumns(wards),
-        constituencyName: constituencies.constituencyName,
-        countyName: counties.countyName,
+        ...wardColumns,
+        constituency: kenyaConstituencies.name,
+        constituencyCode: kenyaConstituencies.code,
+        county: kenyaCounties.name,
+        countyCode: kenyaCounties.code,
+        distance:
+          sql<number>`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`.as(
+            "distance",
+          ),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaWards.geometry}, 0.001))`.as(
+            "geojson",
+          ),
       })
-      .from(wards)
-      .innerJoin(
-        constituencies,
-        eq(wards.constituencyCode, constituencies.constituencyCode),
-      )
-      .innerJoin(counties, eq(wards.countyCode, counties.countyCode))
-      .where(eq(wards.id, id))
+      .from(kenyaWards)
+      .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
+      .orderBy(sql`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`)
+      .limit(limit);
+
+    if (wards.length === 0) {
+      return c.json({ error: "No wards found near this location" }, 404);
+    }
+
+    return c.json({ data: wards });
+  })
+  .get("/:id/nearby", zValidator("param", idParamSchema), async (c) => {
+    const { id } = c.req.valid("param");
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
+    const centroid = sql`ST_Centroid(${kenyaWards.geometry})`;
+
+    const [primary] = await db
+      .select({
+        ...wardColumns,
+        constituency: kenyaConstituencies.name,
+        constituencyCode: kenyaConstituencies.code,
+        county: kenyaCounties.name,
+        countyCode: kenyaCounties.code,
+        distance: sql<number>`0`.as("distance"),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaWards.geometry}, 0.001))`.as(
+            "geojson",
+          ),
+        centroidLat: sql<number>`ST_Y(${centroid})`.as("centroid_lat"),
+        centroidLng: sql<number>`ST_X(${centroid})`.as("centroid_lng"),
+      })
+      .from(kenyaWards)
+      .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
+      .where(eq(kenyaWards.id, id))
       .limit(1);
 
-    if (!item) {
+    if (!primary) {
       return c.json({ error: "Ward not found" }, 404);
     }
 
-    return c.json({ data: item });
+    const point = sql`ST_SetSRID(ST_Point(${primary.centroidLng}, ${primary.centroidLat}), 4326)`;
+
+    const neighbors = await db
+      .select({
+        ...wardColumns,
+        constituency: kenyaConstituencies.name,
+        constituencyCode: kenyaConstituencies.code,
+        county: kenyaCounties.name,
+        countyCode: kenyaCounties.code,
+        distance:
+          sql<number>`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`.as(
+            "distance",
+          ),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaWards.geometry}, 0.001))`.as(
+            "geojson",
+          ),
+      })
+      .from(kenyaWards)
+      .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
+      .where(sql`${kenyaWards.id} != ${id}`)
+      .orderBy(sql`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`)
+      .limit(9);
+
+    return c.json({ data: [primary, ...neighbors] });
   })
-  .post("/", adminGuard, (c) => c.json(null))
-  .put("/:id", adminGuard, (c) => c.json(null))
-  .delete("/:id", adminGuard, (c) => c.json(null));
+  .get("/:id", zValidator("param", idParamSchema), async (c) => {
+    const { id } = c.req.valid("param");
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
+
+    const [ward] = await wardsBaseQuery(db).where(eq(kenyaWards.id, id)).limit(1);
+
+    if (!ward) {
+      return c.json({ error: "Ward not found" }, 404);
+    }
+
+    return c.json({ data: ward });
+  });

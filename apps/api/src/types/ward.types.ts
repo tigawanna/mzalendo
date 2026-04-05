@@ -6,4 +6,15 @@ export const wardListSchema = paginationSchema.merge(searchSchema).extend({
   constituencyCode: z.coerce.number().int().positive().optional(),
 });
 
+export const wardIdParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});
+
+export const wardByLocationSchema = z.object({
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  limit: z.coerce.number().int().min(1).max(10).default(1),
+});
+
 export type WardListQuery = z.infer<typeof wardListSchema>;
+export type WardIdParam = z.infer<typeof wardIdParamSchema>;

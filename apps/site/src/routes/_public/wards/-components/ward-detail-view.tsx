@@ -86,7 +86,7 @@ function WardBoundary({ ward, isPrimary }: { ward: WardWithDistance; isPrimary: 
         fillOpacity: isPrimary ? 0.18 : 0.08,
       }}
       onEachFeature={(_feature, layer) => {
-        layer.bindTooltip(ward.ward, {
+        layer.bindTooltip(ward.name, {
           permanent: true,
           direction: "center",
           className: isPrimary
@@ -95,7 +95,7 @@ function WardBoundary({ ward, isPrimary }: { ward: WardWithDistance; isPrimary: 
         });
         layer.bindPopup(
           `<div style="min-width:160px">
-            <strong>${ward.ward}</strong><br/>
+            <strong>${ward.name}</strong><br/>
             <span>${ward.constituency}, ${ward.county}</span><br/>
             <span style="color:${color};font-weight:600">${formatDistance(ward.distance)} away</span>
           </div>`,
@@ -214,7 +214,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="truncate text-2xl font-extrabold tracking-tight md:text-4xl">
-            {primaryWard.ward}
+            {primaryWard.name}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground md:text-base">
             <span className="text-muted-foreground/50">County:</span> {primaryWard.county}
@@ -226,7 +226,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <RepresentativeSlot level="Ward" title="MCA" area={primaryWard.ward} />
+        <RepresentativeSlot level="Ward" title="MCA" area={primaryWard.name} />
         <RepresentativeSlot level="Constituency" title="MP" area={primaryWard.constituency} />
         <RepresentativeSlot level="County" title="Governor" area={primaryWard.county} />
       </div>
@@ -247,7 +247,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
             className="flex grow items-center justify-between gap-3 rounded-xl border border-border/30 bg-primary/20 px-4 py-3 transition-colors hover:bg-primary/30 md:px-5 md:py-4"
           >
             <div className="min-w-0">
-              <span className="text-sm font-semibold md:text-base">{ward.ward}</span>
+              <span className="text-sm font-semibold md:text-base">{ward.name}</span>
               <p className="truncate text-xs text-muted-foreground md:text-sm">
                 {ward.constituency}, {ward.county}
               </p>

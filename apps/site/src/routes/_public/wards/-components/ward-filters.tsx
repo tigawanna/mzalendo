@@ -14,7 +14,7 @@ import { ArrowDownAZ, ArrowUpZA, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 
 const SORT_BY_OPTIONS = [
-  { value: "ward", label: "Ward" },
+  { value: "name", label: "Ward" },
   { value: "county", label: "County" },
   { value: "constituency", label: "Constituency" },
   { value: "wardCode", label: "Ward Code" },

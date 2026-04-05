@@ -1,5 +1,6 @@
-import { getD1Client } from "@api/db/d1/client";
-import { constituencies, counties } from "@api/db/d1/schema";
+import { getDrizzleInstance } from "@api/db/pg/client";
+import { kenyaConstituencies } from "@api/db/schema/constituencies";
+import { kenyaCounties } from "@api/db/schema/counties";
 import { adminGuard } from "@api/middleware/admin-guard";
 import {
   buildPaginatedResponse,
@@ -15,94 +16,131 @@ import {
   desc,
   eq,
   getTableColumns,
-  like,
+  ilike,
+  sql,
   type SQL,
 } from "drizzle-orm";
 import { Hono } from "hono";
 
-const { geometry: _geo, ...constituencyListCols } =
-  getTableColumns(constituencies);
+const { geometry: _geo, ...constituencyListCols } = getTableColumns(kenyaConstituencies);
 
-function buildFilters(params: {
-  q?: string;
-  countyCode?: number;
-}): SQL | undefined {
+function buildFilters(params: { q?: string; countyCode?: number }): SQL | undefined {
   const conditions: SQL[] = [];
 
   if (params.q) {
-    conditions.push(
-      like(constituencies.constituencyName, `%${params.q}%`),
-    );
+    conditions.push(ilike(kenyaConstituencies.name, `%${params.q}%`));
   }
   if (params.countyCode !== undefined) {
-    conditions.push(eq(constituencies.countyCode, params.countyCode));
+    conditions.push(eq(kenyaCounties.code, params.countyCode));
   }
 
   return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
-export const constituenciesRoute = new Hono<{
-  Bindings: CloudflareBindings;
-}>()
+export const constituenciesRoute = new Hono<{ Bindings: CloudflareBindings }>()
   .get(
     "/",
     zValidator("query", querySchema(constituencyListSchema)),
     async (c) => {
-      const { page, perPage, sortOrder, q, countyCode } =
-        c.req.valid("query");
-      const db = getD1Client(c.env.mzalendo);
+      const { page, perPage, sortOrder, q, countyCode } = c.req.valid("query");
+      const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
       const offset = (page - 1) * perPage;
       const where = buildFilters({ q, countyCode });
 
       const countQuery = db
         .select({ total: count() })
-        .from(constituencies)
-        .innerJoin(
-          counties,
-          eq(constituencies.countyCode, counties.countyCode),
-        );
+        .from(kenyaConstituencies)
+        .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id));
 
-      const [{ total }] = where
-        ? await countQuery.where(where)
-        : await countQuery;
+      const [{ total }] = where ? await countQuery.where(where) : await countQuery;
 
       const dataQuery = db
         .select({
           ...constituencyListCols,
-          countyName: counties.countyName,
+          county: kenyaCounties.name,
+          countyCode: kenyaCounties.code,
         })
-        .from(constituencies)
-        .innerJoin(
-          counties,
-          eq(constituencies.countyCode, counties.countyCode),
-        )
+        .from(kenyaConstituencies)
+        .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
         .orderBy(
           sortOrder === "desc"
-            ? desc(constituencies.constituencyName)
-            : asc(constituencies.constituencyName),
+            ? desc(kenyaConstituencies.name)
+            : asc(kenyaConstituencies.name),
         )
         .limit(perPage)
         .offset(offset);
 
       const items = where ? await dataQuery.where(where) : await dataQuery;
 
-      return c.json(
-        buildPaginatedResponse({ items, page, perPage, totalItems: total }),
-      );
+      return c.json(buildPaginatedResponse({ items, page, perPage, totalItems: total }));
     },
   )
+  .get("/:id/nearby", zValidator("param", idParamSchema), async (c) => {
+    const { id } = c.req.valid("param");
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
+    const centroid = sql`ST_Centroid(${kenyaConstituencies.geometry})`;
+
+    const [primary] = await db
+      .select({
+        ...constituencyListCols,
+        county: kenyaCounties.name,
+        countyCode: kenyaCounties.code,
+        distance: sql<number>`0`.as("distance"),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaConstituencies.geometry}, 0.001))`.as(
+            "geojson",
+          ),
+        centroidLat: sql<number>`ST_Y(${centroid})`.as("centroid_lat"),
+        centroidLng: sql<number>`ST_X(${centroid})`.as("centroid_lng"),
+      })
+      .from(kenyaConstituencies)
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
+      .where(eq(kenyaConstituencies.id, id))
+      .limit(1);
+
+    if (!primary) {
+      return c.json({ error: "Constituency not found" }, 404);
+    }
+
+    const point = sql`ST_SetSRID(ST_Point(${primary.centroidLng}, ${primary.centroidLat}), 4326)`;
+
+    const neighbors = await db
+      .select({
+        ...constituencyListCols,
+        county: kenyaCounties.name,
+        countyCode: kenyaCounties.code,
+        distance:
+          sql<number>`ST_Distance(${kenyaConstituencies.geometry}::geography, ${point}::geography)`.as(
+            "distance",
+          ),
+        geojson:
+          sql<string>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(${kenyaConstituencies.geometry}, 0.001))`.as(
+            "geojson",
+          ),
+      })
+      .from(kenyaConstituencies)
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
+      .where(sql`${kenyaConstituencies.id} != ${id}`)
+      .orderBy(
+        sql`ST_Distance(${kenyaConstituencies.geometry}::geography, ${point}::geography)`,
+      )
+      .limit(9);
+
+    return c.json({ data: [primary, ...neighbors] });
+  })
   .get("/:id", zValidator("param", idParamSchema), async (c) => {
     const { id } = c.req.valid("param");
-    const db = getD1Client(c.env.mzalendo);
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
 
     const [item] = await db
       .select({
-        ...getTableColumns(constituencies),
-        countyName: counties.countyName,
+        ...constituencyListCols,
+        county: kenyaCounties.name,
+        countyCode: kenyaCounties.code,
       })
-      .from(constituencies)
-      .innerJoin(counties, eq(constituencies.countyCode, counties.countyCode))
-      .where(eq(constituencies.id, id))
+      .from(kenyaConstituencies)
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
+      .where(eq(kenyaConstituencies.id, id))
       .limit(1);
 
     if (!item) {

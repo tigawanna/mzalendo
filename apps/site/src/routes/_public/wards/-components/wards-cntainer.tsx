@@ -29,7 +29,7 @@ export default function WardsContainer() {
     .from({ wards: wardsCollection })
     .where(({ wards }) =>
       or(
-        ilike(wards.ward, searchPattern),
+        ilike(wards.name, searchPattern),
         ilike(wards.county, searchPattern),
         ilike(wards.constituency, searchPattern),
         ilike(wards.wardCode, searchPattern),

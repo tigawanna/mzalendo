@@ -46,7 +46,7 @@ export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
                   </td>
                   <td className="px-6 py-5 font-bold text-foreground transition-colors group-hover:text-primary">
                     <Link to="/wards/$wardId" params={{ wardId: String(ward.id) }}>
-                      {ward.ward}
+                      {ward.name}
                     </Link>
                   </td>
                   <td className="px-6 py-5">

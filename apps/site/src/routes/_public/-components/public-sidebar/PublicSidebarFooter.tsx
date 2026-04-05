@@ -49,7 +49,7 @@ export function PublicSidebarFooter() {
               {showLabel && <span>Dashboard</span>}
             </Link>
           ) : (
-            <Link to="/auth">
+            <Link to="/auth" search={{ returnTo: "/" }}>
               <LogIn className="size-4" />
               {showLabel && <span>Sign in</span>}
             </Link>

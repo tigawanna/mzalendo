@@ -2,9 +2,9 @@ import { z } from "zod";
 import { paginationSchema, searchSchema } from "./api.types";
 
 export const mcaListSchema = paginationSchema.merge(searchSchema).extend({
-  wardCode: z.string().optional(),
+  wardId: z.coerce.number().int().positive().optional(),
   partyId: z.coerce.number().int().positive().optional(),
-  active: z
+  current: z
     .enum(["true", "false"])
     .transform((v) => v === "true")
     .optional(),

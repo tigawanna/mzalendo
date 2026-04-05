@@ -1,5 +1,5 @@
-import { getD1Client } from "@api/db/d1/client";
-import { parties } from "@api/db/d1/schema";
+import { getDrizzleInstance } from "@api/db/pg/client";
+import { kenyaParties } from "@api/db/schema/parties";
 import { adminGuard } from "@api/middleware/admin-guard";
 import {
   buildPaginatedResponse,
@@ -8,64 +8,44 @@ import {
 } from "@api/types/api.types";
 import { partyListSchema } from "@api/types/party.types";
 import { zValidator } from "@hono/zod-validator";
-import { and, asc, count, desc, eq, like, type SQL } from "drizzle-orm";
+import { asc, count, desc, eq, ilike } from "drizzle-orm";
 import { Hono } from "hono";
-
-function buildFilters(params: {
-  q?: string;
-  active?: boolean;
-}): SQL | undefined {
-  const conditions: SQL[] = [];
-
-  if (params.q) {
-    conditions.push(like(parties.name, `%${params.q}%`));
-  }
-  if (params.active !== undefined) {
-    conditions.push(eq(parties.active, params.active));
-  }
-
-  return conditions.length > 0 ? and(...conditions) : undefined;
-}
 
 export const partiesRoute = new Hono<{ Bindings: CloudflareBindings }>()
   .get(
     "/",
     zValidator("query", querySchema(partyListSchema)),
     async (c) => {
-      const { page, perPage, sortOrder, q, active } = c.req.valid("query");
-      const db = getD1Client(c.env.mzalendo);
+      const { page, perPage, sortOrder, q } = c.req.valid("query");
+      const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
       const offset = (page - 1) * perPage;
-      const where = buildFilters({ q, active });
+      const whereClause = q ? ilike(kenyaParties.name, `%${q}%`) : undefined;
 
-      const countQuery = db.select({ total: count() }).from(parties);
-      const [{ total }] = where
-        ? await countQuery.where(where)
+      const countQuery = db.select({ total: count() }).from(kenyaParties);
+      const [{ total }] = whereClause
+        ? await countQuery.where(whereClause)
         : await countQuery;
 
       const dataQuery = db
         .select()
-        .from(parties)
-        .orderBy(
-          sortOrder === "desc" ? desc(parties.name) : asc(parties.name),
-        )
+        .from(kenyaParties)
+        .orderBy(sortOrder === "desc" ? desc(kenyaParties.name) : asc(kenyaParties.name))
         .limit(perPage)
         .offset(offset);
 
-      const items = where ? await dataQuery.where(where) : await dataQuery;
+      const items = whereClause ? await dataQuery.where(whereClause) : await dataQuery;
 
-      return c.json(
-        buildPaginatedResponse({ items, page, perPage, totalItems: total }),
-      );
+      return c.json(buildPaginatedResponse({ items, page, perPage, totalItems: total }));
     },
   )
   .get("/:id", zValidator("param", idParamSchema), async (c) => {
     const { id } = c.req.valid("param");
-    const db = getD1Client(c.env.mzalendo);
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
 
     const [party] = await db
       .select()
-      .from(parties)
-      .where(eq(parties.id, id))
+      .from(kenyaParties)
+      .where(eq(kenyaParties.id, id))
       .limit(1);
 
     if (!party) {

@@ -16,12 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { authClient } from "@/lib/better-auth/client";
 import { unwrapUnknownError } from "@/utils/errors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Ban, Key, Loader2, Shield, Trash2, UserCog, UserMinus, Users } from "lucide-react";
+import { Ban, Key, Loader2, Shield, Trash2, UserCog } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { RolesSelectItems } from "./roles";
@@ -36,7 +35,6 @@ interface UserActionsDialogProps {
     role?: string | null;
     banned?: boolean;
   };
-  orgId?: string; // If provided, show org-specific actions
   onSuccess?: () => void;
 }
 
@@ -44,68 +42,18 @@ export function UserActionsDialog({
   open,
   onOpenChange,
   user,
-  orgId,
   onSuccess,
 }: UserActionsDialogProps) {
   const queryClient = useQueryClient();
   const [selectedAction, setSelectedAction] = useState<string>("");
   const [formData, setFormData] = useState({
-    role: user.role || "manager",
-    memberRole: "member",
+    role: user.role || "user",
     password: "",
     banReason: "",
     banExpiresIn: "",
     name: user.name || "",
     email: user.email,
   });
-
-  // Organization mutations
-  const removeMemberMutation = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await authClient.organization.removeMember({
-        memberIdOrEmail: user.email,
-        organizationId: orgId,
-      });
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      toast.success("Member removed from organization");
-      void queryClient.invalidateQueries({ queryKey: ["organizations"] });
-      onSuccess?.();
-      onOpenChange(false);
-    },
-    onError: (err) => {
-      toast.error("Failed to remove member", {
-        description: unwrapUnknownError(err).message,
-      });
-    },
-  });
-
-  const updateMemberRoleMutation = useMutation({
-    mutationFn: async (role: string) => {
-      const { data, error } = await authClient.organization.updateMemberRole({
-        memberId: user.id,
-        role: role,
-        organizationId: orgId,
-      });
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      toast.success("Member role updated");
-      void queryClient.invalidateQueries({ queryKey: ["organizations"] });
-      onSuccess?.();
-      onOpenChange(false);
-    },
-    onError: (err) => {
-      toast.error("Failed to update member role", {
-        description: unwrapUnknownError(err).message,
-      });
-    },
-  });
-
-  // Admin mutations
   const updateUserMutation = useMutation({
     mutationFn: async (data: { name?: string; email?: string }) => {
       const { data: result, error } = await authClient.admin.updateUser({
@@ -237,8 +185,6 @@ export function UserActionsDialog({
   });
 
   const isPending =
-    removeMemberMutation.isPending ||
-    updateMemberRoleMutation.isPending ||
     updateUserMutation.isPending ||
     setRoleMutation.isPending ||
     setPasswordMutation.isPending ||
@@ -248,15 +194,6 @@ export function UserActionsDialog({
 
   const handleSubmit = () => {
     switch (selectedAction) {
-      // Kitchen actions
-      case "remove-from-org":
-        removeMemberMutation.mutate();
-        break;
-      case "update-member-role":
-        updateMemberRoleMutation.mutate(formData.memberRole);
-        break;
-
-      // Admin actions
       case "update-user":
         updateUserMutation.mutate({
           name: formData.name,
@@ -290,33 +227,6 @@ export function UserActionsDialog({
 
   const renderActionForm = () => {
     switch (selectedAction) {
-      case "remove-from-org":
-        return (
-          <div className="space-y-4">
-            <p className="text-muted-foreground text-sm">
-              Remove <span className="font-semibold">{user.email}</span> from this kitchen?
-            </p>
-          </div>
-        );
-
-      case "update-member-role":
-        return (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="memberRole">Kitchen Role</Label>
-              <Select
-                value={formData.memberRole}
-                onValueChange={(v) => setFormData({ ...formData, memberRole: v })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <RolesSelectItems />
-              </Select>
-            </div>
-          </div>
-        );
-
       case "update-user":
         return (
           <div className="space-y-4">
@@ -440,50 +350,7 @@ export function UserActionsDialog({
           <DialogDescription>Manage {user.name || user.email}</DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue={orgId ? "organization" : "admin"} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            {orgId && (
-              <TabsTrigger value="organization">
-                <Users className="mr-2 h-4 w-4" />
-                Organization
-              </TabsTrigger>
-            )}
-            <TabsTrigger value="admin" className={orgId ? "" : "col-span-2"}>
-              <Shield className="mr-2 h-4 w-4" />
-              Admin
-            </TabsTrigger>
-          </TabsList>
-
-          {orgId && (
-            <TabsContent value="organization" className="space-y-4">
-              <div className="space-y-2">
-                <Label>Organization Actions</Label>
-                <Select value={selectedAction} onValueChange={setSelectedAction}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select an action" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="remove-from-org">
-                      <div className="flex items-center">
-                        <UserMinus className="mr-2 h-4 w-4" />
-                        Remove from Organization
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="update-member-role">
-                      <div className="flex items-center">
-                        <UserCog className="mr-2 h-4 w-4" />
-                        Update Member Role
-                      </div>
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {renderActionForm()}
-            </TabsContent>
-          )}
-
-          <TabsContent value="admin" className="space-y-4">
+        <div className="space-y-4">
             <div className="space-y-2">
               <Label>Admin Actions</Label>
               <Select value={selectedAction} onValueChange={setSelectedAction}>
@@ -535,8 +402,7 @@ export function UserActionsDialog({
             </div>
 
             {renderActionForm()}
-          </TabsContent>
-        </Tabs>
+        </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>

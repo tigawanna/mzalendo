@@ -4,7 +4,7 @@ import { paginationSchema, searchSchema } from "./api.types";
 export const mpListSchema = paginationSchema.merge(searchSchema).extend({
   constituencyCode: z.coerce.number().int().positive().optional(),
   partyId: z.coerce.number().int().positive().optional(),
-  active: z
+  current: z
     .enum(["true", "false"])
     .transform((v) => v === "true")
     .optional(),

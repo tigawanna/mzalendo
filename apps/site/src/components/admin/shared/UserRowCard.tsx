@@ -1,8 +1,6 @@
-import { RoleIcons } from "@/components/identity/RoleIcons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BetterAuthUserRoles } from "@/lib/better-auth/client";
 import { getRelativeTimeString } from "@/utils/date-helpers";
 import { Settings } from "lucide-react";
 import { ReactNode, useState } from "react";
@@ -18,7 +16,7 @@ interface UserRowCardProps {
     banned?: boolean;
     createdAt?: Date | string | null;
   };
-  orgId?: string; // When provided, shows org-specific actions
+  orgId?: string;
   showActions?: boolean;
   showEmail?: boolean;
   extraBadges?: ReactNode;
@@ -41,9 +39,6 @@ export function UserRowCard({
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="shrink-0">
-                <RoleIcons role={(user.role as BetterAuthUserRoles) ?? "manager"} />
-              </div>
               <CardTitle className="truncate text-base">{user.name ?? "—"}</CardTitle>
             </div>
           </div>
@@ -92,7 +87,6 @@ export function UserRowCard({
         open={actionsOpen}
         onOpenChange={setActionsOpen}
         user={user}
-        orgId={orgId}
         onSuccess={onSuccess}
       />
     </>

@@ -1,0 +1,29 @@
+{
+  "name": "@repo/data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "check-types": "tsc --noEmit",
+    "test": "echo 'Add test script here'",
+    "seed:pg": "tsx src/seed.pg.ts"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/pg": "^8.16.0",
+    "dotenv": "^16.6.1",
+    "tsx": "^4.21.0",
+    "typescript": "*",
+    "@types/shapefile": "^0.6.4"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.2",
+    "pg": "^8.20.0",
+    "shapefile": "^0.6.6"
+  }
+}

@@ -1,4 +1,3 @@
-import { authClient } from "@/lib/better-auth/client";
 import { RouterNotFoundComponent } from "@/lib/tanstack/router/RouterNotFoundComponent";
 import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
 import { RouterErrorComponent } from "@/lib/tanstack/router/routerErrorComponent";
@@ -31,8 +30,6 @@ export const Route = createFileRoute("/_dashboard")({
 });
 
 function DashboardShell() {
-  const { data: organizations } = authClient.useListOrganizations();
-  const hasKitchen = organizations?.length && organizations.length > 0;
-  const dashboard_routes = getDashboardRoutes(Boolean(hasKitchen));
+  const dashboard_routes = getDashboardRoutes(false);
   return <DashboardLayout sidebarRoutes={dashboard_routes} sidebarLabel="Menu" />;
 }

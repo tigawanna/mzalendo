@@ -1,5 +1,4 @@
 import { viewerqueryOptions, type TViewer } from "@/data-access-layer/auth/viewer";
-import { usePgliteInit } from "@/lib/db/use-pglite-init";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
@@ -77,12 +76,6 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootComponent() {
-  const pglite = usePgliteInit();
-
-  if (pglite.status === "error") {
-    throw pglite.error;
-  }
-
   return <Outlet />;
 }
 

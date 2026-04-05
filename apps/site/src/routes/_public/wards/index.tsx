@@ -12,7 +12,7 @@ const searchParams = z.object({
   constituency: z.string().optional(),
   page: z.coerce.number().optional().default(1),
   perPage: z.coerce.number().optional().default(24),
-  sortBy: z.enum(["ward", "county", "constituency", "wardCode"]).optional().default("ward"),
+  sortBy: z.enum(["name", "county", "constituency", "wardCode"]).optional().default("name"),
   sortOrder: z.enum(["asc", "desc"]).optional().default("asc"),
 });
 

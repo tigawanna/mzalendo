@@ -1,7 +1,9 @@
 export interface Ward {
   id: number;
   wardCode: string;
-  ward: string;
+  name: string;
+  subCounty: string | null;
+  constituencyId: number;
   county: string;
   countyCode: number;
   constituency: string;
@@ -20,8 +22,6 @@ export interface WardByLocationResponse {
 export interface WardsQueryParams {
   page?: number;
   perPage?: number;
-  sortBy?: string;
   sortOrder?: "asc" | "desc";
-  ward_id?: number;
   q?: string;
 }

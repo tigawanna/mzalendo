@@ -6,7 +6,7 @@ export const governorListSchema = paginationSchema
   .extend({
     countyCode: z.coerce.number().int().positive().optional(),
     partyId: z.coerce.number().int().positive().optional(),
-    active: z
+    current: z
       .enum(["true", "false"])
       .transform((v) => v === "true")
       .optional(),
