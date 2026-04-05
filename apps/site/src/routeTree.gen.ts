@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SearchRouteImport } from './routes/search'
 import { Route as AuthLayoutRouteImport } from './routes/auth/layout'
 import { Route as PublicLayoutRouteImport } from './routes/_public/layout'
 import { Route as DashboardLayoutRouteImport } from './routes/_dashboard/layout'
@@ -17,21 +16,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
 import { Route as DashboardSettingsRouteImport } from './routes/_dashboard/settings'
-import { Route as DashboardReviewsRouteImport } from './routes/_dashboard/reviews'
 import { Route as DashboardProfileRouteImport } from './routes/_dashboard/profile'
-import { Route as DashboardOrdersRouteImport } from './routes/_dashboard/orders'
-import { Route as DashboardFavoritesRouteImport } from './routes/_dashboard/favorites'
 import { Route as DashboardDashboardRouteImport } from './routes/_dashboard/dashboard'
 import { Route as PublicWardsIndexRouteImport } from './routes/_public/wards/index'
 import { Route as PublicNiceIndexRouteImport } from './routes/_public/nice/index'
 import { Route as PublicWardsMapRouteImport } from './routes/_public/wards/map'
 import { Route as PublicWardsWardIdRouteImport } from './routes/_public/wards/$wardId'
 
-const SearchRoute = SearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthLayoutRoute = AuthLayoutRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -65,24 +56,9 @@ const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => DashboardLayoutRoute,
 } as any)
-const DashboardReviewsRoute = DashboardReviewsRouteImport.update({
-  id: '/reviews',
-  path: '/reviews',
-  getParentRoute: () => DashboardLayoutRoute,
-} as any)
 const DashboardProfileRoute = DashboardProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
-  getParentRoute: () => DashboardLayoutRoute,
-} as any)
-const DashboardOrdersRoute = DashboardOrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => DashboardLayoutRoute,
-} as any)
-const DashboardFavoritesRoute = DashboardFavoritesRouteImport.update({
-  id: '/favorites',
-  path: '/favorites',
   getParentRoute: () => DashboardLayoutRoute,
 } as any)
 const DashboardDashboardRoute = DashboardDashboardRouteImport.update({
@@ -114,12 +90,8 @@ const PublicWardsWardIdRoute = PublicWardsWardIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthLayoutRouteWithChildren
-  '/search': typeof SearchRoute
   '/dashboard': typeof DashboardDashboardRoute
-  '/favorites': typeof DashboardFavoritesRoute
-  '/orders': typeof DashboardOrdersRoute
   '/profile': typeof DashboardProfileRoute
-  '/reviews': typeof DashboardReviewsRoute
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
@@ -130,12 +102,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/search': typeof SearchRoute
   '/dashboard': typeof DashboardDashboardRoute
-  '/favorites': typeof DashboardFavoritesRoute
-  '/orders': typeof DashboardOrdersRoute
   '/profile': typeof DashboardProfileRoute
-  '/reviews': typeof DashboardReviewsRoute
   '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth': typeof AuthIndexRoute
@@ -150,12 +118,8 @@ export interface FileRoutesById {
   '/_dashboard': typeof DashboardLayoutRouteWithChildren
   '/_public': typeof PublicLayoutRouteWithChildren
   '/auth': typeof AuthLayoutRouteWithChildren
-  '/search': typeof SearchRoute
   '/_dashboard/dashboard': typeof DashboardDashboardRoute
-  '/_dashboard/favorites': typeof DashboardFavoritesRoute
-  '/_dashboard/orders': typeof DashboardOrdersRoute
   '/_dashboard/profile': typeof DashboardProfileRoute
-  '/_dashboard/reviews': typeof DashboardReviewsRoute
   '/_dashboard/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
@@ -169,12 +133,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
-    | '/search'
     | '/dashboard'
-    | '/favorites'
-    | '/orders'
     | '/profile'
-    | '/reviews'
     | '/settings'
     | '/auth/signup'
     | '/auth/'
@@ -185,12 +145,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/search'
     | '/dashboard'
-    | '/favorites'
-    | '/orders'
     | '/profile'
-    | '/reviews'
     | '/settings'
     | '/auth/signup'
     | '/auth'
@@ -204,12 +160,8 @@ export interface FileRouteTypes {
     | '/_dashboard'
     | '/_public'
     | '/auth'
-    | '/search'
     | '/_dashboard/dashboard'
-    | '/_dashboard/favorites'
-    | '/_dashboard/orders'
     | '/_dashboard/profile'
-    | '/_dashboard/reviews'
     | '/_dashboard/settings'
     | '/auth/signup'
     | '/auth/'
@@ -224,18 +176,10 @@ export interface RootRouteChildren {
   DashboardLayoutRoute: typeof DashboardLayoutRouteWithChildren
   PublicLayoutRoute: typeof PublicLayoutRouteWithChildren
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
-  SearchRoute: typeof SearchRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/search': {
-      id: '/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof SearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -285,32 +229,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsRouteImport
       parentRoute: typeof DashboardLayoutRoute
     }
-    '/_dashboard/reviews': {
-      id: '/_dashboard/reviews'
-      path: '/reviews'
-      fullPath: '/reviews'
-      preLoaderRoute: typeof DashboardReviewsRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
     '/_dashboard/profile': {
       id: '/_dashboard/profile'
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof DashboardProfileRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/orders': {
-      id: '/_dashboard/orders'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof DashboardOrdersRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/favorites': {
-      id: '/_dashboard/favorites'
-      path: '/favorites'
-      fullPath: '/favorites'
-      preLoaderRoute: typeof DashboardFavoritesRouteImport
       parentRoute: typeof DashboardLayoutRoute
     }
     '/_dashboard/dashboard': {
@@ -353,19 +276,13 @@ declare module '@tanstack/react-router' {
 
 interface DashboardLayoutRouteChildren {
   DashboardDashboardRoute: typeof DashboardDashboardRoute
-  DashboardFavoritesRoute: typeof DashboardFavoritesRoute
-  DashboardOrdersRoute: typeof DashboardOrdersRoute
   DashboardProfileRoute: typeof DashboardProfileRoute
-  DashboardReviewsRoute: typeof DashboardReviewsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
 }
 
 const DashboardLayoutRouteChildren: DashboardLayoutRouteChildren = {
   DashboardDashboardRoute: DashboardDashboardRoute,
-  DashboardFavoritesRoute: DashboardFavoritesRoute,
-  DashboardOrdersRoute: DashboardOrdersRoute,
   DashboardProfileRoute: DashboardProfileRoute,
-  DashboardReviewsRoute: DashboardReviewsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
 }
 
@@ -410,7 +327,6 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardLayoutRoute: DashboardLayoutRouteWithChildren,
   PublicLayoutRoute: PublicLayoutRouteWithChildren,
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
-  SearchRoute: SearchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
