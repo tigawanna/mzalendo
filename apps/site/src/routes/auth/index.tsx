@@ -1,6 +1,5 @@
 import { Footer } from "@/components/navigation/Footer";
 import { ResponsiveGenericToolbar } from "@/components/navigation/ResponsiveGenericToolbar";
-
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { SigninComponent } from "./-components/SigninComponent";
@@ -8,6 +7,7 @@ import { SigninComponent } from "./-components/SigninComponent";
 const searchparams = z.object({
   returnTo: z.string().default("/"),
 });
+
 export const Route = createFileRoute("/auth/")({
   component: SigninPage,
   validateSearch: (search) => searchparams.parse(search),
@@ -21,14 +21,14 @@ export const Route = createFileRoute("/auth/")({
   head: () => ({
     meta: [
       {
-        title: "Mzalendo | Signin",
-        description: "Login to your account",
+        title: "Mzalendo | Sign In",
+        description: "Sign in with Google to access your account",
       },
     ],
   }),
 });
 
-export function SigninPage() {
+function SigninPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center">
       <ResponsiveGenericToolbar>

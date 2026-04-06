@@ -106,16 +106,7 @@ export function LandingNavbar() {
               {item.label}
             </a>
           ))}
-          <Link
-            to="/auth/signup"
-            search={{ returnTo: "/kitchens/new/wizard" }}
-            onClick={() => setMobileOpen(false)}
-          >
-            <Button variant="outline" className="w-full rounded-xl">
-              Start Your Kitchen
-            </Button>
-          </Link>
-          <Link to="/auth" search={{ returnTo: pathname }}>
+          <Link to="/auth" search={{ returnTo: pathname }} onClick={() => setMobileOpen(false)}>
             <Button className="w-full rounded-xl bg-earth-green-700 text-white hover:bg-earth-green-800">
               Sign In
             </Button>

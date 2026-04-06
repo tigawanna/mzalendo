@@ -9,6 +9,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",
     "types": ["./worker-configuration.d.ts", "node", "better-sqlite3"],
+    "noEmit": true,
     "paths": {
       "@api/*": ["./src/*"]
     }

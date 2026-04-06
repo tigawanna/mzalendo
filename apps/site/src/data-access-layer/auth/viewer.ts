@@ -9,12 +9,10 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 type ViewerUser = BetterAuthSession["user"];
 type ViewerSession = BetterAuthSession["session"];
 
-// export type BetterAuthUserRoles = "tenant" | "staff" | "admin" | "manager";
 export type TViewer = {
   user?: ViewerUser;
   session?: ViewerSession;
 };
-export type TViewerLoginPayload = { email: string; password: string };
 
 export const viewerqueryOptions = queryOptions({
   queryKey: ["viewer"],
