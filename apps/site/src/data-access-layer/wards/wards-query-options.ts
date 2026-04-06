@@ -22,18 +22,19 @@ export const wardsListQueryOptions = (params?: WardsQueryParams) => {
     queryFn: async () => {
       const response = await honoClient.api.wards.$get({
         query: {
-          page,
-          perPage,
+          page: page.toString(),
+          perPage: perPage.toString(),
           sortOrder,
           q: params?.q,
-          countyCode: params?.countyCode,
-          constituencyCode: params?.constituencyCode,
+          countyCode: params?.countyCode?.toString(),
+          constituencyCode: params?.constituencyCode?.toString(),
         },
       });
       if (!response.ok) throw new Error("Failed to fetch wards");
       return (await response.json()) as WardsListResponse;
     },
-    staleTime: 1000 * 60 * 10,
+    placeholderData:(prevData) => prevData,
+    staleTime: Infinity,
   });
 };
 
@@ -53,15 +54,16 @@ export const wardsByLocationQueryOptions = (params: {
     queryFn: async () => {
       const response = await honoClient.api.wards["by-location"].$get({
         query: {
-          lat: params.lat,
-          lng: params.lng,
-          limit: params.limit ?? 5,
+          lat: params.lat.toString(),
+          lng: params.lng.toString(),
+          limit: (params.limit ?? 5).toString(),
         },
       });
       if (!response.ok) throw new Error("Failed to fetch wards by location");
       return (await response.json()) as { data: WardWithDistance[] };
     },
     enabled: params.enabled ?? true,
+    placeholderData: (prevData) => prevData,
     staleTime: 1000 * 60 * 5,
   });
 

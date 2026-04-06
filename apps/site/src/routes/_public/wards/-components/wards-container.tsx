@@ -8,12 +8,12 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { wardsListQueryOptions } from "@/data-access-layer/wards/wards-query-options";
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Loader, SearchX } from "lucide-react";
 import ResponsivePagination from "react-responsive-pagination";
-import { WardsFilters } from "./ward-filters";
 import { WardCard } from "./ward-card";
+import { WardsFilters } from "./ward-filters";
 import { WardsHeader } from "./wards-header";
 import { WardsTable } from "./wards-table";
 
@@ -21,7 +21,7 @@ export default function WardsContainer() {
   const wardsSearch = useSearch({ from: "/_public/wards/" });
   const navigate = useNavigate({ from: "/wards/" });
 
-  const { data: response, isLoading } = useQuery(
+  const { data: response, isLoading } = useSuspenseQuery(
     wardsListQueryOptions({
       page: wardsSearch.page,
       perPage: wardsSearch.perPage,

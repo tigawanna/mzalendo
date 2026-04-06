@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Loader } from "lucide-react";
 
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import z from "zod";
 
 const WardTsdb = lazy(() => import("./-components/wards-container"));
@@ -25,9 +24,7 @@ export const Route = createFileRoute("/_public/wards/")({
 function RouteComponent() {
   return (
     <div className="w-full h-full flex flex-col">
-      <Suspense fallback={<Loader className="size-10 animate-spin" />}>
-        <WardTsdb />
-      </Suspense>
+      <WardTsdb />
     </div>
   );
 }
