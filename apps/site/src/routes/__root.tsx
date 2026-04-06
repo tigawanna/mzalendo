@@ -28,6 +28,7 @@ const searchparams = z.object({
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: async ({ context }) => {
     const viewer = await context.queryClient.ensureQueryData(viewerqueryOptions);
+    // console.log("viewer", viewer);
     return { viewer: viewer.data };
   },
   head: () => ({
