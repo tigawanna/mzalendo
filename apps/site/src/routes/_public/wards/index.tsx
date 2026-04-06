@@ -4,7 +4,7 @@ import { Loader } from "lucide-react";
 import { lazy, Suspense } from "react";
 import z from "zod";
 
-const WardTsdb = lazy(() => import("./-components/wards-cntainer"));
+const WardTsdb = lazy(() => import("./-components/wards-container"));
 
 const searchParams = z.object({
   q: z.string().optional().default(""),

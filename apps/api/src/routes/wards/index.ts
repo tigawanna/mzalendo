@@ -80,7 +80,6 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     async (c) => {
       const { page, perPage, sortOrder, q, countyCode, constituencyCode } =
         c.req.valid("query");
-      console.log("query = ",{ page, perPage, sortOrder, q, countyCode, constituencyCode });
       const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
       const offset = (page - 1) * perPage;
       const where = buildFilters({ q, countyCode, constituencyCode });

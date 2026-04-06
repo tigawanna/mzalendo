@@ -24,4 +24,6 @@ export interface WardsQueryParams {
   perPage?: number;
   sortOrder?: "asc" | "desc";
   q?: string;
+  countyCode?: number;
+  constituencyCode?: number;
 }

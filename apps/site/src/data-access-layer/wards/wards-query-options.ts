@@ -7,22 +7,27 @@ import type { Ward } from "@/utils/types/ward";
 
 export type WardsListResponse = PaginatedResponse<Ward>;
 
-export const wardsListQueryOptions = (params?: WardsQueryParams) =>
-  queryOptions({
+const DEFAULT_PER_PAGE = 50;
+
+export const wardsListQueryOptions = (params?: WardsQueryParams) => {
+  const page = params?.page ?? 1;
+  const perPage = params?.perPage ?? DEFAULT_PER_PAGE;
+  const sortOrder = params?.sortOrder ?? "asc";
+
+  return queryOptions({
     queryKey: [
       queryKeyPrefixes.wards,
-      params?.page ?? 1,
-      params?.perPage ?? 20,
-      params?.sortOrder ?? "asc",
-      params?.q,
+      { page, perPage, sortOrder, q: params?.q, countyCode: params?.countyCode, constituencyCode: params?.constituencyCode },
     ] as const,
     queryFn: async () => {
       const response = await honoClient.api.wards.$get({
         query: {
-          page: String(params?.page ?? 1),
-          perPage: String(params?.perPage ?? 20),
-          sortOrder: params?.sortOrder ?? "asc",
-          ...(params?.q ? { q: params.q } : {}),
+          page,
+          perPage,
+          sortOrder,
+          q: params?.q,
+          countyCode: params?.countyCode,
+          constituencyCode: params?.constituencyCode,
         },
       });
       if (!response.ok) throw new Error("Failed to fetch wards");
@@ -30,6 +35,7 @@ export const wardsListQueryOptions = (params?: WardsQueryParams) =>
     },
     staleTime: 1000 * 60 * 10,
   });
+};
 
 export const wardsByLocationQueryOptions = (params: {
   lat: number;
@@ -47,9 +53,9 @@ export const wardsByLocationQueryOptions = (params: {
     queryFn: async () => {
       const response = await honoClient.api.wards["by-location"].$get({
         query: {
-          lat: String(params.lat),
-          lng: String(params.lng),
-          limit: String(params.limit ?? 5),
+          lat: params.lat,
+          lng: params.lng,
+          limit: params.limit ?? 5,
         },
       });
       if (!response.ok) throw new Error("Failed to fetch wards by location");

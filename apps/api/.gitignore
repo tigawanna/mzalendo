@@ -1,6 +1,11 @@
 # prod
 dist/
 
+# build artifacts in src
+src/**/*.d.ts
+src/**/*.d.ts.map
+src/**/*.js
+
 # dev
 .yarn/
 !.yarn/releases

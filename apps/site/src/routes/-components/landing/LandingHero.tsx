@@ -55,7 +55,7 @@ export function LandingHero() {
           >
             <Link
               to="/wards"
-              search={{ page: 1, perPage: 24, sortBy: "name", sortOrder: "asc", q: "" }}
+              search={{ page: 1, perPage: 50, sortBy: "name", sortOrder: "asc", q: "" }}
             >
               <Button
                 size="lg"

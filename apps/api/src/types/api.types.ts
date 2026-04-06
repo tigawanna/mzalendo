@@ -11,7 +11,7 @@ export const searchSchema = z.object({
 });
 
 export const idParamSchema = z.object({
-  id: z.coerce.number().int().positive(),
+  id: z.number().int().positive(),
 });
 
 export interface PaginatedResponse<T> {
