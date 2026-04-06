@@ -7,6 +7,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { HotkeyHints } from "@/components/hotkey-hints/hotkey-hints";
 import { IndeterminateProgress } from "@/components/ui/progress";
 import { wardsCursorQueryOptions } from "@/data-access-layer/wards/wards-infinite-query-options";
 import { useGeolocation } from "@/hooks/use-geolocation";
@@ -19,6 +20,10 @@ import { WardCard } from "./ward-card";
 import { CURSOR_SORT_OPTIONS, WardsFilters } from "./ward-filters";
 import { WardsHeader } from "./wards-header";
 import { WardsTable } from "./wards-table";
+
+const PAGINATION_HOTKEYS = new Set(["ArrowLeft", "ArrowRight"]);
+const paginationHotkeyFilter = (reg: { hotkey: string }) =>
+  PAGINATION_HOTKEYS.has(reg.hotkey);
 
 export default function WardsContainer() {
   const wardsSearch = useSearch({ from: "/_public/wards/" });
@@ -154,6 +159,7 @@ export default function WardsContainer() {
   return (
     <PageWrapper totalItems={totalItems} isRefetching={isPlaceholderData}>
       <div className="w-full flex flex-col gap-6">
+        <HotkeyHints filter={paginationHotkeyFilter} className="mx-auto hidden md:flex" />
         <div className={cn("hidden md:block", isPlaceholderData && "opacity-60 pointer-events-none")}>
           <WardsTable items={items} />
         </div>
