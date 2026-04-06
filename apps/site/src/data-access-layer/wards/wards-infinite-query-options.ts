@@ -46,5 +46,6 @@ export const wardsCursorQueryOptions = (params?: WardsCursorParams) => {
       return (await response.json()) as WardsCursorResponse;
     },
     staleTime: Infinity,
+    placeholderData: (prevData) => prevData,
   });
 };

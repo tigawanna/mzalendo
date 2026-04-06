@@ -4,10 +4,12 @@ import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanst
 import appCss from "../styles.css?url";
 import paginationCss from "../components/pagination/pagination.css?url";
 
+import { CommandMenu } from "@/components/command-menu/command-menu";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TanstackDevtools } from "@/lib/tanstack/devtools/devtools";
 import { ThemeProvider } from "@/lib/tanstack/router/theme-provider";
+import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import type { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { PacerProvider } from "@tanstack/react-pacer";
@@ -86,15 +88,18 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <PacerProvider>
-          <ThemeProvider defaultTheme="system" storageKey="mzalendo.theme">
-            <TooltipProvider>
+        <HotkeysProvider>
+          <PacerProvider>
+            <ThemeProvider defaultTheme="system" storageKey="mzalendo.theme">
+              <TooltipProvider>
               {children}
+              <CommandMenu />
               <TanstackDevtools />
               <Toaster />
-            </TooltipProvider>
-          </ThemeProvider>
-        </PacerProvider>
+              </TooltipProvider>
+            </ThemeProvider>
+          </PacerProvider>
+        </HotkeysProvider>
         <Scripts />
       </body>
     </html>

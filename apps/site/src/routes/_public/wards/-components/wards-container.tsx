@@ -7,8 +7,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { IndeterminateProgress } from "@/components/ui/progress";
 import { wardsCursorQueryOptions } from "@/data-access-layer/wards/wards-infinite-query-options";
 import { useGeolocation } from "@/hooks/use-geolocation";
+import { cn } from "@/lib/utils";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Loader, SearchX } from "lucide-react";
@@ -27,7 +30,7 @@ export default function WardsContainer() {
   const hasCoords = geo.latitude !== null && geo.longitude !== null;
   const sortBy = isDistanceSort && hasCoords ? "distance" : "name";
 
-  const { data, isPending } = useQuery(
+  const { data, isPending, isPlaceholderData } = useQuery(
     wardsCursorQueryOptions({
       cursor: wardsSearch.cursor,
       direction: wardsSearch.direction,
@@ -41,10 +44,39 @@ export default function WardsContainer() {
     }),
   );
 
+  const hasNext = data?.hasNext ?? false;
+  const hasPrev = data?.hasPrev ?? false;
+
+  function goNext() {
+    if (data?.hasNext && data.nextCursor) {
+      navigate({
+        search: { ...wardsSearch, cursor: data.nextCursor, direction: "forward" as const },
+      });
+    }
+  }
+
+  function goPrev() {
+    if (data?.hasPrev && data.prevCursor) {
+      navigate({
+        search: { ...wardsSearch, cursor: data.prevCursor, direction: "backward" as const },
+      });
+    }
+  }
+
+  useHotkey("ArrowRight", goNext, {
+    enabled: hasNext && !isPlaceholderData,
+    conflictBehavior: "allow",
+    meta: { name: "Next page", description: "Navigate to the next page of wards" },
+  });
+  useHotkey("ArrowLeft", goPrev, {
+    enabled: hasPrev && !isPlaceholderData,
+    conflictBehavior: "allow",
+    meta: { name: "Previous page", description: "Navigate to the previous page of wards" },
+  });
+
   if (isPending) {
     return (
       <PageWrapper>
-        pp pending
         <div className="flex flex-col items-center justify-center h-full w-full gap-3 py-20">
           <Loader className="size-6 animate-spin text-primary" />
         </div>
@@ -93,23 +125,7 @@ export default function WardsContainer() {
     );
   }
 
-  const { items, totalItems, hasNext, hasPrev, nextCursor, prevCursor } = data;
-
-  function goNext() {
-    if (hasNext && nextCursor) {
-      navigate({
-        search: { ...wardsSearch, cursor: nextCursor, direction: "forward" },
-      });
-    }
-  }
-
-  function goPrev() {
-    if (hasPrev && prevCursor) {
-      navigate({
-        search: { ...wardsSearch, cursor: prevCursor, direction: "backward" },
-      });
-    }
-  }
+  const { items, totalItems } = data;
 
   if (isDistanceSort && !hasCoords) {
     return (
@@ -136,13 +152,13 @@ export default function WardsContainer() {
   }
 
   return (
-    <PageWrapper totalItems={totalItems}>
+    <PageWrapper totalItems={totalItems} isRefetching={isPlaceholderData}>
       <div className="w-full flex flex-col gap-6">
-        <div className="hidden md:block">
+        <div className={cn("hidden md:block", isPlaceholderData && "opacity-60 pointer-events-none")}>
           <WardsTable items={items} />
         </div>
 
-        <div className="flex flex-col gap-4 md:hidden">
+        <div className={cn("flex flex-col gap-4 md:hidden", isPlaceholderData && "opacity-60 pointer-events-none")}>
           {items.map((ward) => (
             <WardCard key={ward.id} ward={ward} />
           ))}
@@ -152,10 +168,14 @@ export default function WardsContainer() {
           <Button
             variant="outline"
             size="sm"
-            disabled={!hasPrev}
+            disabled={!hasPrev || isPlaceholderData}
             onClick={goPrev}
             className="gap-1.5">
-            <ChevronLeft className="size-4" />
+            {isPlaceholderData ? (
+              <Loader className="size-4 animate-spin" />
+            ) : (
+              <ChevronLeft className="size-4" />
+            )}
             Previous
           </Button>
 
@@ -166,11 +186,15 @@ export default function WardsContainer() {
           <Button
             variant="outline"
             size="sm"
-            disabled={!hasNext}
+            disabled={!hasNext || isPlaceholderData}
             onClick={goNext}
             className="gap-1.5">
             Next
-            <ChevronRight className="size-4" />
+            {isPlaceholderData ? (
+              <Loader className="size-4 animate-spin" />
+            ) : (
+              <ChevronRight className="size-4" />
+            )}
           </Button>
         </div>
       </div>
@@ -181,9 +205,10 @@ export default function WardsContainer() {
 interface PageWrapperProps {
   children: React.ReactNode;
   totalItems?: number;
+  isRefetching?: boolean;
 }
 
-function PageWrapper({ children, totalItems }: PageWrapperProps) {
+function PageWrapper({ children, totalItems, isRefetching }: PageWrapperProps) {
   const wardsSearch = useSearch({ from: "/_public/wards/" });
   const navigate = useNavigate({ from: "/wards/" });
 
@@ -200,6 +225,7 @@ function PageWrapper({ children, totalItems }: PageWrapperProps) {
 
   return (
     <div className="flex w-full h-full min-h-0 flex-col gap-4">
+      {isRefetching && <IndeterminateProgress />}
       <div className="shrink-0 w-full flex flex-col gap-2">
         <div className="hidden md:block">
           <WardsHeader totalItems={totalItems} />
