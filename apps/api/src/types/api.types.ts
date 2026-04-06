@@ -1,18 +1,5 @@
 import { z } from "zod";
 
-function stripEmpty(val: unknown): unknown {
-  if (typeof val !== "object" || val === null) return val;
-  return Object.fromEntries(
-    Object.entries(val as Record<string, unknown>).filter(
-      ([, v]) => v !== undefined && v !== "",
-    ),
-  );
-}
-
-export function querySchema<T extends z.ZodTypeAny>(schema: T) {
-  return z.preprocess(stripEmpty, schema);
-}
-
 export const paginationSchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   perPage: z.coerce.number().int().min(1).max(2000).default(30),

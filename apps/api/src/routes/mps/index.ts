@@ -6,7 +6,6 @@ import { adminGuard } from "@api/middleware/admin-guard";
 import {
   buildPaginatedResponse,
   idParamSchema,
-  querySchema,
 } from "@api/types/api.types";
 import { mpListSchema } from "@api/types/mp.types";
 import { zValidator } from "@hono/zod-validator";
@@ -54,7 +53,7 @@ const listSelect = {
 export const mpsRoute = new Hono<{ Bindings: CloudflareBindings }>()
   .get(
     "/",
-    zValidator("query", querySchema(mpListSchema)),
+    zValidator("query", mpListSchema),
     async (c) => {
       const { page, perPage, sortOrder, q, constituencyCode, partyId, current } =
         c.req.valid("query");

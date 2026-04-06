@@ -4,7 +4,6 @@ import { adminGuard } from "@api/middleware/admin-guard";
 import {
   buildPaginatedResponse,
   idParamSchema,
-  querySchema,
 } from "@api/types/api.types";
 import { countyListSchema } from "@api/types/county.types";
 import { zValidator } from "@hono/zod-validator";
@@ -14,7 +13,7 @@ import { Hono } from "hono";
 const { geometry: _geo, ...listColumns } = getTableColumns(kenyaCounties);
 
 export const countiesRoute = new Hono<{ Bindings: CloudflareBindings }>()
-  .get("/", zValidator("query", querySchema(countyListSchema)), async (c) => {
+  .get("/", zValidator("query", countyListSchema), async (c) => {
     const { page, perPage, sortOrder, q } = c.req.valid("query");
     const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
     const offset = (page - 1) * perPage;

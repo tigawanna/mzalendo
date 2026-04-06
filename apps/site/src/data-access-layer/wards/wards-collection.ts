@@ -8,11 +8,16 @@ export const wardsCollection = createCollection(
     id: "wards",
     queryKey: ["wards"],
     queryFn: async () => {
+      // const response4 = await honoClient.api.wards["by-location"].$get({ query:{
+
+      // } })  
       const response = await honoClient.api.wards.$get({
         query: {
-          page: 1,
-          perPage: 2000,
+          page: "1",
+          perPage: "2000",
           sortOrder: "asc",
+          
+
         },
       });
       if (!response.ok) throw new Error("Failed to fetch wards");

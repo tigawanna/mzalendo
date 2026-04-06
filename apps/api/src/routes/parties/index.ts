@@ -4,7 +4,6 @@ import { adminGuard } from "@api/middleware/admin-guard";
 import {
   buildPaginatedResponse,
   idParamSchema,
-  querySchema,
 } from "@api/types/api.types";
 import { partyListSchema } from "@api/types/party.types";
 import { zValidator } from "@hono/zod-validator";
@@ -14,7 +13,7 @@ import { Hono } from "hono";
 export const partiesRoute = new Hono<{ Bindings: CloudflareBindings }>()
   .get(
     "/",
-    zValidator("query", querySchema(partyListSchema)),
+    zValidator("query", partyListSchema),
     async (c) => {
       const { page, perPage, sortOrder, q } = c.req.valid("query");
       const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });

@@ -6,7 +6,6 @@ import { adminGuard } from "@api/middleware/admin-guard";
 import {
   buildPaginatedResponse,
   idParamSchema,
-  querySchema,
 } from "@api/types/api.types";
 import { mcaListSchema } from "@api/types/mca.types";
 import { zValidator } from "@hono/zod-validator";
@@ -54,7 +53,7 @@ const listSelect = {
 export const mcasRoute = new Hono<{ Bindings: CloudflareBindings }>()
   .get(
     "/",
-    zValidator("query", querySchema(mcaListSchema)),
+    zValidator("query", mcaListSchema),
     async (c) => {
       const { page, perPage, sortOrder, q, wardId, partyId, current } = c.req.valid("query");
       const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });

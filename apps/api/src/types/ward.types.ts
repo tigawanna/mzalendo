@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { paginationSchema, searchSchema } from "./api.types";
 
-export const wardListSchema = paginationSchema.merge(searchSchema).extend({
+export const wardListSchema = paginationSchema.extend({
+  ...searchSchema.shape,
   countyCode: z.coerce.number().int().positive().optional(),
   constituencyCode: z.coerce.number().int().positive().optional(),
 });

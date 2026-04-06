@@ -5,7 +5,6 @@ import { kenyaWards } from "@api/db/schema/wards";
 import {
   buildPaginatedResponse,
   idParamSchema,
-  querySchema,
 } from "@api/types/api.types";
 import { wardByLocationSchema, wardListSchema } from "@api/types/ward.types";
 import { zValidator } from "@hono/zod-validator";
@@ -77,7 +76,7 @@ function wardsCountQuery(db: ReturnType<typeof getDrizzleInstance>) {
 export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
   .get(
     "/",
-    zValidator("query", querySchema(wardListSchema)),
+    zValidator("query", wardListSchema),
     async (c) => {
       const { page, perPage, sortOrder, q, countyCode, constituencyCode } =
         c.req.valid("query");

@@ -5,7 +5,6 @@ import { adminGuard } from "@api/middleware/admin-guard";
 import {
   buildPaginatedResponse,
   idParamSchema,
-  querySchema,
 } from "@api/types/api.types";
 import { constituencyListSchema } from "@api/types/constituency.types";
 import { zValidator } from "@hono/zod-validator";
@@ -40,7 +39,7 @@ function buildFilters(params: { q?: string; countyCode?: number }): SQL | undefi
 export const constituenciesRoute = new Hono<{ Bindings: CloudflareBindings }>()
   .get(
     "/",
-    zValidator("query", querySchema(constituencyListSchema)),
+    zValidator("query", constituencyListSchema),
     async (c) => {
       const { page, perPage, sortOrder, q, countyCode } = c.req.valid("query");
       const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });

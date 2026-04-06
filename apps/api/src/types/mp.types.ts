@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { paginationSchema, searchSchema } from "./api.types";
 
-export const mpListSchema = paginationSchema.merge(searchSchema).extend({
+export const mpListSchema = paginationSchema.extend({
+  ...searchSchema.shape,
   constituencyCode: z.coerce.number().int().positive().optional(),
   partyId: z.coerce.number().int().positive().optional(),
   current: z
