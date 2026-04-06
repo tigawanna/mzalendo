@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_public/wards/")({
 
 function RouteComponent() {
   return (
-    <div className="w-full h-full flex flex-col">
+    <div className="w-full h-full flex flex-col px-4 py-4">
       <WardsList />
     </div>
   );
