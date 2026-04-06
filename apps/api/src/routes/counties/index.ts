@@ -1,6 +1,7 @@
 import { getDrizzleInstance } from "@api/db/pg/client";
 import { kenyaCounties } from "@api/db/schema/counties";
 import { adminGuard } from "@api/middleware/admin-guard";
+import { KENYA_TOTALS } from "@api/constants/kenya";
 import {
   buildPaginatedResponse,
   idParamSchema,
@@ -20,18 +21,23 @@ export const countiesRoute = new Hono<{ Bindings: CloudflareBindings }>()
 
     const whereClause = q ? ilike(kenyaCounties.name, `%${q}%`) : undefined;
 
-    const [{ total }] = whereClause
-      ? await db.select({ total: count() }).from(kenyaCounties).where(whereClause)
-      : await db.select({ total: count() }).from(kenyaCounties);
-
-    const baseQuery = db
+    let dataQuery = db
       .select(listColumns)
       .from(kenyaCounties)
       .orderBy(sortOrder === "desc" ? desc(kenyaCounties.name) : asc(kenyaCounties.name))
       .limit(perPage)
       .offset(offset);
 
-    const items = whereClause ? await baseQuery.where(whereClause) : await baseQuery;
+    if (whereClause) {
+      dataQuery = dataQuery.where(whereClause) as typeof dataQuery;
+    }
+
+    const [items, total] = whereClause
+      ? await Promise.all([
+          dataQuery,
+          db.select({ total: count() }).from(kenyaCounties).where(whereClause).then((r) => r[0].total),
+        ])
+      : [await dataQuery, KENYA_TOTALS.counties];
 
     return c.json(buildPaginatedResponse({ items, page, perPage, totalItems: total }));
   })

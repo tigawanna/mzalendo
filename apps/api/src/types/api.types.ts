@@ -22,6 +22,13 @@ export interface PaginatedResponse<T> {
   totalPages: number;
 }
 
+export interface CursorPaginatedResponse<T> {
+  items: T[];
+  nextCursor: string | null;
+  hasNext: boolean;
+  totalItems: number;
+}
+
 export function buildPaginatedResponse<T>(params: {
   items: T[];
   page: number;

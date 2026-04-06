@@ -27,3 +27,21 @@ export interface WardsQueryParams {
   countyCode?: number;
   constituencyCode?: number;
 }
+
+export interface WardsCursorParams {
+  limit?: number;
+  sortOrder?: "asc" | "desc";
+  sortBy?: "name" | "distance";
+  q?: string;
+  countyCode?: number;
+  constituencyCode?: number;
+  lat?: number;
+  lng?: number;
+}
+
+export interface WardsCursorResponse {
+  items: Ward[];
+  nextCursor: string | null;
+  hasNext: boolean;
+  totalItems: number;
+}

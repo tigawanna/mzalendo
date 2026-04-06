@@ -17,5 +17,18 @@ export const wardByLocationSchema = z.object({
   limit: z.coerce.number().int().min(1).max(10).default(1),
 });
 
+export const wardCursorSchema = z.object({
+  cursor: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  sortOrder: z.enum(["asc", "desc"]).default("asc"),
+  sortBy: z.enum(["name", "distance"]).default("name"),
+  q: z.string().min(1).optional(),
+  countyCode: z.coerce.number().int().positive().optional(),
+  constituencyCode: z.coerce.number().int().positive().optional(),
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
+});
+
 export type WardListQuery = z.infer<typeof wardListSchema>;
+export type WardCursorQuery = z.infer<typeof wardCursorSchema>;
 export type WardIdParam = z.infer<typeof wardIdParamSchema>;

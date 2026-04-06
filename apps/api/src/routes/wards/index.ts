@@ -2,11 +2,17 @@ import { getDrizzleInstance } from "@api/db/pg/client";
 import { kenyaConstituencies } from "@api/db/schema/constituencies";
 import { kenyaCounties } from "@api/db/schema/counties";
 import { kenyaWards } from "@api/db/schema/wards";
+import { KENYA_TOTALS } from "@api/constants/kenya";
 import {
   buildPaginatedResponse,
   idParamSchema,
 } from "@api/types/api.types";
-import { wardByLocationSchema, wardListSchema } from "@api/types/ward.types";
+import {
+  wardByLocationSchema,
+  wardCursorSchema,
+  wardListSchema,
+} from "@api/types/ward.types";
+import type { CursorPaginatedResponse } from "@api/types/api.types";
 import { zValidator } from "@hono/zod-validator";
 import {
   and,
@@ -84,9 +90,6 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
       const offset = (page - 1) * perPage;
       const where = buildFilters({ q, countyCode, constituencyCode });
 
-      const countQ = wardsCountQuery(db);
-      const [{ total }] = where ? await countQ.where(where) : await countQ;
-
       let dataQ = wardsBaseQuery(db)
         .orderBy(sortOrder === "desc" ? desc(kenyaWards.name) : asc(kenyaWards.name))
         .limit(perPage)
@@ -96,11 +99,107 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
         dataQ = dataQ.where(where) as typeof dataQ;
       }
 
-      const items = await dataQ;
+      const [items, total] = where
+        ? await Promise.all([
+            dataQ,
+            wardsCountQuery(db).where(where).then((r) => r[0].total),
+          ])
+        : [await dataQ, KENYA_TOTALS.wards];
 
       return c.json(buildPaginatedResponse({ items, page, perPage, totalItems: total }));
     },
   )
+  .get("/paged", zValidator("query", wardCursorSchema), async (c) => {
+    const { cursor, limit, sortOrder, sortBy, q, countyCode, constituencyCode, lat, lng } =
+      c.req.valid("query");
+    const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
+    const where = buildFilters({ q, countyCode, constituencyCode });
+
+    const isDistanceSort = sortBy === "distance" && lat !== undefined && lng !== undefined;
+    const point = isDistanceSort
+      ? sql`ST_SetSRID(ST_Point(${lng}, ${lat}), 4326)`
+      : undefined;
+
+    const distanceExpr = point
+      ? sql<number>`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`
+      : undefined;
+
+    let decoded: { id: number; v: string | number } | null = null;
+    if (cursor) {
+      try {
+        decoded = JSON.parse(atob(cursor));
+      } catch {
+        return c.json({ error: "Invalid cursor" }, 400);
+      }
+    }
+
+    const cursorCondition = decoded
+      ? isDistanceSort && distanceExpr
+        ? sortOrder === "asc"
+          ? sql`(${distanceExpr}, ${kenyaWards.id}) > (${decoded.v}, ${decoded.id})`
+          : sql`(${distanceExpr}, ${kenyaWards.id}) < (${decoded.v}, ${decoded.id})`
+        : sortOrder === "asc"
+          ? sql`(${kenyaWards.name}, ${kenyaWards.id}) > (${decoded.v}, ${decoded.id})`
+          : sql`(${kenyaWards.name}, ${kenyaWards.id}) < (${decoded.v}, ${decoded.id})`
+      : undefined;
+
+    const allConditions = [where, cursorCondition].filter(Boolean) as SQL[];
+    const combinedWhere = allConditions.length > 0 ? and(...allConditions) : undefined;
+
+    const orderBy =
+      isDistanceSort && distanceExpr
+        ? sortOrder === "asc"
+          ? [asc(distanceExpr), asc(kenyaWards.id)]
+          : [desc(distanceExpr), desc(kenyaWards.id)]
+        : sortOrder === "asc"
+          ? [asc(kenyaWards.name), asc(kenyaWards.id)]
+          : [desc(kenyaWards.name), desc(kenyaWards.id)];
+
+    const selectFields = {
+      ...wardColumns,
+      constituency: kenyaConstituencies.name,
+      constituencyCode: kenyaConstituencies.code,
+      county: kenyaCounties.name,
+      countyCode: kenyaCounties.code,
+      ...(distanceExpr ? { distance: distanceExpr.as("distance") } : {}),
+    };
+
+    let dataQ = db
+      .select(selectFields)
+      .from(kenyaWards)
+      .innerJoin(kenyaConstituencies, eq(kenyaWards.constituencyId, kenyaConstituencies.id))
+      .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
+      .orderBy(...orderBy)
+      .limit(limit + 1);
+
+    if (combinedWhere) {
+      dataQ = dataQ.where(combinedWhere) as typeof dataQ;
+    }
+
+    const [rows, totalItems] = where
+      ? await Promise.all([
+          dataQ,
+          wardsCountQuery(db).where(where).then((r) => r[0].total),
+        ])
+      : [await dataQ, KENYA_TOTALS.wards];
+
+    const hasNext = rows.length > limit;
+    const items = hasNext ? rows.slice(0, limit) : rows;
+
+    let nextCursor: string | null = null;
+    if (hasNext && items.length > 0) {
+      const last = items[items.length - 1];
+      const sortValue = isDistanceSort ? (last as Record<string, unknown>).distance : last.name;
+      nextCursor = btoa(JSON.stringify({ id: last.id, v: sortValue }));
+    }
+
+    return c.json({
+      items,
+      nextCursor,
+      hasNext,
+      totalItems,
+    } satisfies CursorPaginatedResponse<(typeof items)[number]>);
+  })
   .get("/by-location", zValidator("query", wardByLocationSchema), async (c) => {
     const { lat, lng, limit } = c.req.valid("query");
     const point = sql`ST_SetSRID(ST_Point(${lng}, ${lat}), 4326)`;

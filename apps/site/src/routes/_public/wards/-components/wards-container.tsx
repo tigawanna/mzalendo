@@ -7,11 +7,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { wardsListQueryOptions } from "@/data-access-layer/wards/wards-query-options";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { wardsInfiniteQueryOptions } from "@/data-access-layer/wards/wards-infinite-query-options";
+import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Loader, SearchX } from "lucide-react";
-import ResponsivePagination from "react-responsive-pagination";
+import { ChevronLeft, ChevronRight, Loader, SearchX } from "lucide-react";
+import { useState } from "react";
 import { WardCard } from "./ward-card";
 import { WardsFilters } from "./ward-filters";
 import { WardsHeader } from "./wards-header";
@@ -20,33 +20,43 @@ import { WardsTable } from "./wards-table";
 export default function WardsContainer() {
   const wardsSearch = useSearch({ from: "/_public/wards/" });
   const navigate = useNavigate({ from: "/wards/" });
+  const [pageIndex, setPageIndex] = useState(0);
 
-  const { data: response, isLoading } = useSuspenseQuery(
-    wardsListQueryOptions({
-      page: wardsSearch.page,
-      perPage: wardsSearch.perPage,
-      sortOrder: wardsSearch.sortOrder,
-      q: wardsSearch.q || undefined,
-    }),
-  );
-
-  const items = response?.items ?? [];
-  const totalItems = response?.totalItems ?? 0;
-  const totalPages = response?.totalPages ?? 0;
-  const offset = (wardsSearch.page - 1) * wardsSearch.perPage;
-
-  if (isLoading) {
-    return (
-      <PageWrapper totalPages={totalPages}>
-        <div className="flex flex- min-h-[70vh] overflow-hidden items-center justify-center h-full w-full">
-          <Loader className="size-8 animate-spin text-primary" />
-        </div>
-      </PageWrapper>
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useSuspenseInfiniteQuery(
+      wardsInfiniteQueryOptions({
+        limit: wardsSearch.perPage,
+        sortOrder: wardsSearch.sortOrder,
+        q: wardsSearch.q || undefined,
+      }),
     );
+
+  const currentPage = data.pages[pageIndex];
+  const items = currentPage?.items ?? [];
+  const totalItems = data.pages[0]?.totalItems ?? 0;
+  const totalPages = Math.ceil(totalItems / wardsSearch.perPage);
+  const currentPageNumber = pageIndex + 1;
+  const hasPrev = pageIndex > 0;
+  const hasNext = pageIndex < data.pages.length - 1 || hasNextPage;
+
+  async function goNext() {
+    if (pageIndex < data.pages.length - 1) {
+      setPageIndex((p) => p + 1);
+    } else if (hasNextPage) {
+      await fetchNextPage();
+      setPageIndex((p) => p + 1);
+    }
   }
-  if (items.length === 0) {
+
+  function goPrev() {
+    if (pageIndex > 0) {
+      setPageIndex((p) => p - 1);
+    }
+  }
+
+  if (items.length === 0 && !isFetchingNextPage) {
     return (
-      <PageWrapper totalPages={totalPages}>
+      <PageWrapper totalItems={totalItems}>
         <div className="flex flex-col items-center justify-center h-full w-full">
           <Empty className="my-8 bg-base-200 rounded-2xl max-w-[60%] max-h-[40%]">
             <EmptyHeader>
@@ -75,11 +85,12 @@ export default function WardsContainer() {
       </PageWrapper>
     );
   }
+
   return (
-    <PageWrapper totalPages={totalPages} totalItems={totalItems}>
+    <PageWrapper totalItems={totalItems}>
       <div className="w-full flex flex-col gap-6">
         <div className="hidden md:block">
-          <WardsTable items={items} currentPage={wardsSearch.page} perPage={wardsSearch.perPage} />
+          <WardsTable items={items} currentPage={currentPageNumber} perPage={wardsSearch.perPage} />
         </div>
 
         <div className="flex flex-col gap-4 md:hidden">
@@ -88,14 +99,41 @@ export default function WardsContainer() {
           ))}
         </div>
 
-        <p className="text-center text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground md:text-left md:text-sm">
-          Showing{" "}
-          <span className="font-semibold text-foreground">
-            {offset + 1}–{Math.min(offset + wardsSearch.perPage, totalItems)}
-          </span>{" "}
-          of <span className="font-semibold text-foreground">{totalItems.toLocaleString()}</span>{" "}
-          wards
-        </p>
+        <div className="shrink-0 flex items-center justify-between py-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!hasPrev}
+            onClick={goPrev}
+            className="gap-1.5"
+          >
+            <ChevronLeft className="size-4" />
+            Previous
+          </Button>
+
+          <div className="flex items-center gap-1.5 text-sm tabular-nums text-muted-foreground">
+            {isFetchingNextPage ? (
+              <Loader className="size-4 animate-spin" />
+            ) : (
+              <>
+                <span className="font-semibold text-foreground">{currentPageNumber}</span>
+                <span>/</span>
+                <span>{totalPages}</span>
+              </>
+            )}
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!hasNext || isFetchingNextPage}
+            onClick={goNext}
+            className="gap-1.5"
+          >
+            Next
+            <ChevronRight className="size-4" />
+          </Button>
+        </div>
       </div>
     </PageWrapper>
   );
@@ -103,13 +141,10 @@ export default function WardsContainer() {
 
 interface PageWrapperProps {
   children: React.ReactNode;
-  totalPages?: number;
   totalItems?: number;
 }
 
-function PageWrapper({ children, totalPages, totalItems }: PageWrapperProps) {
-  const wardsSearch = useSearch({ from: "/_public/wards/" });
-  const navigate = useNavigate({ from: "/wards/" });
+function PageWrapper({ children, totalItems }: PageWrapperProps) {
   return (
     <div className="flex w-full h-full min-h-0 flex-col gap-4">
       <div className="shrink-0 w-full flex flex-col gap-2">
@@ -119,15 +154,6 @@ function PageWrapper({ children, totalPages, totalItems }: PageWrapperProps) {
         <WardsFilters />
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
-      {totalPages != null && totalPages > 1 && (
-        <div className="shrink-0 flex min-w-0 w-full items-center justify-center max-w-[70%] mx-auto py-2">
-          <ResponsivePagination
-            current={wardsSearch.page}
-            total={totalPages}
-            onPageChange={(page) => navigate({ search: { ...wardsSearch, page } })}
-          />
-        </div>
-      )}
     </div>
   );
 }

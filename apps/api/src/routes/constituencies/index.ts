@@ -2,6 +2,7 @@ import { getDrizzleInstance } from "@api/db/pg/client";
 import { kenyaConstituencies } from "@api/db/schema/constituencies";
 import { kenyaCounties } from "@api/db/schema/counties";
 import { adminGuard } from "@api/middleware/admin-guard";
+import { KENYA_TOTALS } from "@api/constants/kenya";
 import {
   buildPaginatedResponse,
   idParamSchema,
@@ -46,14 +47,7 @@ export const constituenciesRoute = new Hono<{ Bindings: CloudflareBindings }>()
       const offset = (page - 1) * perPage;
       const where = buildFilters({ q, countyCode });
 
-      const countQuery = db
-        .select({ total: count() })
-        .from(kenyaConstituencies)
-        .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id));
-
-      const [{ total }] = where ? await countQuery.where(where) : await countQuery;
-
-      const dataQuery = db
+      let dataQuery = db
         .select({
           ...constituencyListCols,
           county: kenyaCounties.name,
@@ -69,7 +63,21 @@ export const constituenciesRoute = new Hono<{ Bindings: CloudflareBindings }>()
         .limit(perPage)
         .offset(offset);
 
-      const items = where ? await dataQuery.where(where) : await dataQuery;
+      if (where) {
+        dataQuery = dataQuery.where(where) as typeof dataQuery;
+      }
+
+      const [items, total] = where
+        ? await Promise.all([
+            dataQuery,
+            db
+              .select({ total: count() })
+              .from(kenyaConstituencies)
+              .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id))
+              .where(where)
+              .then((r) => r[0].total),
+          ])
+        : [await dataQuery, KENYA_TOTALS.constituencies];
 
       return c.json(buildPaginatedResponse({ items, page, perPage, totalItems: total }));
     },

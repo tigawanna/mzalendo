@@ -8,4 +8,5 @@ export const queryKeyPrefixes = {
   wards: "wards",
   wardsByLocation: "wardsByLocation",
   wardNearby: "wardNearby",
+  wardsPaged: "wardsPaged",
 } as const;
