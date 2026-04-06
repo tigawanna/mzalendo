@@ -26,6 +26,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import type { AppEnv } from "@api/types/app.types";
 import { Hono } from "hono";
 
 const { geometry: _wGeom, ...wardColumns } = getTableColumns(kenyaWards);
@@ -79,7 +80,7 @@ function wardsCountQuery(db: ReturnType<typeof getDrizzleInstance>) {
     .innerJoin(kenyaCounties, eq(kenyaConstituencies.countyId, kenyaCounties.id));
 }
 
-export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
+export const wardsRoute = new Hono<AppEnv>()
   .get(
     "/",
     zValidator("query", wardListSchema),
@@ -110,8 +111,10 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     },
   )
   .get("/paged", zValidator("query", wardCursorSchema), async (c) => {
-    const { cursor, limit, sortOrder, sortBy, q, countyCode, constituencyCode, lat, lng } =
-      c.req.valid("query");
+    const {
+      cursor, direction, limit, sortOrder, sortBy,
+      q, countyCode, constituencyCode, lat, lng,
+    } = c.req.valid("query");
     const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
     const where = buildFilters({ q, countyCode, constituencyCode });
 
@@ -119,7 +122,6 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
     const point = isDistanceSort
       ? sql`ST_SetSRID(ST_Point(${lng}, ${lat}), 4326)`
       : undefined;
-
     const distanceExpr = point
       ? sql<number>`ST_Distance(${kenyaWards.geometry}::geography, ${point}::geography)`
       : undefined;
@@ -133,27 +135,22 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
       }
     }
 
+    const isBackward = direction === "backward";
+    const effectiveAsc = (sortOrder === "asc") !== isBackward;
+    const sortExpr = isDistanceSort && distanceExpr ? distanceExpr : kenyaWards.name;
+
     const cursorCondition = decoded
-      ? isDistanceSort && distanceExpr
-        ? sortOrder === "asc"
-          ? sql`(${distanceExpr}, ${kenyaWards.id}) > (${decoded.v}, ${decoded.id})`
-          : sql`(${distanceExpr}, ${kenyaWards.id}) < (${decoded.v}, ${decoded.id})`
-        : sortOrder === "asc"
-          ? sql`(${kenyaWards.name}, ${kenyaWards.id}) > (${decoded.v}, ${decoded.id})`
-          : sql`(${kenyaWards.name}, ${kenyaWards.id}) < (${decoded.v}, ${decoded.id})`
+      ? effectiveAsc
+        ? sql`(${sortExpr}, ${kenyaWards.id}) > (${decoded.v}, ${decoded.id})`
+        : sql`(${sortExpr}, ${kenyaWards.id}) < (${decoded.v}, ${decoded.id})`
       : undefined;
 
     const allConditions = [where, cursorCondition].filter(Boolean) as SQL[];
     const combinedWhere = allConditions.length > 0 ? and(...allConditions) : undefined;
 
-    const orderBy =
-      isDistanceSort && distanceExpr
-        ? sortOrder === "asc"
-          ? [asc(distanceExpr), asc(kenyaWards.id)]
-          : [desc(distanceExpr), desc(kenyaWards.id)]
-        : sortOrder === "asc"
-          ? [asc(kenyaWards.name), asc(kenyaWards.id)]
-          : [desc(kenyaWards.name), desc(kenyaWards.id)];
+    const orderBy = effectiveAsc
+      ? [asc(sortExpr), asc(kenyaWards.id)]
+      : [desc(sortExpr), desc(kenyaWards.id)];
 
     const selectFields = {
       ...wardColumns,
@@ -183,20 +180,27 @@ export const wardsRoute = new Hono<{ Bindings: CloudflareBindings }>()
         ])
       : [await dataQ, KENYA_TOTALS.wards];
 
-    const hasNext = rows.length > limit;
-    const items = hasNext ? rows.slice(0, limit) : rows;
+    const hasOverflow = rows.length > limit;
+    const sliced = hasOverflow ? rows.slice(0, limit) : rows;
+    const items = isBackward ? sliced.reverse() : sliced;
 
-    let nextCursor: string | null = null;
-    if (hasNext && items.length > 0) {
-      const last = items[items.length - 1];
-      const sortValue = isDistanceSort ? (last as Record<string, unknown>).distance : last.name;
-      nextCursor = btoa(JSON.stringify({ id: last.id, v: sortValue }));
+    function encodeCursor(row: (typeof items)[number]) {
+      const v = isDistanceSort ? (row as Record<string, unknown>).distance : row.name;
+      return btoa(JSON.stringify({ id: row.id, v }));
     }
+
+    const hasNext = isBackward ? !!decoded : hasOverflow;
+    const hasPrev = isBackward ? hasOverflow : !!decoded;
+
+    const first = items[0];
+    const last = items[items.length - 1];
 
     return c.json({
       items,
-      nextCursor,
+      nextCursor: hasNext && last ? encodeCursor(last) : null,
+      prevCursor: hasPrev && first ? encodeCursor(first) : null,
       hasNext,
+      hasPrev,
       totalItems,
     } satisfies CursorPaginatedResponse<(typeof items)[number]>);
   })

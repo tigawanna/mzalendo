@@ -11,8 +11,8 @@ const searchParams = z.object({
   constituency: z.string().optional(),
   page: z.coerce.number().optional().default(1),
   perPage: z.coerce.number().optional().default(50),
-  sortBy: z.enum(["name", "county", "constituency", "wardCode"]).optional().default("name"),
-  sortOrder: z.enum(["asc", "desc"]).optional().default("asc"),
+  sortBy: z.enum(["name", "county", "constituency", "wardCode"]).catch("name"),
+  sortOrder: z.enum(["asc", "desc"]).catch("asc"),
 });
 
 export const Route = createFileRoute("/_public/wards/list")({
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_public/wards/list")({
 function RouteComponent() {
   return (
     <div className="w-full h-full flex flex-col">
+     paged list
       <Suspense fallback={<Loader className="size-10 animate-spin" />}>
         <WardsPagedContainer />
       </Suspense>

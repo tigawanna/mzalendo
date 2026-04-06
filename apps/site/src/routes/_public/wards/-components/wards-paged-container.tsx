@@ -79,7 +79,7 @@ export default function WardsContainer() {
     <PageWrapper totalPages={totalPages} totalItems={totalItems}>
       <div className="w-full flex flex-col gap-6">
         <div className="hidden md:block">
-          <WardsTable items={items} currentPage={wardsSearch.page} perPage={wardsSearch.perPage} />
+          <WardsTable items={items} startIndex={(wardsSearch.page - 1) * wardsSearch.perPage} />
         </div>
 
         <div className="flex flex-col gap-4 md:hidden">
@@ -110,13 +110,23 @@ interface PageWrapperProps {
 function PageWrapper({ children, totalPages, totalItems }: PageWrapperProps) {
   const wardsSearch = useSearch({ from: "/_public/wards/list" });
   const navigate = useNavigate({ from: "/wards/list" });
+
+  function handleSearchChange(updates: { q?: string; sortBy?: string; sortOrder?: string }) {
+    navigate({ search: { ...wardsSearch, ...updates, page: 1 } as typeof wardsSearch });
+  }
+
   return (
     <div className="flex w-full h-full min-h-0 flex-col gap-4">
       <div className="shrink-0 w-full flex flex-col gap-2">
         <div className="hidden md:block">
           <WardsHeader totalItems={totalItems} />
         </div>
-        <WardsFilters />
+        <WardsFilters
+          q={wardsSearch.q ?? ""}
+          sortBy={wardsSearch.sortBy}
+          sortOrder={wardsSearch.sortOrder}
+          onSearchChange={handleSearchChange}
+        />
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
       {totalPages != null && totalPages > 1 && (

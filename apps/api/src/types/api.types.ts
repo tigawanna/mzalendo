@@ -25,7 +25,9 @@ export interface PaginatedResponse<T> {
 export interface CursorPaginatedResponse<T> {
   items: T[];
   nextCursor: string | null;
+  prevCursor: string | null;
   hasNext: boolean;
+  hasPrev: boolean;
   totalItems: number;
 }
 

@@ -10,6 +10,7 @@ import {
 import { mpListSchema } from "@api/types/mp.types";
 import { zValidator } from "@hono/zod-validator";
 import { and, asc, count, desc, eq, ilike, isNull, sql, type SQL } from "drizzle-orm";
+import type { AppEnv } from "@api/types/app.types";
 import { Hono } from "hono";
 
 function buildFilters(params: {
@@ -50,7 +51,7 @@ const listSelect = {
   party: kenyaParties.name,
 };
 
-export const mpsRoute = new Hono<{ Bindings: CloudflareBindings }>()
+export const mpsRoute = new Hono<AppEnv>()
   .get(
     "/",
     zValidator("query", mpListSchema),

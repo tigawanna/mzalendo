@@ -9,27 +9,46 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDebouncer } from "@tanstack/react-pacer";
-import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ArrowDownAZ, ArrowUpZA, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 
-const SORT_BY_OPTIONS = [
+export interface SortOption {
+  value: string;
+  label: string;
+}
+
+export const DEFAULT_SORT_OPTIONS: SortOption[] = [
   { value: "name", label: "Ward" },
   { value: "county", label: "County" },
   { value: "constituency", label: "Constituency" },
   { value: "wardCode", label: "Ward Code" },
-] as const;
+];
 
-type SortByValue = (typeof SORT_BY_OPTIONS)[number]["value"];
+export const CURSOR_SORT_OPTIONS: SortOption[] = [
+  ...DEFAULT_SORT_OPTIONS,
+  { value: "distance", label: "Nearest" },
+];
 
-export function WardsFilters() {
-  const wardsSearch = useSearch({ from: "/_public/wards/" });
-  const navigate = useNavigate({ from: "/wards/" });
-  const [keyword, setKeyword] = useState(wardsSearch.q ?? "");
+interface WardsFiltersProps {
+  q: string;
+  sortBy: string;
+  sortOrder: string;
+  sortOptions?: SortOption[];
+  onSearchChange: (updates: { q?: string; sortBy?: string; sortOrder?: string }) => void;
+}
+
+export function WardsFilters({
+  q,
+  sortBy,
+  sortOrder,
+  sortOptions = DEFAULT_SORT_OPTIONS,
+  onSearchChange,
+}: WardsFiltersProps) {
+  const [keyword, setKeyword] = useState(q);
 
   const debouncer = useDebouncer(
     (search: string) => {
-      navigate({ search: { ...wardsSearch, q: search, page: 1 } });
+      onSearchChange({ q: search });
     },
     { wait: 1300 },
     (state) => ({ isPending: state.isPending }),
@@ -40,49 +59,43 @@ export function WardsFilters() {
     debouncer.maybeExecute(value);
   }
 
-  function handleSortByChange(value: SortByValue) {
-    navigate({ search: { ...wardsSearch, sortBy: value, page: 1 } });
+  function handleSortByChange(value: string) {
+    onSearchChange({ sortBy: value });
   }
 
   function handleSortOrderToggle() {
-    navigate({
-      search: {
-        ...wardsSearch,
-        sortOrder: wardsSearch.sortOrder === "asc" ? "desc" : "asc",
-        page: 1,
-      },
-    });
+    onSearchChange({ sortOrder: sortOrder === "asc" ? "desc" : "asc" });
   }
 
-  const sortDirectionLabel = wardsSearch.sortOrder === "asc" ? "ascending" : "descending";
+  const sortDirectionLabel = sortOrder === "asc" ? "ascending" : "descending";
   const currentSortLabel =
-    SORT_BY_OPTIONS.find((o) => o.value === wardsSearch.sortBy)?.label ?? "Ward";
+    sortOptions.find((o) => o.value === sortBy)?.label ?? "Ward";
 
   return (
     <div className="w-full flex items-center gap-2">
       <div className="flex-1 min-w-0">
         <SearchBox
           keyword={keyword}
-          debouncedValue={wardsSearch.q ?? ""}
+          debouncedValue={q}
           setKeyword={handleKeywordChange}
           isDebouncing={debouncer.state.isPending}
         />
       </div>
 
       <div className="hidden md:flex items-center gap-2">
-        <Select value={wardsSearch.sortBy} onValueChange={handleSortByChange}>
+        <Select value={sortBy} onValueChange={handleSortByChange}>
           <SelectTrigger size="sm">
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
-            {SORT_BY_OPTIONS.map((option) => (
+            {sortOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <SortDirectionButton sortOrder={wardsSearch.sortOrder} onToggle={handleSortOrderToggle} />
+        <SortDirectionButton sortOrder={sortOrder} onToggle={handleSortOrderToggle} />
       </div>
 
       <div className="md:hidden">
@@ -96,12 +109,12 @@ export function WardsFilters() {
             <p className="text-xs font-medium text-muted-foreground">
               Sort by {currentSortLabel} · {sortDirectionLabel}
             </p>
-            <Select value={wardsSearch.sortBy} onValueChange={handleSortByChange}>
+            <Select value={sortBy} onValueChange={handleSortByChange}>
               <SelectTrigger size="sm" className="w-full">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
-                {SORT_BY_OPTIONS.map((option) => (
+                {sortOptions.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
                   </SelectItem>
@@ -114,12 +127,12 @@ export function WardsFilters() {
               className="w-full justify-start gap-2"
               onClick={handleSortOrderToggle}
             >
-              {wardsSearch.sortOrder === "asc" ? (
+              {sortOrder === "asc" ? (
                 <ArrowDownAZ className="size-4" />
               ) : (
                 <ArrowUpZA className="size-4" />
               )}
-              {wardsSearch.sortOrder === "asc" ? "Ascending" : "Descending"}
+              {sortOrder === "asc" ? "Ascending" : "Descending"}
             </Button>
           </PopoverContent>
         </Popover>

@@ -7,56 +7,54 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { wardsInfiniteQueryOptions } from "@/data-access-layer/wards/wards-infinite-query-options";
-import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
+import { wardsCursorQueryOptions } from "@/data-access-layer/wards/wards-infinite-query-options";
+import { useGeolocation } from "@/hooks/use-geolocation";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Loader, SearchX } from "lucide-react";
-import { useState } from "react";
 import { WardCard } from "./ward-card";
-import { WardsFilters } from "./ward-filters";
+import { CURSOR_SORT_OPTIONS, WardsFilters } from "./ward-filters";
 import { WardsHeader } from "./wards-header";
 import { WardsTable } from "./wards-table";
 
 export default function WardsContainer() {
   const wardsSearch = useSearch({ from: "/_public/wards/" });
   const navigate = useNavigate({ from: "/wards/" });
-  const [pageIndex, setPageIndex] = useState(0);
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useSuspenseInfiniteQuery(
-      wardsInfiniteQueryOptions({
-        limit: wardsSearch.perPage,
-        sortOrder: wardsSearch.sortOrder,
-        q: wardsSearch.q || undefined,
-      }),
-    );
+  const isDistanceSort = wardsSearch.sortBy === "distance";
+  const geo = useGeolocation({ lazy: !isDistanceSort });
 
-  const currentPage = data.pages[pageIndex];
-  const items = currentPage?.items ?? [];
-  const totalItems = data.pages[0]?.totalItems ?? 0;
-  const totalPages = Math.ceil(totalItems / wardsSearch.perPage);
-  const currentPageNumber = pageIndex + 1;
-  const hasPrev = pageIndex > 0;
-  const hasNext = pageIndex < data.pages.length - 1 || hasNextPage;
+  const hasCoords = geo.latitude !== null && geo.longitude !== null;
+  const sortBy = isDistanceSort && hasCoords ? "distance" : "name";
 
-  async function goNext() {
-    if (pageIndex < data.pages.length - 1) {
-      setPageIndex((p) => p + 1);
-    } else if (hasNextPage) {
-      await fetchNextPage();
-      setPageIndex((p) => p + 1);
-    }
-  }
+  const { data, isPending } = useQuery(
+    wardsCursorQueryOptions({
+      cursor: wardsSearch.cursor,
+      direction: wardsSearch.direction,
+      limit: wardsSearch.perPage,
+      sortOrder: isDistanceSort ? "asc" : wardsSearch.sortOrder,
+      sortBy,
+      q: wardsSearch.q || undefined,
+      ...(sortBy === "distance" && geo.latitude !== null && geo.longitude !== null
+        ? { lat: geo.latitude, lng: geo.longitude }
+        : {}),
+    }),
+  );
 
-  function goPrev() {
-    if (pageIndex > 0) {
-      setPageIndex((p) => p - 1);
-    }
-  }
-
-  if (items.length === 0 && !isFetchingNextPage) {
+  if (isPending) {
     return (
-      <PageWrapper totalItems={totalItems}>
+      <PageWrapper>
+        pp pending
+        <div className="flex flex-col items-center justify-center h-full w-full gap-3 py-20">
+          <Loader className="size-6 animate-spin text-primary" />
+        </div>
+      </PageWrapper>
+    );
+  }
+
+  if (!data || data.items.length === 0) {
+    return (
+      <PageWrapper>
         <div className="flex flex-col items-center justify-center h-full w-full">
           <Empty className="my-8 bg-base-200 rounded-2xl max-w-[60%] max-h-[40%]">
             <EmptyHeader>
@@ -75,7 +73,16 @@ export default function WardsContainer() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => navigate({ search: { ...wardsSearch, q: "", page: 1 } })}>
+                  onClick={() =>
+                    navigate({
+                      search: {
+                        ...wardsSearch,
+                        q: "",
+                        cursor: undefined,
+                        direction: "forward",
+                      },
+                    })
+                  }>
                   Clear search
                 </Button>
               </EmptyContent>
@@ -86,11 +93,53 @@ export default function WardsContainer() {
     );
   }
 
+  const { items, totalItems, hasNext, hasPrev, nextCursor, prevCursor } = data;
+
+  function goNext() {
+    if (hasNext && nextCursor) {
+      navigate({
+        search: { ...wardsSearch, cursor: nextCursor, direction: "forward" },
+      });
+    }
+  }
+
+  function goPrev() {
+    if (hasPrev && prevCursor) {
+      navigate({
+        search: { ...wardsSearch, cursor: prevCursor, direction: "backward" },
+      });
+    }
+  }
+
+  if (isDistanceSort && !hasCoords) {
+    return (
+      <PageWrapper totalItems={totalItems}>
+        <div className="flex flex-col items-center justify-center h-full w-full gap-3 py-20">
+          {geo.error ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Location access denied. Enable location permissions to sort by distance.
+              </p>
+              <Button variant="outline" size="sm" onClick={geo.requestLocation}>
+                Try again
+              </Button>
+            </>
+          ) : (
+            <>
+              <Loader className="size-6 animate-spin text-primary" />
+              <p className="text-sm text-muted-foreground">Getting your location...</p>
+            </>
+          )}
+        </div>
+      </PageWrapper>
+    );
+  }
+
   return (
     <PageWrapper totalItems={totalItems}>
       <div className="w-full flex flex-col gap-6">
         <div className="hidden md:block">
-          <WardsTable items={items} currentPage={currentPageNumber} perPage={wardsSearch.perPage} />
+          <WardsTable items={items} />
         </div>
 
         <div className="flex flex-col gap-4 md:hidden">
@@ -99,37 +148,27 @@ export default function WardsContainer() {
           ))}
         </div>
 
-        <div className="shrink-0 flex items-center justify-between py-2">
+        <div className="shrink-0 flex items-center justify-between py-2 px-[5%]">
           <Button
             variant="outline"
             size="sm"
             disabled={!hasPrev}
             onClick={goPrev}
-            className="gap-1.5"
-          >
+            className="gap-1.5">
             <ChevronLeft className="size-4" />
             Previous
           </Button>
 
-          <div className="flex items-center gap-1.5 text-sm tabular-nums text-muted-foreground">
-            {isFetchingNextPage ? (
-              <Loader className="size-4 animate-spin" />
-            ) : (
-              <>
-                <span className="font-semibold text-foreground">{currentPageNumber}</span>
-                <span>/</span>
-                <span>{totalPages}</span>
-              </>
-            )}
-          </div>
+          <p className="text-sm tabular-nums text-muted-foreground">
+            {totalItems.toLocaleString()} wards
+          </p>
 
           <Button
             variant="outline"
             size="sm"
-            disabled={!hasNext || isFetchingNextPage}
+            disabled={!hasNext}
             onClick={goNext}
-            className="gap-1.5"
-          >
+            className="gap-1.5">
             Next
             <ChevronRight className="size-4" />
           </Button>
@@ -145,13 +184,33 @@ interface PageWrapperProps {
 }
 
 function PageWrapper({ children, totalItems }: PageWrapperProps) {
+  const wardsSearch = useSearch({ from: "/_public/wards/" });
+  const navigate = useNavigate({ from: "/wards/" });
+
+  function handleSearchChange(updates: { q?: string; sortBy?: string; sortOrder?: string }) {
+    navigate({
+      search: {
+        ...wardsSearch,
+        ...updates,
+        cursor: undefined,
+        direction: "forward",
+      } as typeof wardsSearch,
+    });
+  }
+
   return (
     <div className="flex w-full h-full min-h-0 flex-col gap-4">
       <div className="shrink-0 w-full flex flex-col gap-2">
         <div className="hidden md:block">
           <WardsHeader totalItems={totalItems} />
         </div>
-        <WardsFilters />
+        <WardsFilters
+          q={wardsSearch.q ?? ""}
+          sortBy={wardsSearch.sortBy}
+          sortOrder={wardsSearch.sortOrder}
+          sortOptions={CURSOR_SORT_OPTIONS}
+          onSearchChange={handleSearchChange}
+        />
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto">{children}</div>
     </div>

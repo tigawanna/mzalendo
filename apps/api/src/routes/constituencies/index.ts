@@ -20,6 +20,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import type { AppEnv } from "@api/types/app.types";
 import { Hono } from "hono";
 
 const { geometry: _geo, ...constituencyListCols } = getTableColumns(kenyaConstituencies);
@@ -37,7 +38,7 @@ function buildFilters(params: { q?: string; countyCode?: number }): SQL | undefi
   return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
-export const constituenciesRoute = new Hono<{ Bindings: CloudflareBindings }>()
+export const constituenciesRoute = new Hono<AppEnv>()
   .get(
     "/",
     zValidator("query", constituencyListSchema),

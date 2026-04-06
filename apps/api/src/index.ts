@@ -1,3 +1,5 @@
+import { initLogger } from "evlog";
+import { evlog } from "evlog/hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { envGuard } from "./env-variables";
@@ -11,8 +13,15 @@ import { partiesRoute } from "./routes/parties";
 import { rootRoute } from "./routes/root";
 import { viewerRoute } from "./routes/viewer";
 import { wardsRoute } from "./routes/wards";
+import type { AppEnv } from "./types/app.types";
 
-const app = new Hono<{ Bindings: CloudflareBindings }>()
+initLogger({
+  env: {
+    service: "mzalendo-api",
+  },
+});
+
+const app = new Hono<AppEnv>()
   .use(
     cors({
       origin: (origin, c) => {
@@ -32,6 +41,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
     }),
   )
   .use(envGuard)
+  .use(evlog())
   .route("/", rootRoute)
   .route("/api/auth", authRoute)
   .route("/api/viewer", viewerRoute)

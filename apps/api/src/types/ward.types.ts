@@ -19,6 +19,7 @@ export const wardByLocationSchema = z.object({
 
 export const wardCursorSchema = z.object({
   cursor: z.string().optional(),
+  direction: z.enum(["forward", "backward"]).default("forward"),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   sortOrder: z.enum(["asc", "desc"]).default("asc"),
   sortBy: z.enum(["name", "distance"]).default("name"),

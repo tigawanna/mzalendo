@@ -1,8 +1,9 @@
 import { createAuth } from "@api/lib/auth";
+import type { AppEnv } from "@api/types/app.types";
 import { getMigrations } from "better-auth/db/migration";
 import { Hono } from "hono";
 
-export const authRoute = new Hono<{ Bindings: CloudflareBindings }>()
+export const authRoute = new Hono<AppEnv>()
   .post("/migrate", async (c) => {
     const secret = c.req.header("x-migration-secret");
     if (secret !== c.env.BETTER_AUTH_SECRET) {

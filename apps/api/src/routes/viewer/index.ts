@@ -1,7 +1,8 @@
 import { createAuth } from "@api/lib/auth";
+import type { AppEnv } from "@api/types/app.types";
 import { Hono } from "hono";
 
-export const viewerRoute = new Hono<{ Bindings: CloudflareBindings }>().get(
+export const viewerRoute = new Hono<AppEnv>().get(
   "/",
   async (c) => {
     const auth = createAuth(c.env);

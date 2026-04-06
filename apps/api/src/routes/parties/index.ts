@@ -8,9 +8,10 @@ import {
 import { partyListSchema } from "@api/types/party.types";
 import { zValidator } from "@hono/zod-validator";
 import { asc, count, desc, eq, ilike } from "drizzle-orm";
+import type { AppEnv } from "@api/types/app.types";
 import { Hono } from "hono";
 
-export const partiesRoute = new Hono<{ Bindings: CloudflareBindings }>()
+export const partiesRoute = new Hono<AppEnv>()
   .get(
     "/",
     zValidator("query", partyListSchema),

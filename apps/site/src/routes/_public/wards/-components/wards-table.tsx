@@ -4,8 +4,7 @@ import { ChevronRight } from "lucide-react";
 
 interface WardsTableProps {
   items: Ward[];
-  currentPage: number;
-  perPage: number;
+  startIndex?: number;
 }
 
 const HEADERS = [
@@ -17,7 +16,7 @@ const HEADERS = [
   "",
 ] as const;
 
-export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
+export function WardsTable({ items, startIndex = 0 }: WardsTableProps) {
   return (
     <div className="w-full overflow-hidden rounded-2xl border border-border/30 shadow-2xl">
       <div className="w-full overflow-x-auto">
@@ -36,7 +35,7 @@ export function WardsTable({ items, currentPage, perPage }: WardsTableProps) {
           </thead>
           <tbody className="divide-y divide-border/15">
             {items.map((ward, idx) => {
-              const rowNum = String((currentPage - 1) * perPage + idx + 1).padStart(4, "0");
+              const rowNum = String(startIndex + idx + 1).padStart(4, "0");
               return (
                 <tr key={ward.id} className="group transition-colors hover:bg-muted/20">
                   <td className="px-6 py-5 font-mono text-sm text-muted-foreground">

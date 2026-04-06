@@ -7,17 +7,25 @@ interface GeolocationState {
   loading: boolean;
 }
 
+interface UseGeolocationOptions {
+  lazy?: boolean;
+}
+
 const INITIAL_STATE: GeolocationState = {
   latitude: null,
   longitude: null,
   error: null,
-  loading: true,
+  loading: false,
 };
 
 const KENYA_DEFAULT = { latitude: -1.2921, longitude: 36.8219 };
 
-export function useGeolocation() {
-  const [state, setState] = useState<GeolocationState>(INITIAL_STATE);
+export function useGeolocation(options?: UseGeolocationOptions) {
+  const lazy = options?.lazy ?? false;
+  const [state, setState] = useState<GeolocationState>({
+    ...INITIAL_STATE,
+    loading: !lazy,
+  });
 
   const requestLocation = useCallback(() => {
     if (!navigator.geolocation) {
@@ -52,8 +60,10 @@ export function useGeolocation() {
   }, []);
 
   useEffect(() => {
-    requestLocation();
-  }, [requestLocation]);
+    if (!lazy) {
+      requestLocation();
+    }
+  }, [lazy, requestLocation]);
 
   return { ...state, requestLocation };
 }

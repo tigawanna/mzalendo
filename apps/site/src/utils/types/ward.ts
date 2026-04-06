@@ -29,6 +29,8 @@ export interface WardsQueryParams {
 }
 
 export interface WardsCursorParams {
+  cursor?: string;
+  direction?: "forward" | "backward";
   limit?: number;
   sortOrder?: "asc" | "desc";
   sortBy?: "name" | "distance";
@@ -42,6 +44,8 @@ export interface WardsCursorParams {
 export interface WardsCursorResponse {
   items: Ward[];
   nextCursor: string | null;
+  prevCursor: string | null;
   hasNext: boolean;
+  hasPrev: boolean;
   totalItems: number;
 }

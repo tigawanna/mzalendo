@@ -9,11 +9,12 @@ import {
 import { countyListSchema } from "@api/types/county.types";
 import { zValidator } from "@hono/zod-validator";
 import { asc, count, desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
+import type { AppEnv } from "@api/types/app.types";
 import { Hono } from "hono";
 
 const { geometry: _geo, ...listColumns } = getTableColumns(kenyaCounties);
 
-export const countiesRoute = new Hono<{ Bindings: CloudflareBindings }>()
+export const countiesRoute = new Hono<AppEnv>()
   .get("/", zValidator("query", countyListSchema), async (c) => {
     const { page, perPage, sortOrder, q } = c.req.valid("query");
     const db = getDrizzleInstance({ dburl: c.env.DATABASE_URL, is_dev: c.env.IS_DEV === "true" });
