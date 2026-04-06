@@ -55,6 +55,7 @@ export const viewerMiddleware = createMiddleware().server(async ({ next, request
     },
   );
   const json = await data.json();
+  console.log("server side viewer = ", json);
   if (!data.ok || !json.user) {
     const returnTo = safeStringToUrl(request.url)?.pathname ?? "/";
     throw redirect({ to: "/auth", search: { returnTo } });
