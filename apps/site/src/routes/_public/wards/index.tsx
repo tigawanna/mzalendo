@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-
 import { lazy } from "react";
-import z from "zod";
+import { z } from "zod";
 
 const WardsList = lazy(() => import("./-components/wards-container"));
 
