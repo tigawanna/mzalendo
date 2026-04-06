@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, jwt } from "better-auth/plugins";
 import { getDrizzleInstance } from "@api/db/pg/client";
+import * as schema from "@api/db/schema/auth-schema";
 import { ac, adminRole, moderatorRole, userRole } from "./permissions";
 
 export function createAuth(env: CloudflareBindings) {
@@ -16,7 +17,7 @@ export function createAuth(env: CloudflareBindings) {
   });
 
   return betterAuth({
-    database: drizzleAdapter(db, { provider: "pg" }),
+    database: drizzleAdapter(db, { provider: "pg", schema }),
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins,
