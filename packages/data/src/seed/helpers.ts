@@ -1,10 +1,10 @@
-import type { PgDatabase, QueryResultHKT } from "drizzle-orm/pg-core";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AnyPolygonGeometry } from "../extract/types.js";
 
-export type SeedDb = PgDatabase<QueryResultHKT, Record<string, unknown>>;
+export type SeedDb = PgDatabase<PgQueryResultHKT, Record<string, unknown>>;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { kenyaCounties } from "../../../../apps/api/src/db/schema/counties.js";
+import { kenyaCounties } from "../schema/counties.js";
 import type { CountyFeatureCollection } from "../extract/types.js";
 import type { SeedDb } from "./helpers.js";
 import { readGeoJSON, toMultiPolygonGeoJSON } from "./helpers.js";

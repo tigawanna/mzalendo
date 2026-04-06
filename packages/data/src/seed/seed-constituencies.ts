@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { kenyaConstituencies } from "../../../../apps/api/src/db/schema/constituencies.js";
+import { kenyaConstituencies } from "../schema/constituencies.js";
 import type { ConstituencyFeatureCollection } from "../extract/types.js";
 import type { SeedDb } from "./helpers.js";
 import { readGeoJSON, toMultiPolygonGeoJSON } from "./helpers.js";

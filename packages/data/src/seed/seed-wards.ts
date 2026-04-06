@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { kenyaWards } from "../../../../apps/api/src/db/schema/wards.js";
+import { kenyaWards } from "../schema/wards.js";
 import type { WardFeature, WardFeatureCollection } from "../extract/types.js";
 import type { SeedDb } from "./helpers.js";
 import { batchInsert, readGeoJSON, toMultiPolygonGeoJSON } from "./helpers.js";
