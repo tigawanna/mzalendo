@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 export const paginationSchema = z.object({
-  page: z.number().int().positive().default(1),
-  perPage: z.number().int().min(1).max(2000).default(30),
+  page: z.coerce.number().int().positive().default(1),
+  perPage: z.coerce.number().int().min(1).max(2000).default(30),
   sortOrder: z.enum(["asc", "desc"]).default("asc"),
 });
 
@@ -11,7 +11,7 @@ export const searchSchema = z.object({
 });
 
 export const idParamSchema = z.object({
-  id: z.number().int().positive(),
+  id: z.coerce.number().int().positive(),
 });
 
 export interface PaginatedResponse<T> {
