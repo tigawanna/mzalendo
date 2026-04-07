@@ -14,9 +14,8 @@ export const Route = createFileRoute("/_dashboard")({
     middleware: [viewerMiddleware],
   },
   component: DashboardShell,
-  beforeLoad: async ({ context, location }) => {
-    console.log("beforeLoad server side location = ", context);
-    if (!context.viewer?.user) {
+  beforeLoad: async ({ context, location,serverContext }) => {
+    if (!serverContext?.isServer && !context.viewer?.user) {
       throw redirect({ to: "/auth", search: { returnTo: location.pathname } });
     }
   },

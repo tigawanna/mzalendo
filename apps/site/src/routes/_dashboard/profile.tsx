@@ -1,7 +1,8 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useViewer } from "@/data-access-layer/auth/viewer";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
+import { createFileRoute } from "@tanstack/react-router";
 import { format } from "date-fns";
 import {
   Calendar,
@@ -17,12 +18,6 @@ import {
 
 export const Route = createFileRoute("/_dashboard/profile")({
   component: ProfilePage,
-  beforeLoad: async ({ context, location }) => {
-    if (typeof window !== "undefined" && !context.viewer?.user) {
-      throw redirect({ to: "/auth", search: { returnTo: location.pathname } });
-    }
-  },
-
 });
 
 function ProfileRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -35,19 +30,12 @@ function ProfileRow({ label, value }: { label: string; value: React.ReactNode })
 }
 
 function ProfilePage() {
-  const { viewer } = useViewer();
+  const { viewer,viewerQuery } = useViewer();
   const user = viewer.user;
   const session = viewer.session;
 
-  if (!user) {
-    return (
-      <div className="flex h-full w-full flex-col gap-8 p-6">
-        <h1 className="text-3xl font-bold">My Profile</h1>
-        <p className="text-base-content/70">
-          We could not load your account details. Try signing in again.
-        </p>
-      </div>
-    );
+  if(viewerQuery.isPending || !user) {
+    return <RouterPendingComponent />;
   }
 
   const avatarUrl = user.image ?? "/blank-user.png";
