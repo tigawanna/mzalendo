@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { GeoJsonObject, FeatureCollection, Feature, Geometry } from "geojson";
 import "leaflet/dist/leaflet.css";
+import "leaflet-draw";
 import "leaflet-draw/dist/leaflet.draw.css";
 
 interface BoundaryEditorProps {
@@ -74,7 +75,7 @@ function DrawControls({
       position: "topright",
       draw: {
         polygon: {
-          allowIntersection: false,
+          allowIntersection: true,
           shapeOptions: {
             color: "#3b82f6",
             weight: 2,
@@ -89,6 +90,11 @@ function DrawControls({
       edit: {
         featureGroup: fg,
         remove: true,
+        edit: {
+          selectedPathOptions: {
+            maintainColor: true,
+          },
+        },
       },
     });
 
@@ -140,14 +146,40 @@ export function BoundaryEditor({
   className,
 }: BoundaryEditorProps) {
   const [isMounted, setIsMounted] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const mapRef = useRef<L.Map | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!fullscreen) return;
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setFullscreen(false);
+    }
+    document.addEventListener("keydown", handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
+  }, [fullscreen]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    let frame: number;
+    const invalidate = () => {
+      map.invalidateSize({ animate: false });
+    };
+    frame = requestAnimationFrame(() => {
+      invalidate();
+      setTimeout(invalidate, 100);
+      setTimeout(invalidate, 300);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [fullscreen]);
+
   if (!isMounted) {
     return (
-      <div className={`flex min-h-[400px] items-center justify-center rounded-md border bg-muted ${className ?? ""}`}>
+      <div className={`flex h-[400px] items-center justify-center rounded-md border bg-muted ${className ?? ""}`}>
         Loading map...
       </div>
     );
@@ -162,11 +194,22 @@ export function BoundaryEditor({
   })() : null;
 
   return (
-    <div className={`relative overflow-hidden rounded-md border ${className ?? ""}`}>
+    <div
+      className={
+        fullscreen
+          ? "fixed inset-0 z-9999"
+          : `relative overflow-hidden rounded-md border ${className ?? ""}`
+      }
+      style={fullscreen ? { height: "100dvh", width: "100vw" } : { height: "400px" }}
+    >
+      {fullscreen && (
+        <div className="absolute inset-0 z-0 bg-background" />
+      )}
       <MapContainer
+        ref={mapRef}
         center={[-1.286389, 36.817223]}
         zoom={7}
-        className="z-0 min-h-[400px] w-full"
+        style={{ height: "100%", width: "100%", position: "relative", zIndex: 1 }}
         zoomControl
       >
         <TileLayer
@@ -192,7 +235,16 @@ export function BoundaryEditor({
           onGeometryChange={onGeometryChange}
         />
       </MapContainer>
-      <div className="absolute bottom-2 left-2 z-1000 rounded bg-background/80 px-2 py-1 text-xs">
+
+      <button
+        type="button"
+        onClick={() => setFullscreen((prev) => !prev)}
+        className="absolute top-2 left-1/2 z-10000 -translate-x-1/2 rounded-md bg-background/90 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur transition-colors hover:bg-background"
+      >
+        {fullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen"}
+      </button>
+
+      <div className="absolute bottom-2 left-2 z-10000 rounded bg-background/80 px-2 py-1 text-xs">
         <span className="mr-3 inline-flex items-center gap-1">
           <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-red-500" />
           Existing boundary

@@ -13,6 +13,7 @@ import { partiesRoute } from "./routes/parties";
 import { rootRoute } from "./routes/root";
 import { viewerRoute } from "./routes/viewer";
 import { suggestionsRoute } from "./routes/suggestions";
+import { wardSuggestionsRoute } from "./routes/ward-suggestions";
 import { userProfilesRoute } from "./routes/user-profiles";
 import { wardsRoute } from "./routes/wards";
 import type { AppEnv } from "./types/app.types";
@@ -55,6 +56,7 @@ const app = new Hono<AppEnv>()
   .route("/api/mps", mpsRoute)
   .route("/api/mcas", mcasRoute)
   .route("/api/user-profiles", userProfilesRoute)
-  .route("/api/suggestions", suggestionsRoute);
+  .route("/api/suggestions", suggestionsRoute)
+  .route("/api/ward-suggestions", wardSuggestionsRoute);
 
 export default app;

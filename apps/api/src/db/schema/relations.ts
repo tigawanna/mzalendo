@@ -9,6 +9,7 @@ import { kenyaMPs } from "./mps";
 import { kenyaMCAs } from "./mcas";
 import { userProfiles } from "./user-profiles";
 import { suggestions } from "./suggestions";
+import { wardSuggestions } from "./ward-suggestions";
 
 export const kenyaCountiesRelations = relations(kenyaCounties, ({ many }) => ({
   constituencies: many(kenyaConstituencies),
@@ -34,6 +35,7 @@ export const kenyaWardsRelations = relations(kenyaWards, ({ one, many }) => ({
   }),
   mcas: many(kenyaMCAs),
   userProfiles: many(userProfiles),
+  suggestions: many(wardSuggestions),
 }));
 
 export const kenyaPartiesRelations = relations(kenyaParties, ({ many }) => ({
@@ -96,5 +98,26 @@ export const suggestionsRelations = relations(suggestions, ({ one }) => ({
     fields: [suggestions.reviewedBy],
     references: [user.id],
     relationName: "suggestionReviewer",
+  }),
+}));
+
+export const wardSuggestionsRelations = relations(wardSuggestions, ({ one }) => ({
+  ward: one(kenyaWards, {
+    fields: [wardSuggestions.wardId],
+    references: [kenyaWards.id],
+  }),
+  proposedConstituency: one(kenyaConstituencies, {
+    fields: [wardSuggestions.proposedConstituencyId],
+    references: [kenyaConstituencies.id],
+  }),
+  submitter: one(user, {
+    fields: [wardSuggestions.submittedBy],
+    references: [user.id],
+    relationName: "wardSuggestionSubmitter",
+  }),
+  reviewer: one(user, {
+    fields: [wardSuggestions.reviewedBy],
+    references: [user.id],
+    relationName: "wardSuggestionReviewer",
   }),
 }));

@@ -9,4 +9,5 @@ export * from "./mps";
 export * from "./mcas";
 export * from "./user-profiles";
 export * from "./suggestions";
+export * from "./ward-suggestions";
 export * from "./relations";

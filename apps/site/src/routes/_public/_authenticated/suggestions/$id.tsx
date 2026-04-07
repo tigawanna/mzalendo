@@ -55,10 +55,10 @@ function SuggestionDetailPage() {
   const payload = suggestion.payload as Record<string, unknown>;
 
   return (
-    <div className="container mx-auto max-w-3xl space-y-6 py-8">
+    <div className="container mx-auto max-w-3xl space-y-6 py-8 overflow-auto">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" asChild>
-          <Link to="/suggestions">
+          <Link to="/suggestions" search={{ page: 1, perPage: 50 }}>
             <ArrowLeftIcon className="size-4" />
           </Link>
         </Button>

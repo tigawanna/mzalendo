@@ -82,3 +82,18 @@ export const LEADER_TYPE_TO_GEOGRAPHIC: Record<LeaderTargetType, GeographicTarge
   mp: "constituency",
   mca: "ward",
 };
+
+export const WARD_SUGGESTION_TYPES = [
+  "boundary_edit",
+  "name_edit",
+  "new_ward",
+  "remove_ward",
+] as const;
+export type WardSuggestionType = (typeof WARD_SUGGESTION_TYPES)[number];
+
+export const WARD_SUGGESTION_TYPE_LABELS: Record<WardSuggestionType, string> = {
+  boundary_edit: "Boundary Edit",
+  name_edit: "Name Edit",
+  new_ward: "New Ward",
+  remove_ward: "Remove Ward",
+};

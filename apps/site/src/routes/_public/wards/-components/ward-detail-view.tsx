@@ -237,12 +237,11 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
         <div className="flex gap-2">
           <Button variant="outline" size="sm" asChild>
             <Link
-              to="/suggestions/new"
+              to="/suggestions/wards/new"
               search={{
-                targetType: "ward",
-                targetId: primaryWard.id,
+                wardId: primaryWard.id,
+                wardName: primaryWard.name,
                 type: "name_edit",
-                existingName: primaryWard.name,
               }}
             >
               <MessageSquarePlusIcon className="mr-1.5 size-3.5" />
