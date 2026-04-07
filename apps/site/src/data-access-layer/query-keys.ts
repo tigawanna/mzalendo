@@ -9,4 +9,9 @@ export const queryKeyPrefixes = {
   wardsByLocation: "wardsByLocation",
   wardNearby: "wardNearby",
   wardsPaged: "wardsPaged",
+  userProfile: "userProfile",
+  suggestions: "suggestions",
+  suggestionDetail: "suggestionDetail",
+  suggestionsPending: "suggestionsPending",
+  suggestionGeometry: "suggestionGeometry",
 } as const;

@@ -25,6 +25,8 @@ interface PublicLayoutProps {
   sidebarLabel: string;
   protectedRoutes: SidebarItem[];
   protectedLabel: string;
+  moderatorRoutes?: SidebarItem[];
+  moderatorLabel?: string;
 }
 
 export function PublicLayout({
@@ -32,9 +34,14 @@ export function PublicLayout({
   sidebarLabel,
   protectedRoutes,
   protectedLabel,
+  moderatorRoutes = [],
+  moderatorLabel = "Moderation",
 }: PublicLayoutProps) {
   const { data } = useQuery(viewerqueryOptions);
-  const isAuthenticated = Boolean(data?.data?.user);
+  const viewer = data?.data;
+  const isAuthenticated = Boolean(viewer?.user);
+  const isModerator =
+    viewer?.user?.role === "admin" || viewer?.user?.role === "moderator";
 
   return (
     <SidebarProvider defaultOpen={false}>
@@ -56,6 +63,15 @@ export function PublicLayout({
                 {protectedLabel}
               </SidebarGroupLabel>
               <SidebarLinks links={protectedRoutes} />
+            </SidebarGroup>
+          )}
+
+          {isAuthenticated && isModerator && moderatorRoutes.length > 0 && (
+            <SidebarGroup className="bg-base-300">
+              <SidebarGroupLabel className="text-sm font-semibold tracking-wide">
+                {moderatorLabel}
+              </SidebarGroupLabel>
+              <SidebarLinks links={moderatorRoutes} />
             </SidebarGroup>
           )}
         </SidebarContent>

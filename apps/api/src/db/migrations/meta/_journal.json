@@ -29,6 +29,13 @@
       "when": 1775541517035,
       "tag": "0003_medical_triathlon",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1775542563349,
+      "tag": "0004_suggestions",
+      "breakpoints": true
     }
   ]
 }

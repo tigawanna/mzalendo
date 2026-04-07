@@ -23,6 +23,12 @@ import { Route as PublicWardsListRouteImport } from './routes/_public/wards/list
 import { Route as PublicWardsWardIdRouteImport } from './routes/_public/wards/$wardId'
 import { Route as PublicAuthenticatedSettingsRouteImport } from './routes/_public/_authenticated/settings'
 import { Route as PublicAuthenticatedProfileRouteImport } from './routes/_public/_authenticated/profile'
+import { Route as PublicAuthenticatedModerationLayoutRouteImport } from './routes/_public/_authenticated/moderation/layout'
+import { Route as PublicAuthenticatedSuggestionsIndexRouteImport } from './routes/_public/_authenticated/suggestions/index'
+import { Route as PublicAuthenticatedSuggestionsNewRouteImport } from './routes/_public/_authenticated/suggestions/new'
+import { Route as PublicAuthenticatedSuggestionsIdRouteImport } from './routes/_public/_authenticated/suggestions/$id'
+import { Route as PublicAuthenticatedModerationSuggestionsIndexRouteImport } from './routes/_public/_authenticated/moderation/suggestions/index'
+import { Route as PublicAuthenticatedModerationSuggestionsIdRouteImport } from './routes/_public/_authenticated/moderation/suggestions/$id'
 
 const TestRoute = TestRouteImport.update({
   id: '/test',
@@ -95,6 +101,42 @@ const PublicAuthenticatedProfileRoute =
     path: '/profile',
     getParentRoute: () => PublicAuthenticatedLayoutRoute,
   } as any)
+const PublicAuthenticatedModerationLayoutRoute =
+  PublicAuthenticatedModerationLayoutRouteImport.update({
+    id: '/moderation',
+    path: '/moderation',
+    getParentRoute: () => PublicAuthenticatedLayoutRoute,
+  } as any)
+const PublicAuthenticatedSuggestionsIndexRoute =
+  PublicAuthenticatedSuggestionsIndexRouteImport.update({
+    id: '/suggestions/',
+    path: '/suggestions/',
+    getParentRoute: () => PublicAuthenticatedLayoutRoute,
+  } as any)
+const PublicAuthenticatedSuggestionsNewRoute =
+  PublicAuthenticatedSuggestionsNewRouteImport.update({
+    id: '/suggestions/new',
+    path: '/suggestions/new',
+    getParentRoute: () => PublicAuthenticatedLayoutRoute,
+  } as any)
+const PublicAuthenticatedSuggestionsIdRoute =
+  PublicAuthenticatedSuggestionsIdRouteImport.update({
+    id: '/suggestions/$id',
+    path: '/suggestions/$id',
+    getParentRoute: () => PublicAuthenticatedLayoutRoute,
+  } as any)
+const PublicAuthenticatedModerationSuggestionsIndexRoute =
+  PublicAuthenticatedModerationSuggestionsIndexRouteImport.update({
+    id: '/suggestions/',
+    path: '/suggestions/',
+    getParentRoute: () => PublicAuthenticatedModerationLayoutRoute,
+  } as any)
+const PublicAuthenticatedModerationSuggestionsIdRoute =
+  PublicAuthenticatedModerationSuggestionsIdRouteImport.update({
+    id: '/suggestions/$id',
+    path: '/suggestions/$id',
+    getParentRoute: () => PublicAuthenticatedModerationLayoutRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -102,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/test': typeof TestRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
+  '/moderation': typeof PublicAuthenticatedModerationLayoutRouteWithChildren
   '/profile': typeof PublicAuthenticatedProfileRoute
   '/settings': typeof PublicAuthenticatedSettingsRoute
   '/wards/$wardId': typeof PublicWardsWardIdRoute
@@ -109,12 +152,18 @@ export interface FileRoutesByFullPath {
   '/wards/map': typeof PublicWardsMapRoute
   '/nice/': typeof PublicNiceIndexRoute
   '/wards/': typeof PublicWardsIndexRoute
+  '/suggestions/$id': typeof PublicAuthenticatedSuggestionsIdRoute
+  '/suggestions/new': typeof PublicAuthenticatedSuggestionsNewRoute
+  '/suggestions/': typeof PublicAuthenticatedSuggestionsIndexRoute
+  '/moderation/suggestions/$id': typeof PublicAuthenticatedModerationSuggestionsIdRoute
+  '/moderation/suggestions/': typeof PublicAuthenticatedModerationSuggestionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/test': typeof TestRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth': typeof AuthIndexRoute
+  '/moderation': typeof PublicAuthenticatedModerationLayoutRouteWithChildren
   '/profile': typeof PublicAuthenticatedProfileRoute
   '/settings': typeof PublicAuthenticatedSettingsRoute
   '/wards/$wardId': typeof PublicWardsWardIdRoute
@@ -122,6 +171,11 @@ export interface FileRoutesByTo {
   '/wards/map': typeof PublicWardsMapRoute
   '/nice': typeof PublicNiceIndexRoute
   '/wards': typeof PublicWardsIndexRoute
+  '/suggestions/$id': typeof PublicAuthenticatedSuggestionsIdRoute
+  '/suggestions/new': typeof PublicAuthenticatedSuggestionsNewRoute
+  '/suggestions': typeof PublicAuthenticatedSuggestionsIndexRoute
+  '/moderation/suggestions/$id': typeof PublicAuthenticatedModerationSuggestionsIdRoute
+  '/moderation/suggestions': typeof PublicAuthenticatedModerationSuggestionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -132,6 +186,7 @@ export interface FileRoutesById {
   '/_public/_authenticated': typeof PublicAuthenticatedLayoutRouteWithChildren
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
+  '/_public/_authenticated/moderation': typeof PublicAuthenticatedModerationLayoutRouteWithChildren
   '/_public/_authenticated/profile': typeof PublicAuthenticatedProfileRoute
   '/_public/_authenticated/settings': typeof PublicAuthenticatedSettingsRoute
   '/_public/wards/$wardId': typeof PublicWardsWardIdRoute
@@ -139,6 +194,11 @@ export interface FileRoutesById {
   '/_public/wards/map': typeof PublicWardsMapRoute
   '/_public/nice/': typeof PublicNiceIndexRoute
   '/_public/wards/': typeof PublicWardsIndexRoute
+  '/_public/_authenticated/suggestions/$id': typeof PublicAuthenticatedSuggestionsIdRoute
+  '/_public/_authenticated/suggestions/new': typeof PublicAuthenticatedSuggestionsNewRoute
+  '/_public/_authenticated/suggestions/': typeof PublicAuthenticatedSuggestionsIndexRoute
+  '/_public/_authenticated/moderation/suggestions/$id': typeof PublicAuthenticatedModerationSuggestionsIdRoute
+  '/_public/_authenticated/moderation/suggestions/': typeof PublicAuthenticatedModerationSuggestionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -148,6 +208,7 @@ export interface FileRouteTypes {
     | '/test'
     | '/auth/signup'
     | '/auth/'
+    | '/moderation'
     | '/profile'
     | '/settings'
     | '/wards/$wardId'
@@ -155,12 +216,18 @@ export interface FileRouteTypes {
     | '/wards/map'
     | '/nice/'
     | '/wards/'
+    | '/suggestions/$id'
+    | '/suggestions/new'
+    | '/suggestions/'
+    | '/moderation/suggestions/$id'
+    | '/moderation/suggestions/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/test'
     | '/auth/signup'
     | '/auth'
+    | '/moderation'
     | '/profile'
     | '/settings'
     | '/wards/$wardId'
@@ -168,6 +235,11 @@ export interface FileRouteTypes {
     | '/wards/map'
     | '/nice'
     | '/wards'
+    | '/suggestions/$id'
+    | '/suggestions/new'
+    | '/suggestions'
+    | '/moderation/suggestions/$id'
+    | '/moderation/suggestions'
   id:
     | '__root__'
     | '/'
@@ -177,6 +249,7 @@ export interface FileRouteTypes {
     | '/_public/_authenticated'
     | '/auth/signup'
     | '/auth/'
+    | '/_public/_authenticated/moderation'
     | '/_public/_authenticated/profile'
     | '/_public/_authenticated/settings'
     | '/_public/wards/$wardId'
@@ -184,6 +257,11 @@ export interface FileRouteTypes {
     | '/_public/wards/map'
     | '/_public/nice/'
     | '/_public/wards/'
+    | '/_public/_authenticated/suggestions/$id'
+    | '/_public/_authenticated/suggestions/new'
+    | '/_public/_authenticated/suggestions/'
+    | '/_public/_authenticated/moderation/suggestions/$id'
+    | '/_public/_authenticated/moderation/suggestions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -293,18 +371,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicAuthenticatedProfileRouteImport
       parentRoute: typeof PublicAuthenticatedLayoutRoute
     }
+    '/_public/_authenticated/moderation': {
+      id: '/_public/_authenticated/moderation'
+      path: '/moderation'
+      fullPath: '/moderation'
+      preLoaderRoute: typeof PublicAuthenticatedModerationLayoutRouteImport
+      parentRoute: typeof PublicAuthenticatedLayoutRoute
+    }
+    '/_public/_authenticated/suggestions/': {
+      id: '/_public/_authenticated/suggestions/'
+      path: '/suggestions'
+      fullPath: '/suggestions/'
+      preLoaderRoute: typeof PublicAuthenticatedSuggestionsIndexRouteImport
+      parentRoute: typeof PublicAuthenticatedLayoutRoute
+    }
+    '/_public/_authenticated/suggestions/new': {
+      id: '/_public/_authenticated/suggestions/new'
+      path: '/suggestions/new'
+      fullPath: '/suggestions/new'
+      preLoaderRoute: typeof PublicAuthenticatedSuggestionsNewRouteImport
+      parentRoute: typeof PublicAuthenticatedLayoutRoute
+    }
+    '/_public/_authenticated/suggestions/$id': {
+      id: '/_public/_authenticated/suggestions/$id'
+      path: '/suggestions/$id'
+      fullPath: '/suggestions/$id'
+      preLoaderRoute: typeof PublicAuthenticatedSuggestionsIdRouteImport
+      parentRoute: typeof PublicAuthenticatedLayoutRoute
+    }
+    '/_public/_authenticated/moderation/suggestions/': {
+      id: '/_public/_authenticated/moderation/suggestions/'
+      path: '/suggestions'
+      fullPath: '/moderation/suggestions/'
+      preLoaderRoute: typeof PublicAuthenticatedModerationSuggestionsIndexRouteImport
+      parentRoute: typeof PublicAuthenticatedModerationLayoutRoute
+    }
+    '/_public/_authenticated/moderation/suggestions/$id': {
+      id: '/_public/_authenticated/moderation/suggestions/$id'
+      path: '/suggestions/$id'
+      fullPath: '/moderation/suggestions/$id'
+      preLoaderRoute: typeof PublicAuthenticatedModerationSuggestionsIdRouteImport
+      parentRoute: typeof PublicAuthenticatedModerationLayoutRoute
+    }
   }
 }
 
+interface PublicAuthenticatedModerationLayoutRouteChildren {
+  PublicAuthenticatedModerationSuggestionsIdRoute: typeof PublicAuthenticatedModerationSuggestionsIdRoute
+  PublicAuthenticatedModerationSuggestionsIndexRoute: typeof PublicAuthenticatedModerationSuggestionsIndexRoute
+}
+
+const PublicAuthenticatedModerationLayoutRouteChildren: PublicAuthenticatedModerationLayoutRouteChildren =
+  {
+    PublicAuthenticatedModerationSuggestionsIdRoute:
+      PublicAuthenticatedModerationSuggestionsIdRoute,
+    PublicAuthenticatedModerationSuggestionsIndexRoute:
+      PublicAuthenticatedModerationSuggestionsIndexRoute,
+  }
+
+const PublicAuthenticatedModerationLayoutRouteWithChildren =
+  PublicAuthenticatedModerationLayoutRoute._addFileChildren(
+    PublicAuthenticatedModerationLayoutRouteChildren,
+  )
+
 interface PublicAuthenticatedLayoutRouteChildren {
+  PublicAuthenticatedModerationLayoutRoute: typeof PublicAuthenticatedModerationLayoutRouteWithChildren
   PublicAuthenticatedProfileRoute: typeof PublicAuthenticatedProfileRoute
   PublicAuthenticatedSettingsRoute: typeof PublicAuthenticatedSettingsRoute
+  PublicAuthenticatedSuggestionsIdRoute: typeof PublicAuthenticatedSuggestionsIdRoute
+  PublicAuthenticatedSuggestionsNewRoute: typeof PublicAuthenticatedSuggestionsNewRoute
+  PublicAuthenticatedSuggestionsIndexRoute: typeof PublicAuthenticatedSuggestionsIndexRoute
 }
 
 const PublicAuthenticatedLayoutRouteChildren: PublicAuthenticatedLayoutRouteChildren =
   {
+    PublicAuthenticatedModerationLayoutRoute:
+      PublicAuthenticatedModerationLayoutRouteWithChildren,
     PublicAuthenticatedProfileRoute: PublicAuthenticatedProfileRoute,
     PublicAuthenticatedSettingsRoute: PublicAuthenticatedSettingsRoute,
+    PublicAuthenticatedSuggestionsIdRoute:
+      PublicAuthenticatedSuggestionsIdRoute,
+    PublicAuthenticatedSuggestionsNewRoute:
+      PublicAuthenticatedSuggestionsNewRoute,
+    PublicAuthenticatedSuggestionsIndexRoute:
+      PublicAuthenticatedSuggestionsIndexRoute,
   }
 
 const PublicAuthenticatedLayoutRouteWithChildren =

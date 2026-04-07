@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicLayout } from "./-components/public-sidebar/PublicLayout";
-import { protected_routes } from "./-components/public-sidebar/protected_routes";
+import { protected_routes, moderator_routes } from "./-components/public-sidebar/protected_routes";
 import { public_routes } from "./-components/public-sidebar/public_routes";
 
 export const Route = createFileRoute("/_public")({
@@ -14,6 +14,8 @@ function PublicShell() {
       sidebarLabel="Explore"
       protectedRoutes={protected_routes}
       protectedLabel="Account"
+      moderatorRoutes={moderator_routes}
+      moderatorLabel="Moderation"
     />
   );
 }

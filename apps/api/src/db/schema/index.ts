@@ -8,4 +8,5 @@ export * from "./governors";
 export * from "./mps";
 export * from "./mcas";
 export * from "./user-profiles";
+export * from "./suggestions";
 export * from "./relations";

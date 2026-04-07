@@ -8,6 +8,7 @@ import { kenyaGovernors } from "./governors";
 import { kenyaMPs } from "./mps";
 import { kenyaMCAs } from "./mcas";
 import { userProfiles } from "./user-profiles";
+import { suggestions } from "./suggestions";
 
 export const kenyaCountiesRelations = relations(kenyaCounties, ({ many }) => ({
   constituencies: many(kenyaConstituencies),
@@ -82,5 +83,18 @@ export const userProfileRelations = relations(userProfiles, ({ one }) => ({
   ward: one(kenyaWards, {
     fields: [userProfiles.wardId],
     references: [kenyaWards.id],
+  }),
+}));
+
+export const suggestionsRelations = relations(suggestions, ({ one }) => ({
+  submitter: one(user, {
+    fields: [suggestions.submittedBy],
+    references: [user.id],
+    relationName: "suggestionSubmitter",
+  }),
+  reviewer: one(user, {
+    fields: [suggestions.reviewedBy],
+    references: [user.id],
+    relationName: "suggestionReviewer",
   }),
 }));

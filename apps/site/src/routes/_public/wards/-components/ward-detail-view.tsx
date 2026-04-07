@@ -5,10 +5,11 @@ import L from "leaflet";
 import type { GeoJsonObject } from "geojson";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Landmark, Loader, MapPin, Maximize2, Minimize2, User } from "lucide-react";
+import { AlertTriangle, Landmark, Loader, MapPin, Maximize2, MessageSquarePlusIcon, Minimize2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WardWithDistance } from "@/utils/types/ward";
 import { Link } from "@tanstack/react-router";
+import { viewerqueryOptions } from "@/data-access-layer/auth/viewer";
 
 L.Marker.prototype.options.icon = L.icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -140,6 +141,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, error } = useQuery(wardNearbyQueryOptions(wardId));
+  const { data: viewer } = useQuery(viewerqueryOptions);
 
   const wards = useMemo(() => data?.data ?? [], [data]);
   const primaryWard = wards[0];
@@ -230,6 +232,25 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
         <RepresentativeSlot level="Constituency" title="MP" area={primaryWard.constituency} />
         <RepresentativeSlot level="County" title="Governor" area={primaryWard.county} />
       </div>
+
+      {viewer?.user && (
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link
+              to="/suggestions/new"
+              search={{
+                targetType: "ward",
+                targetId: primaryWard.id,
+                type: "name_edit",
+                existingName: primaryWard.name,
+              }}
+            >
+              <MessageSquarePlusIcon className="mr-1.5 size-3.5" />
+              Suggest a Change
+            </Link>
+          </Button>
+        </div>
+      )}
     </div>
   );
 
