@@ -18,11 +18,13 @@ export const viewerqueryOptions = queryOptions({
   queryKey: ["viewer"],
   queryFn: async () => {
     const { data, error } = await authClient.getSession();
+    // console.log(" viewerQueryOptions client side session = ", data);
     if (error) {
       return { data: null, error };
     }
     return { data, error: null };
   },
+  staleTime: 10,
 });
 
 export function useViewer() {
@@ -51,11 +53,11 @@ export const viewerMiddleware = createMiddleware().server(async ({ next, request
   const data = await honoClient.api.viewer.$get(
     {},
     {
-      headers,
+      headers: Object.fromEntries(headers.entries()),
     },
   );
   const json = await data.json();
-  console.log("server side viewer = ", json);
+  console.log("viewerMiddleware server side json = ", json);
   if (!data.ok || !json.user) {
     const returnTo = safeStringToUrl(request.url)?.pathname ?? "/";
     throw redirect({ to: "/auth", search: { returnTo } });

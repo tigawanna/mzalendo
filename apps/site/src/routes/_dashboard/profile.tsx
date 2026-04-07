@@ -1,12 +1,28 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useViewer } from "@/data-access-layer/auth/viewer";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { Calendar, Clock, Heart, KeyRound, MapPin, Monitor, Shield, Truck, User } from "lucide-react";
+import {
+  Calendar,
+  Clock,
+  Heart,
+  KeyRound,
+  MapPin,
+  Monitor,
+  Shield,
+  Truck,
+  User,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_dashboard/profile")({
   component: ProfilePage,
+  beforeLoad: async ({ context, location }) => {
+    if (typeof window !== "undefined" && !context.viewer?.user) {
+      throw redirect({ to: "/auth", search: { returnTo: location.pathname } });
+    }
+  },
+
 });
 
 function ProfileRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -27,7 +43,9 @@ function ProfilePage() {
     return (
       <div className="flex h-full w-full flex-col gap-8 p-6">
         <h1 className="text-3xl font-bold">My Profile</h1>
-        <p className="text-base-content/70">We could not load your account details. Try signing in again.</p>
+        <p className="text-base-content/70">
+          We could not load your account details. Try signing in again.
+        </p>
       </div>
     );
   }
@@ -42,7 +60,9 @@ function ProfilePage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
         <Avatar className="size-20 rounded-xl border border-base-300 shadow-sm">
           <AvatarImage src={avatarUrl} alt={user.name} />
-          <AvatarFallback className="rounded-xl text-lg">{user.name?.slice(0, 2) ?? "?"}</AvatarFallback>
+          <AvatarFallback className="rounded-xl text-lg">
+            {user.name?.slice(0, 2) ?? "?"}
+          </AvatarFallback>
         </Avatar>
         <div>
           <h1 className="text-3xl font-bold">{user.name}</h1>
@@ -71,11 +91,16 @@ function ProfilePage() {
               <User className="text-primary size-6" />
               <h2 className="card-title text-lg">Personal information</h2>
             </div>
-            <p className="text-base-content/60 text-sm">From your sign-in provider and account record</p>
+            <p className="text-base-content/60 text-sm">
+              From your sign-in provider and account record
+            </p>
             <div className="bg-base-100 mt-4 rounded-lg px-4">
               <ProfileRow label="Full name" value={user.name} />
               <ProfileRow label="Email" value={user.email} />
-              <ProfileRow label="User ID" value={<span className="font-mono text-xs">{user.id}</span>} />
+              <ProfileRow
+                label="User ID"
+                value={<span className="font-mono text-xs">{user.id}</span>}
+              />
               <ProfileRow label="Member since" value={created} />
             </div>
           </div>
@@ -91,13 +116,7 @@ function ProfilePage() {
             <div className="bg-base-100 mt-4 rounded-lg px-4">
               <ProfileRow
                 label="Session ID"
-                value={
-                  session?.id ? (
-                    <span className="font-mono text-xs">{session.id}</span>
-                  ) : (
-                    "—"
-                  )
-                }
+                value={session?.id ? <span className="font-mono text-xs">{session.id}</span> : "—"}
               />
               <ProfileRow
                 label="Signed in"
@@ -149,7 +168,9 @@ function ProfilePage() {
             </div>
             <p className="text-base-content/60 text-sm">Your area for nearby kitchen discovery</p>
             <div className="bg-base-300 mt-4 flex min-h-24 items-center justify-center rounded-lg">
-              <span className="text-base-content/40 text-sm">Not stored in your auth profile yet</span>
+              <span className="text-base-content/40 text-sm">
+                Not stored in your auth profile yet
+              </span>
             </div>
           </div>
         </div>
@@ -160,9 +181,13 @@ function ProfilePage() {
               <Heart className="text-primary size-6" />
               <h2 className="card-title text-lg">Food preferences</h2>
             </div>
-            <p className="text-base-content/60 text-sm">Cuisine types, dietary restrictions, allergies</p>
+            <p className="text-base-content/60 text-sm">
+              Cuisine types, dietary restrictions, allergies
+            </p>
             <div className="bg-base-300 mt-4 flex min-h-24 items-center justify-center rounded-lg">
-              <span className="text-base-content/40 text-sm">Not stored in your auth profile yet</span>
+              <span className="text-base-content/40 text-sm">
+                Not stored in your auth profile yet
+              </span>
             </div>
           </div>
         </div>
@@ -175,7 +200,9 @@ function ProfilePage() {
             </div>
             <p className="text-base-content/60 text-sm">Saved addresses for quick ordering</p>
             <div className="bg-base-300 mt-4 flex min-h-24 items-center justify-center rounded-lg">
-              <span className="text-base-content/40 text-sm">Not stored in your auth profile yet</span>
+              <span className="text-base-content/40 text-sm">
+                Not stored in your auth profile yet
+              </span>
             </div>
           </div>
         </div>
