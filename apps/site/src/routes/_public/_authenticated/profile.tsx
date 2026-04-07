@@ -4,17 +4,7 @@ import { useViewer } from "@/data-access-layer/auth/viewer";
 import { RouterPendingComponent } from "@/lib/tanstack/router/RouterPendingComponent";
 import { createFileRoute } from "@tanstack/react-router";
 import { format } from "date-fns";
-import {
-  Calendar,
-  Clock,
-  Heart,
-  KeyRound,
-  MapPin,
-  Monitor,
-  Shield,
-  Truck,
-  User,
-} from "lucide-react";
+import { MapPin, Shield, User } from "lucide-react";
 
 export const Route = createFileRoute("/_public/_authenticated/profile")({
   component: ProfilePage,
@@ -32,7 +22,6 @@ function ProfileRow({ label, value }: { label: string; value: React.ReactNode })
 function ProfilePage() {
   const { viewer, viewerQuery } = useViewer();
   const user = viewer.user;
-  const session = viewer.session;
 
   if (viewerQuery.isPending || !user) {
     return <RouterPendingComponent />;
@@ -40,8 +29,6 @@ function ProfilePage() {
 
   const avatarUrl = user.image ?? "/blank-user.png";
   const created = user.createdAt ? format(new Date(user.createdAt), "PPP") : "—";
-  const sessionExpires = session?.expiresAt ? format(new Date(session.expiresAt), "PPP p") : "—";
-  const sessionCreated = session?.createdAt ? format(new Date(session.createdAt), "PPP p") : "—";
 
   return (
     <div className="flex h-full min-h-screen w-full flex-col gap-8 p-6 overflow-auto">
@@ -94,103 +81,11 @@ function ProfilePage() {
           </div>
         </div>
 
-        <div className="card bg-base-200 shadow-md md:col-span-2">
-          <div className="card-body">
-            <div className="flex items-center gap-3">
-              <KeyRound className="text-primary size-6" />
-              <h2 className="card-title text-lg">Current session</h2>
-            </div>
-            <p className="text-base-content/60 text-sm">This browser session from Better Auth</p>
-            <div className="bg-base-100 mt-4 rounded-lg px-4">
-              <ProfileRow
-                label="Session ID"
-                value={session?.id ? <span className="font-mono text-xs">{session.id}</span> : "—"}
-              />
-              <ProfileRow
-                label="Signed in"
-                value={
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="text-base-content/50 size-3.5 shrink-0" />
-                    {sessionCreated}
-                  </span>
-                }
-              />
-              <ProfileRow
-                label="Expires"
-                value={
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="text-base-content/50 size-3.5 shrink-0" />
-                    {sessionExpires}
-                  </span>
-                }
-              />
-              {session?.ipAddress ? (
-                <ProfileRow label="IP address" value={session.ipAddress} />
-              ) : null}
-              {session?.userAgent ? (
-                <ProfileRow
-                  label="Device"
-                  value={
-                    <span className="inline-flex items-start gap-1.5 text-start">
-                      <Monitor className="text-base-content/50 mt-0.5 size-3.5 shrink-0" />
-                      <span className="max-w-md">{session.userAgent}</span>
-                    </span>
-                  }
-                />
-              ) : null}
-              {session?.impersonatedBy ? (
-                <ProfileRow
-                  label="Impersonated by"
-                  value={<span className="font-mono text-xs">{session.impersonatedBy}</span>}
-                />
-              ) : null}
-            </div>
-          </div>
-        </div>
-
         <div className="card bg-base-200 shadow-md">
           <div className="card-body">
             <div className="flex items-center gap-3">
               <MapPin className="text-primary size-6" />
               <h2 className="card-title text-lg">Location</h2>
-            </div>
-            <p className="text-base-content/60 text-sm">Your area for nearby kitchen discovery</p>
-            <div className="bg-base-300 mt-4 flex min-h-24 items-center justify-center rounded-lg">
-              <span className="text-base-content/40 text-sm">
-                Not stored in your auth profile yet
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="card bg-base-200 shadow-md">
-          <div className="card-body">
-            <div className="flex items-center gap-3">
-              <Heart className="text-primary size-6" />
-              <h2 className="card-title text-lg">Food preferences</h2>
-            </div>
-            <p className="text-base-content/60 text-sm">
-              Cuisine types, dietary restrictions, allergies
-            </p>
-            <div className="bg-base-300 mt-4 flex min-h-24 items-center justify-center rounded-lg">
-              <span className="text-base-content/40 text-sm">
-                Not stored in your auth profile yet
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="card bg-base-200 shadow-md md:col-span-2">
-          <div className="card-body">
-            <div className="flex items-center gap-3">
-              <Truck className="text-primary size-6" />
-              <h2 className="card-title text-lg">Delivery addresses</h2>
-            </div>
-            <p className="text-base-content/60 text-sm">Saved addresses for quick ordering</p>
-            <div className="bg-base-300 mt-4 flex min-h-24 items-center justify-center rounded-lg">
-              <span className="text-base-content/40 text-sm">
-                Not stored in your auth profile yet
-              </span>
             </div>
           </div>
         </div>

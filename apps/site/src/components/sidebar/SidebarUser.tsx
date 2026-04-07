@@ -26,7 +26,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 
 export function SidebarUser() {
   const tsrNavigate = useNavigate();
-  const { isMobile } = useSidebar();
+  const { isMobile, state } = useSidebar();
+  const isExpanded = state === "expanded" || isMobile;
   const { viewer, logoutMutation } = useViewer();
 
   if (!viewer) {
@@ -50,11 +51,15 @@ export function SidebarUser() {
                   {viewer.user?.name?.slice(0, 2)}
                 </AvatarFallback>
               </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{viewer.user?.name}</span>
-                <span className="truncate text-xs">{viewer.user?.email}</span>
-              </div>
-              <ChevronsUpDown className="ml-auto size-4" />
+              {isExpanded && (
+                <>
+                  <div className="grid flex-1 text-left text-sm leading-tight">
+                    <span className="truncate font-medium">{viewer.user?.name}</span>
+                    <span className="truncate text-xs">{viewer.user?.email}</span>
+                  </div>
+                  <ChevronsUpDown className="ml-auto size-4" />
+                </>
+              )}
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent

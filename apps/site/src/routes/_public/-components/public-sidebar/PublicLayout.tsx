@@ -43,21 +43,21 @@ export function PublicLayout({
           <PublicSidebarHeader />
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup className="bg-base-300 h-full">
+          <SidebarGroup className="bg-base-300">
             <SidebarGroupLabel className="text-sm font-semibold tracking-wide">
               {sidebarLabel}
             </SidebarGroupLabel>
             <SidebarLinks links={sidebarRoutes} />
-
-            {isAuthenticated && protectedRoutes.length > 0 && (
-              <>
-                <SidebarGroupLabel className="mt-4 text-sm font-semibold tracking-wide">
-                  {protectedLabel}
-                </SidebarGroupLabel>
-                <SidebarLinks links={protectedRoutes} />
-              </>
-            )}
           </SidebarGroup>
+
+          {isAuthenticated && protectedRoutes.length > 0 && (
+            <SidebarGroup className="bg-base-300">
+              <SidebarGroupLabel className="text-sm font-semibold tracking-wide">
+                {protectedLabel}
+              </SidebarGroupLabel>
+              <SidebarLinks links={protectedRoutes} />
+            </SidebarGroup>
+          )}
         </SidebarContent>
         <SidebarFooter className="pb-3">
           <PublicSidebarFooter />
