@@ -1,6 +1,8 @@
 import type { Ward } from "@/utils/types/ward";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { viewerqueryOptions } from "@/data-access-layer/auth/viewer";
+import { ChevronRight, PenLineIcon } from "lucide-react";
 
 interface WardsTableProps {
   items: Ward[];
@@ -17,6 +19,8 @@ const HEADERS = [
 ] as const;
 
 export function WardsTable({ items, startIndex = 0 }: WardsTableProps) {
+  const { data: viewer } = useQuery(viewerqueryOptions);
+
   return (
     <div className="w-full overflow-hidden rounded-2xl border border-border/30 shadow-2xl">
       <div className="w-full overflow-x-auto">
@@ -56,13 +60,25 @@ export function WardsTable({ items, startIndex = 0 }: WardsTableProps) {
                   <td className="px-6 py-5 text-muted-foreground">{ward.constituency}</td>
                   <td className="px-6 py-5 font-mono text-sm text-primary/80">{ward.wardCode}</td>
                   <td className="px-6 py-5 text-right">
-                    <Link
-                      to="/wards/$wardId"
-                      params={{ wardId: String(ward.id) }}
-                      className="text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      <ChevronRight className="size-5" />
-                    </Link>
+                    <div className="flex items-center justify-end gap-2">
+                      {viewer?.data?.user && (
+                        <Link
+                          to="/suggestions/wards/new"
+                          search={{ wardId: ward.id, wardName: ward.name }}
+                          className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Suggest a change"
+                        >
+                          <PenLineIcon className="size-3.5" />
+                        </Link>
+                      )}
+                      <Link
+                        to="/wards/$wardId"
+                        params={{ wardId: String(ward.id) }}
+                        className="text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        <ChevronRight className="size-5" />
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               );

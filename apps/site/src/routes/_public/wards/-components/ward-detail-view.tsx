@@ -5,7 +5,7 @@ import L from "leaflet";
 import type { GeoJsonObject } from "geojson";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Landmark, Loader, MapPin, Maximize2, MessageSquarePlusIcon, Minimize2, User } from "lucide-react";
+import { AlertTriangle, Landmark, Loader, MapPin, MaximizeIcon, MessageSquarePlusIcon, MinimizeIcon, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WardWithDistance } from "@/utils/types/ward";
 import { Link } from "@tanstack/react-router";
@@ -44,15 +44,6 @@ function FitBoundsHandler({ wards }: { wards: WardWithDistance[] }) {
     }
   }, [map, wards]);
 
-  return null;
-}
-
-function MapResizeHandler({ trigger }: { trigger: boolean }) {
-  const map = useMap();
-  useEffect(() => {
-    const timer = setTimeout(() => map.invalidateSize(), 300);
-    return () => clearTimeout(timer);
-  }, [map, trigger]);
   return null;
 }
 
@@ -137,8 +128,8 @@ interface WardDetailViewProps {
 }
 
 export function WardDetailView({ wardId }: WardDetailViewProps) {
-  const [mapExpanded, setMapExpanded] = useState(false);
-  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const mapRef = useRef<L.Map | null>(null);
 
   const { data, isLoading, error } = useQuery(wardNearbyQueryOptions(wardId));
   const { data: viewer } = useQuery(viewerqueryOptions);
@@ -159,6 +150,30 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
     }
   }, [primaryWard?.geojson]);
 
+  useEffect(() => {
+    if (!fullscreen) return;
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setFullscreen(false);
+    }
+    document.addEventListener("keydown", handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
+  }, [fullscreen]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    let frame: number;
+    const invalidate = () => {
+      map.invalidateSize({ animate: false });
+    };
+    frame = requestAnimationFrame(() => {
+      invalidate();
+      setTimeout(invalidate, 100);
+      setTimeout(invalidate, 300);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [fullscreen]);
+
   if (isLoading) {
     return (
       <div className="flex h-[70vh] flex-col items-center justify-center gap-3">
@@ -174,7 +189,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
         <AlertTriangle className="size-8 text-warning" />
         <p className="text-muted-foreground">{error?.message ?? "Ward not found."}</p>
         <Button variant="default" size="sm" asChild>
-          <Link to="..">chBack to wards</Link>
+          <Link to="..">Back to wards</Link>
         </Button>
       </div>
     );
@@ -182,32 +197,42 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
 
   const mapElement = (
     <div
-      ref={mapContainerRef}
-      className={`relative overflow-hidden rounded-xl border transition-all duration-300 ${
-        mapExpanded ? "h-[70vh] w-full" : "h-56 w-56 md:h-72 md:w-80"
-      }`}
+      className={
+        fullscreen
+          ? "fixed inset-0 z-9999"
+          : "relative h-56 w-56 overflow-hidden rounded-xl border md:h-72 md:w-80"
+      }
+      style={fullscreen ? { height: "100dvh", width: "100vw" } : undefined}
     >
-      <MapContainer center={defaultCenter} zoom={12} scrollWheelZoom className="z-0 h-full w-full">
+      {fullscreen && (
+        <div className="absolute inset-0 z-0 bg-background" />
+      )}
+      <MapContainer
+        ref={mapRef}
+        center={defaultCenter}
+        zoom={12}
+        scrollWheelZoom
+        style={{ height: "100%", width: "100%", position: "relative", zIndex: 1 }}
+      >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <FitBoundsHandler wards={wards} />
-        <MapResizeHandler trigger={mapExpanded} />
 
         {wards.map((ward, idx) => (
           <WardBoundary key={ward.id} ward={ward} isPrimary={idx === 0} />
         ))}
       </MapContainer>
 
-      <Button
-        variant="secondary"
-        size="icon"
-        className="absolute top-2 right-2 z-20 size-8 shadow-md"
-        onClick={() => setMapExpanded((prev) => !prev)}
+      <button
+        type="button"
+        onClick={() => setFullscreen((prev) => !prev)}
+        className="absolute top-2 left-1/2 z-10000 -translate-x-1/2 rounded-md bg-background/90 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur transition-colors hover:bg-background flex items-center gap-1.5"
       >
-        {mapExpanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-      </Button>
+        {fullscreen ? <MinimizeIcon className="size-3" /> : <MaximizeIcon className="size-3" />}
+        {fullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen"}
+      </button>
     </div>
   );
 
@@ -233,7 +258,7 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
         <RepresentativeSlot level="County" title="Governor" area={primaryWard.county} />
       </div>
 
-      {viewer?.user && (
+      {viewer?.data?.user && (
         <div className="flex gap-2">
           <Button variant="outline" size="sm" asChild>
             <Link
@@ -241,7 +266,6 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
               search={{
                 wardId: primaryWard.id,
                 wardName: primaryWard.name,
-                type: "name_edit",
               }}
             >
               <MessageSquarePlusIcon className="mr-1.5 size-3.5" />
@@ -284,28 +308,18 @@ export function WardDetailView({ wardId }: WardDetailViewProps) {
 
   return (
     <div className="flex h-full w-full flex-col">
-      {mapExpanded ? (
-        <div className="flex flex-col gap-3 px-4 py-3">
-          {mapElement}
-          {primarySection}
-          {neighborsSection}
+      <div className="hidden md:flex flex-col gap-4 px-4 py-3">
+        <div className="flex items-start gap-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-4">{primarySection}</div>
+          <div className="shrink-0">{mapElement}</div>
         </div>
-      ) : (
-        <>
-          <div className="hidden md:flex flex-col gap-4 px-4 py-3">
-            <div className="flex items-start gap-6">
-              <div className="flex min-w-0 flex-1 flex-col gap-4">{primarySection}</div>
-              <div className="shrink-0">{mapElement}</div>
-            </div>
-            {neighborsSection}
-          </div>
-          <div className="flex flex-col gap-3 px-4 py-3 md:hidden">
-            {primarySection}
-            {mapElement}
-            {neighborsSection}
-          </div>
-        </>
-      )}
+        {neighborsSection}
+      </div>
+      <div className="flex flex-col gap-3 px-4 py-3 md:hidden">
+        {primarySection}
+        {mapElement}
+        {neighborsSection}
+      </div>
     </div>
   );
 }

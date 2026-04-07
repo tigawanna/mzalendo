@@ -12,7 +12,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PlaceAutocomplete, type PlaceAutocompleteProps } from "@/components/ui/place-autocomplete";
-import type { CheckboxItem } from "@radix-ui/react-dropdown-menu";
 import type {
   Circle,
   CircleMarker,
@@ -62,7 +61,7 @@ import {
   Undo2Icon,
   WaypointsIcon,
 } from "lucide-react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/lib/tanstack/router/use-theme";
 import React, {
   Suspense,
   createContext,
@@ -208,8 +207,9 @@ interface MapTileLayerOption {
   attribution?: string;
 }
 
-interface MapLayerGroupOption extends Pick<React.ComponentProps<typeof CheckboxItem>, "disabled"> {
+interface MapLayerGroupOption {
   name: string;
+  disabled?: boolean;
 }
 
 interface MapLayersContextType {
@@ -251,7 +251,7 @@ function MapTileLayer({
   const DEFAULT_URL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
   const DEFAULT_DARK_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 
-  const { resolvedTheme } = useTheme();
+  const { theme: resolvedTheme } = useTheme();
   const resolvedUrl =
     resolvedTheme === "dark" ? (darkUrl ?? url ?? DEFAULT_DARK_URL) : (url ?? DEFAULT_URL);
   const resolvedAttribution =

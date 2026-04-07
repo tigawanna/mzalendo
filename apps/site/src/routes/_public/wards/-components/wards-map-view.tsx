@@ -12,8 +12,8 @@ import {
   LocateFixed,
   Loader,
   MapPin,
-  Maximize2,
-  Minimize2,
+  MaximizeIcon,
+  MinimizeIcon,
   User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,15 +50,6 @@ function DoubleClickHandler({
       onDoubleClick(e.latlng.lat, e.latlng.lng);
     },
   });
-  return null;
-}
-
-function MapResizeHandler({ trigger }: { trigger: boolean }) {
-  const map = useMap();
-  useEffect(() => {
-    const timer = setTimeout(() => map.invalidateSize(), 300);
-    return () => clearTimeout(timer);
-  }, [map, trigger]);
   return null;
 }
 
@@ -145,8 +136,8 @@ export function WardsMapView() {
     requestLocation,
   } = useGeolocation();
   const [userOverride, setUserOverride] = useState<{ lat: number; lng: number } | null>(null);
-  const [mapExpanded, setMapExpanded] = useState(false);
-  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const mapRef = useRef<L.Map | null>(null);
 
   const coords = userOverride ?? (latitude !== null && longitude !== null ? { lat: latitude, lng: longitude } : null);
 
@@ -167,6 +158,30 @@ export function WardsMapView() {
 
   const wards = useMemo(() => data?.data ?? [], [data]);
 
+  useEffect(() => {
+    if (!fullscreen) return;
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setFullscreen(false);
+    }
+    document.addEventListener("keydown", handleEsc);
+    return () => document.removeEventListener("keydown", handleEsc);
+  }, [fullscreen]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    let frame: number;
+    const invalidate = () => {
+      map.invalidateSize({ animate: false });
+    };
+    frame = requestAnimationFrame(() => {
+      invalidate();
+      setTimeout(invalidate, 100);
+      setTimeout(invalidate, 300);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [fullscreen]);
+
   if (geoLoading) {
     return (
       <div className="flex h-[70vh] flex-col items-center justify-center gap-3">
@@ -185,17 +200,23 @@ export function WardsMapView() {
 
   const mapElement = (
     <div
-      ref={mapContainerRef}
-      className={`relative overflow-hidden rounded-xl border transition-all duration-300 ${
-        mapExpanded ? "h-[70vh] w-full" : "h-56 w-56 md:h-72 md:w-80"
-      }`}
+      className={
+        fullscreen
+          ? "fixed inset-0 z-9999"
+          : "relative h-56 w-56 overflow-hidden rounded-xl border md:h-72 md:w-80"
+      }
+      style={fullscreen ? { height: "100dvh", width: "100vw" } : undefined}
     >
+      {fullscreen && (
+        <div className="absolute inset-0 z-0 bg-background" />
+      )}
       <MapContainer
+        ref={mapRef}
         center={[coords.lat, coords.lng]}
         zoom={12}
         scrollWheelZoom
         doubleClickZoom={false}
-        className="z-0 h-full w-full"
+        style={{ height: "100%", width: "100%", position: "relative", zIndex: 1 }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -203,7 +224,6 @@ export function WardsMapView() {
         />
         <RecenterMap lat={coords.lat} lng={coords.lng} />
         <DoubleClickHandler onDoubleClick={handleMapDoubleClick} />
-        <MapResizeHandler trigger={mapExpanded} />
 
         <Marker position={[coords.lat, coords.lng]} icon={USER_ICON}>
           <Popup>
@@ -228,15 +248,16 @@ export function WardsMapView() {
         </div>
       )}
 
-      <div className="absolute top-2 right-2 z-20 flex flex-col gap-1.5">
-        <Button
-          variant="secondary"
-          size="icon"
-          className="size-8 border shadow-md"
-          onClick={() => setMapExpanded((prev) => !prev)}
-        >
-          {mapExpanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-        </Button>
+      <button
+        type="button"
+        onClick={() => setFullscreen((prev) => !prev)}
+        className="absolute top-2 left-1/2 z-10000 -translate-x-1/2 rounded-md bg-background/90 px-3 py-1.5 text-xs font-medium shadow-md backdrop-blur transition-colors hover:bg-background flex items-center gap-1.5"
+      >
+        {fullscreen ? <MinimizeIcon className="size-3" /> : <MaximizeIcon className="size-3" />}
+        {fullscreen ? "Exit Fullscreen (Esc)" : "Fullscreen"}
+      </button>
+
+      <div className="absolute top-2 right-2 z-10000">
         <Button
           variant={isCustomLocation ? "default" : "secondary"}
           size="icon"
@@ -251,7 +272,7 @@ export function WardsMapView() {
         </Button>
       </div>
 
-      <div className="absolute bottom-2 left-2 z-20 max-w-[60%] rounded-md bg-base-100/80 px-2.5 py-1.5 text-[10px] leading-tight text-muted-foreground/70 shadow backdrop-blur">
+      <div className="absolute bottom-2 left-2 z-10000 max-w-[60%] rounded-md bg-background/80 px-2.5 py-1.5 text-[10px] leading-tight text-muted-foreground/70 shadow backdrop-blur">
         {isCustomLocation
           ? `Selected: ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`
           : "Location may be approximate on desktop. Double-click the map to pin your exact spot."}
@@ -338,28 +359,18 @@ export function WardsMapView() {
         </div>
       )}
 
-      {mapExpanded ? (
-        <div className="flex flex-col gap-3 px-4 py-3">
-          {mapElement}
-          {primarySection}
-          {neighborsSection}
+      <div className="hidden md:flex flex-col gap-4 px-4 py-3">
+        <div className="flex items-start gap-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-4">{primarySection}</div>
+          <div className="shrink-0">{mapElement}</div>
         </div>
-      ) : (
-        <>
-          <div className="hidden md:flex flex-col gap-4 px-4 py-3">
-            <div className="flex items-start gap-6">
-              <div className="flex min-w-0 flex-1 flex-col gap-4">{primarySection}</div>
-              <div className="shrink-0">{mapElement}</div>
-            </div>
-            {neighborsSection}
-          </div>
-          <div className="flex flex-col gap-3 px-4 py-3 md:hidden">
-            {primarySection}
-            {mapElement}
-            {neighborsSection}
-          </div>
-        </>
-      )}
+        {neighborsSection}
+      </div>
+      <div className="flex flex-col gap-3 px-4 py-3 md:hidden">
+        {primarySection}
+        {mapElement}
+        {neighborsSection}
+      </div>
     </div>
   );
 }

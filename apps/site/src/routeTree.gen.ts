@@ -26,7 +26,6 @@ import { Route as PublicAuthenticatedProfileRouteImport } from './routes/_public
 import { Route as PublicAuthenticatedModerationLayoutRouteImport } from './routes/_public/_authenticated/moderation/layout'
 import { Route as PublicAuthenticatedSuggestionsIndexRouteImport } from './routes/_public/_authenticated/suggestions/index'
 import { Route as PublicAuthenticatedSuggestionsNewRouteImport } from './routes/_public/_authenticated/suggestions/new'
-import { Route as PublicAuthenticatedSuggestionsIdRouteImport } from './routes/_public/_authenticated/suggestions/$id'
 import { Route as PublicAuthenticatedSuggestionsWardsIndexRouteImport } from './routes/_public/_authenticated/suggestions/wards/index'
 import { Route as PublicAuthenticatedModerationWardSuggestionsIndexRouteImport } from './routes/_public/_authenticated/moderation/ward-suggestions/index'
 import { Route as PublicAuthenticatedModerationSuggestionsIndexRouteImport } from './routes/_public/_authenticated/moderation/suggestions/index'
@@ -124,12 +123,6 @@ const PublicAuthenticatedSuggestionsNewRoute =
     path: '/suggestions/new',
     getParentRoute: () => PublicAuthenticatedLayoutRoute,
   } as any)
-const PublicAuthenticatedSuggestionsIdRoute =
-  PublicAuthenticatedSuggestionsIdRouteImport.update({
-    id: '/suggestions/$id',
-    path: '/suggestions/$id',
-    getParentRoute: () => PublicAuthenticatedLayoutRoute,
-  } as any)
 const PublicAuthenticatedSuggestionsWardsIndexRoute =
   PublicAuthenticatedSuggestionsWardsIndexRouteImport.update({
     id: '/suggestions/wards/',
@@ -187,7 +180,6 @@ export interface FileRoutesByFullPath {
   '/wards/map': typeof PublicWardsMapRoute
   '/nice/': typeof PublicNiceIndexRoute
   '/wards/': typeof PublicWardsIndexRoute
-  '/suggestions/$id': typeof PublicAuthenticatedSuggestionsIdRoute
   '/suggestions/new': typeof PublicAuthenticatedSuggestionsNewRoute
   '/suggestions/': typeof PublicAuthenticatedSuggestionsIndexRoute
   '/moderation/suggestions/$id': typeof PublicAuthenticatedModerationSuggestionsIdRoute
@@ -211,7 +203,6 @@ export interface FileRoutesByTo {
   '/wards/map': typeof PublicWardsMapRoute
   '/nice': typeof PublicNiceIndexRoute
   '/wards': typeof PublicWardsIndexRoute
-  '/suggestions/$id': typeof PublicAuthenticatedSuggestionsIdRoute
   '/suggestions/new': typeof PublicAuthenticatedSuggestionsNewRoute
   '/suggestions': typeof PublicAuthenticatedSuggestionsIndexRoute
   '/moderation/suggestions/$id': typeof PublicAuthenticatedModerationSuggestionsIdRoute
@@ -239,7 +230,6 @@ export interface FileRoutesById {
   '/_public/wards/map': typeof PublicWardsMapRoute
   '/_public/nice/': typeof PublicNiceIndexRoute
   '/_public/wards/': typeof PublicWardsIndexRoute
-  '/_public/_authenticated/suggestions/$id': typeof PublicAuthenticatedSuggestionsIdRoute
   '/_public/_authenticated/suggestions/new': typeof PublicAuthenticatedSuggestionsNewRoute
   '/_public/_authenticated/suggestions/': typeof PublicAuthenticatedSuggestionsIndexRoute
   '/_public/_authenticated/moderation/suggestions/$id': typeof PublicAuthenticatedModerationSuggestionsIdRoute
@@ -266,7 +256,6 @@ export interface FileRouteTypes {
     | '/wards/map'
     | '/nice/'
     | '/wards/'
-    | '/suggestions/$id'
     | '/suggestions/new'
     | '/suggestions/'
     | '/moderation/suggestions/$id'
@@ -290,7 +279,6 @@ export interface FileRouteTypes {
     | '/wards/map'
     | '/nice'
     | '/wards'
-    | '/suggestions/$id'
     | '/suggestions/new'
     | '/suggestions'
     | '/moderation/suggestions/$id'
@@ -317,7 +305,6 @@ export interface FileRouteTypes {
     | '/_public/wards/map'
     | '/_public/nice/'
     | '/_public/wards/'
-    | '/_public/_authenticated/suggestions/$id'
     | '/_public/_authenticated/suggestions/new'
     | '/_public/_authenticated/suggestions/'
     | '/_public/_authenticated/moderation/suggestions/$id'
@@ -457,13 +444,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicAuthenticatedSuggestionsNewRouteImport
       parentRoute: typeof PublicAuthenticatedLayoutRoute
     }
-    '/_public/_authenticated/suggestions/$id': {
-      id: '/_public/_authenticated/suggestions/$id'
-      path: '/suggestions/$id'
-      fullPath: '/suggestions/$id'
-      preLoaderRoute: typeof PublicAuthenticatedSuggestionsIdRouteImport
-      parentRoute: typeof PublicAuthenticatedLayoutRoute
-    }
     '/_public/_authenticated/suggestions/wards/': {
       id: '/_public/_authenticated/suggestions/wards/'
       path: '/suggestions/wards'
@@ -544,7 +524,6 @@ interface PublicAuthenticatedLayoutRouteChildren {
   PublicAuthenticatedModerationLayoutRoute: typeof PublicAuthenticatedModerationLayoutRouteWithChildren
   PublicAuthenticatedProfileRoute: typeof PublicAuthenticatedProfileRoute
   PublicAuthenticatedSettingsRoute: typeof PublicAuthenticatedSettingsRoute
-  PublicAuthenticatedSuggestionsIdRoute: typeof PublicAuthenticatedSuggestionsIdRoute
   PublicAuthenticatedSuggestionsNewRoute: typeof PublicAuthenticatedSuggestionsNewRoute
   PublicAuthenticatedSuggestionsIndexRoute: typeof PublicAuthenticatedSuggestionsIndexRoute
   PublicAuthenticatedSuggestionsWardsIdRoute: typeof PublicAuthenticatedSuggestionsWardsIdRoute
@@ -558,8 +537,6 @@ const PublicAuthenticatedLayoutRouteChildren: PublicAuthenticatedLayoutRouteChil
       PublicAuthenticatedModerationLayoutRouteWithChildren,
     PublicAuthenticatedProfileRoute: PublicAuthenticatedProfileRoute,
     PublicAuthenticatedSettingsRoute: PublicAuthenticatedSettingsRoute,
-    PublicAuthenticatedSuggestionsIdRoute:
-      PublicAuthenticatedSuggestionsIdRoute,
     PublicAuthenticatedSuggestionsNewRoute:
       PublicAuthenticatedSuggestionsNewRoute,
     PublicAuthenticatedSuggestionsIndexRoute:

@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BoundaryEditor } from "./BoundaryEditor";
+import { BoundaryEditor } from "./BoundaryEditor.lazy";
 import { useCreateSuggestion } from "@/data-access-layer/suggestions/suggestion-mutations";
 import {
   SUGGESTION_TYPES,

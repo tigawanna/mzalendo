@@ -6,7 +6,7 @@ import {
 } from "@/data-access-layer/suggestions/suggestion-query-options";
 import { SuggestionStatusBadge } from "@/components/suggestions/SuggestionStatusBadge";
 import { SuggestionReviewPanel } from "@/components/suggestions/SuggestionReviewPanel";
-import { BoundaryDiff } from "@/components/suggestions/BoundaryDiff";
+import { BoundaryDiff } from "@/components/suggestions/BoundaryDiff.lazy";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -22,6 +22,7 @@ export const Route = createFileRoute(
   "/_public/_authenticated/moderation/suggestions/$id",
 )({
   component: ModerationSuggestionDetailPage,
+  ssr: false,
 });
 
 function ModerationSuggestionDetailPage() {

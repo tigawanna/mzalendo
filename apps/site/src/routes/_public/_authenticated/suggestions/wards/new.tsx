@@ -1,36 +1,49 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { WardSuggestionForm } from "@/components/ward-suggestions/WardSuggestionForm";
 import { z } from "zod";
-import type { WardSuggestionType } from "@repo/isomorphic/suggestion-types";
+import { AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const searchParams = z.object({
-  wardId: z.coerce.number().positive().optional(),
-  wardName: z.string().optional(),
-  type: z.string().optional(),
+  wardId: z.coerce.number().positive(),
+  wardName: z.string().min(1),
 });
 
 export const Route = createFileRoute("/_public/_authenticated/suggestions/wards/new")({
   component: NewWardSuggestionPage,
   validateSearch: (search) => searchParams.parse(search),
+  ssr: false,
 });
 
 function NewWardSuggestionPage() {
-  const search = Route.useSearch();
+  const { wardId, wardName } = Route.useSearch();
+
+  if (!wardId || !wardName) {
+    return (
+      <div className="flex h-[50vh] flex-col items-center justify-center gap-3">
+        <AlertTriangle className="size-8 text-warning" />
+        <p className="text-muted-foreground">
+          Navigate to a ward first, then use the "Suggest a Change" button.
+        </p>
+        <Button variant="default" size="sm" asChild>
+          <Link to="/wards/list" search={{ q: "", page: 1, perPage: 50, sortBy: "name", sortOrder: "asc" }}>Browse wards</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="container w-full space-y-6 py-8 overflow-auto">
+    <div className="container w-full space-y-6 overflow-auto py-8">
       <div>
-        <h1 className="text-2xl font-bold">Submit a Ward Suggestion</h1>
+        <h1 className="text-2xl font-bold">
+          Suggest Changes to {wardName}
+        </h1>
         <p className="text-sm text-muted-foreground">
-          Suggest name corrections, boundary changes, new wards, or ward removals
+          Propose a name correction, boundary fix, or both
         </p>
       </div>
 
-      <WardSuggestionForm
-        defaultWardId={search.wardId}
-        defaultWardName={search.wardName}
-        defaultSuggestionType={search.type as WardSuggestionType | undefined}
-      />
+      <WardSuggestionForm wardId={wardId} wardName={wardName} />
     </div>
   );
 }

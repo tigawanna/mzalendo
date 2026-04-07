@@ -32,9 +32,9 @@ function WardSuggestionsListPage() {
           </p>
         </div>
         <Button asChild>
-          <Link to="/suggestions/wards/new">
+          <Link to="/wards/list" search={{ q: "", page: 1, perPage: 50, sortBy: "name", sortOrder: "asc" }}>
             <PlusIcon className="mr-2 size-4" />
-            New Ward Suggestion
+            Browse Wards
           </Link>
         </Button>
       </div>
@@ -56,7 +56,7 @@ function WardSuggestionsListPage() {
           <InboxIcon className="size-12" />
           <p>No ward suggestions yet</p>
           <Button asChild variant="outline" size="sm">
-            <Link to="/suggestions/wards/new">Submit your first ward suggestion</Link>
+            <Link to="/wards/list" search={{ q: "", page: 1, perPage: 50, sortBy: "name", sortOrder: "asc" }}>Browse wards to suggest changes</Link>
           </Button>
         </div>
       )}

@@ -65,5 +65,5 @@ export const wardSuggestionListSchema = z.object({
 });
 
 export const wardSuggestionIdSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().min(1),
 });
