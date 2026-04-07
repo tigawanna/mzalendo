@@ -1,61 +1,58 @@
 import { createAccessControl } from "better-auth/plugins/access";
-import {
-  adminAc,
-  defaultStatements,
-  memberAc,
-  ownerAc,
-} from "better-auth/plugins/organization/access";
+import { defaultStatements } from "better-auth/plugins/admin/access";
+
+export const USER_ROLES = ["admin", "moderator", "user"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
 
 const statement = {
   ...defaultStatements,
-  kitchen: ["list", "view", "create", "update", "delete", "set-availability"],
-  cuisine: ["list", "view", "assign"],
-  menu: ["list", "view", "create", "update", "delete"],
-  order: ["list", "view", "create", "update", "cancel"],
-  favorite: ["list", "create", "delete"],
-  location: ["list", "create", "update", "delete"],
+  county: ["list", "view", "create", "update", "delete"],
+  constituency: ["list", "view", "create", "update", "delete"],
+  ward: ["list", "view", "create", "update", "delete"],
+  party: ["list", "view", "create", "update", "delete"],
+  governor: ["list", "view", "create", "update", "delete"],
+  mp: ["list", "view", "create", "update", "delete"],
+  mca: ["list", "view", "create", "update", "delete"],
+  suggestion: ["create", "list", "view", "review"],
 } as const;
 
-const organizationAc = createAccessControl(statement);
+export const ac = createAccessControl(statement);
 
-const organizationRoles = {
-  owner: organizationAc.newRole({
-    ...ownerAc.statements,
-    kitchen: ["list", "view", "create", "update", "delete", "set-availability"],
-    cuisine: ["list", "view", "assign"],
-    menu: ["list", "view", "create", "update", "delete"],
-    order: ["list", "view", "create", "update", "cancel"],
-    favorite: ["list", "create", "delete"],
-    location: ["list", "create", "update", "delete"],
-  }),
-  manager: organizationAc.newRole({
-    ...adminAc.statements,
-    kitchen: ["list", "view"],
-    cuisine: ["list", "view"],
-    menu: ["list", "view"],
-    order: ["list", "view", "create", "cancel"],
-    favorite: ["list", "create", "delete"],
-    location: ["list", "create", "update", "delete"],
-  }),
-  staff: organizationAc.newRole({
-    ...memberAc.statements,
-    kitchen: ["list", "view"],
-    cuisine: ["list", "view"],
-    menu: ["list", "view", "create", "update", "delete"],
-    order: ["list", "view", "create", "update"],
-    favorite: ["list", "create", "delete"],
-    location: ["list", "create", "update", "delete"],
-  }),
-};
+export const adminRole = ac.newRole({
+  user: ["create", "list", "set-role", "ban", "impersonate", "delete", "set-password"],
+  session: ["list", "revoke", "delete"],
+  county: ["list", "view", "create", "update", "delete"],
+  constituency: ["list", "view", "create", "update", "delete"],
+  ward: ["list", "view", "create", "update", "delete"],
+  party: ["list", "view", "create", "update", "delete"],
+  governor: ["list", "view", "create", "update", "delete"],
+  mp: ["list", "view", "create", "update", "delete"],
+  mca: ["list", "view", "create", "update", "delete"],
+  suggestion: ["create", "list", "view", "review"],
+});
 
-type BetterAuthUserRoles = "user" | "admin";
-type BetterAuthOrgRole = "owner" | "staff" | "member";
-type BetterAuthOrgRoles = BetterAuthOrgRole | BetterAuthOrgRole[];
+export const moderatorRole = ac.newRole({
+  user: ["list"],
+  session: ["list"],
+  county: ["list", "view", "create", "update", "delete"],
+  constituency: ["list", "view", "create", "update", "delete"],
+  ward: ["list", "view", "create", "update", "delete"],
+  party: ["list", "view", "create", "update", "delete"],
+  governor: ["list", "view", "create", "update", "delete"],
+  mp: ["list", "view", "create", "update", "delete"],
+  mca: ["list", "view", "create", "update", "delete"],
+  suggestion: ["create", "list", "view", "review"],
+});
 
-export {
-  organizationAc,
-  organizationRoles,
-  type BetterAuthOrgRole,
-  type BetterAuthOrgRoles,
-  type BetterAuthUserRoles,
-};
+export const userRole = ac.newRole({
+  user: ["list"],
+  session: ["list"],
+  county: ["list", "view"],
+  constituency: ["list", "view"],
+  ward: ["list", "view"],
+  party: ["list", "view"],
+  governor: ["list", "view"],
+  mp: ["list", "view"],
+  mca: ["list", "view"],
+  suggestion: ["create", "list", "view"],
+});
