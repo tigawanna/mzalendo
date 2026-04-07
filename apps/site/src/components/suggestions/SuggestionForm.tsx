@@ -18,6 +18,7 @@ import {
   GEOGRAPHIC_TARGET_TYPES,
   LEADER_TARGET_TYPES,
   TARGET_TYPE_LABELS,
+  GEOGRAPHIC_TO_LEADER_TYPE,
   type SuggestionType,
   type TargetType,
   type GeographicTargetType,
@@ -58,6 +59,25 @@ export function SuggestionForm() {
     });
   }
 
+  const incomingIsGeographic = GEOGRAPHIC_TARGET_TYPES.includes(
+    (search.targetType ?? "ward") as GeographicTargetType,
+  );
+  const incomingGeoType = incomingIsGeographic
+    ? (search.targetType as GeographicTargetType)
+    : undefined;
+
+  const isLeaderMode = suggestionType === "leader_assignment";
+  const leaderAreaLocked = isLeaderMode && incomingIsGeographic && !!targetId;
+
+  const resolvedLeaderEntityType: GeographicTargetType = leaderAreaLocked
+    ? incomingGeoType!
+    : leaderEntityType;
+  const resolvedLeaderEntityId = leaderAreaLocked ? targetId : leaderEntityId;
+
+  const resolvedTargetType: TargetType = isLeaderMode && incomingGeoType
+    ? GEOGRAPHIC_TO_LEADER_TYPE[incomingGeoType]
+    : targetType;
+
   const isGeographicTarget = GEOGRAPHIC_TARGET_TYPES.includes(
     targetType as GeographicTargetType,
   );
@@ -75,7 +95,7 @@ export function SuggestionForm() {
     suggestionType !== "new_entity" && suggestionType !== "leader_assignment";
 
   const targetTypeOptions =
-    suggestionType === "leader_assignment"
+    isLeaderMode
       ? LEADER_TARGET_TYPES
       : GEOGRAPHIC_TARGET_TYPES;
 
@@ -98,8 +118,8 @@ export function SuggestionForm() {
       case "leader_assignment":
         return {
           leaderName,
-          entityType: leaderEntityType,
-          entityId: leaderEntityId ?? 0,
+          entityType: resolvedLeaderEntityType,
+          entityId: resolvedLeaderEntityId ?? 0,
           partyId: partyId ?? 0,
           fromDate,
           ...(toDate ? { toDate } : {}),
@@ -112,7 +132,7 @@ export function SuggestionForm() {
 
     await createMutation.mutateAsync({
       suggestionType,
-      targetType,
+      targetType: resolvedTargetType,
       targetId: showTargetId && targetId ? targetId : null,
       reason,
       payload: buildPayload(),
@@ -147,9 +167,9 @@ export function SuggestionForm() {
         <div className="space-y-2">
           <Label htmlFor="targetType">Target Type</Label>
           <Select
-            value={targetType}
+            value={resolvedTargetType}
             onValueChange={(v) => updateSearch({ targetType: v })}
-            disabled={hasTargetLocked}
+            disabled={hasTargetLocked || leaderAreaLocked}
           >
             <SelectTrigger id="targetType">
               <SelectValue />
@@ -162,6 +182,11 @@ export function SuggestionForm() {
               ))}
             </SelectContent>
           </Select>
+          {leaderAreaLocked && existingName && (
+            <p className="text-xs text-muted-foreground">
+              Assigning a {TARGET_TYPE_LABELS[resolvedTargetType]} for {existingName}
+            </p>
+          )}
         </div>
       </div>
 
@@ -254,7 +279,7 @@ export function SuggestionForm() {
         </>
       )}
 
-      {suggestionType === "leader_assignment" && (
+      {isLeaderMode && (
         <>
           <div className="space-y-2">
             <Label htmlFor="leaderName">Leader Name</Label>
@@ -266,41 +291,50 @@ export function SuggestionForm() {
               required
             />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="leaderEntityType">Area Type</Label>
-              <Select
-                value={leaderEntityType}
-                onValueChange={(v) => updateSearch({ leaderEntityType: v })}
-              >
-                <SelectTrigger id="leaderEntityType">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {GEOGRAPHIC_TARGET_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {TARGET_TYPE_LABELS[t]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {leaderAreaLocked && existingName ? (
+            <div className="rounded-md border bg-muted/30 px-4 py-3">
+              <p className="text-sm font-medium">
+                Area: {TARGET_TYPE_LABELS[resolvedLeaderEntityType]} — {existingName}
+                <span className="ml-1 text-muted-foreground">(ID: {resolvedLeaderEntityId})</span>
+              </p>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="leaderEntityId">Area ID</Label>
-              <Input
-                id="leaderEntityId"
-                type="number"
-                placeholder="ID of the area"
-                value={leaderEntityId ?? ""}
-                onChange={(e) =>
-                  updateSearch({
-                    leaderEntityId: e.target.value ? Number(e.target.value) : undefined,
-                  })
-                }
-                required
-              />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="leaderEntityType">Area Type</Label>
+                <Select
+                  value={resolvedLeaderEntityType}
+                  onValueChange={(v) => updateSearch({ leaderEntityType: v })}
+                >
+                  <SelectTrigger id="leaderEntityType">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {GEOGRAPHIC_TARGET_TYPES.map((t) => (
+                      <SelectItem key={t} value={t}>
+                        {TARGET_TYPE_LABELS[t]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="leaderEntityId">Area ID</Label>
+                <Input
+                  id="leaderEntityId"
+                  type="number"
+                  placeholder="ID of the area"
+                  value={leaderEntityId ?? ""}
+                  onChange={(e) =>
+                    updateSearch({
+                      leaderEntityId: e.target.value ? Number(e.target.value) : undefined,
+                    })
+                  }
+                  required
+                />
+              </div>
             </div>
-          </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="partyId">Party ID</Label>
             <Input

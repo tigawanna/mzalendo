@@ -83,6 +83,12 @@ export const LEADER_TYPE_TO_GEOGRAPHIC: Record<LeaderTargetType, GeographicTarge
   mca: "ward",
 };
 
+export const GEOGRAPHIC_TO_LEADER_TYPE: Record<GeographicTargetType, LeaderTargetType> = {
+  county: "governor",
+  constituency: "mp",
+  ward: "mca",
+};
+
 export const WARD_SUGGESTION_TYPES = [
   "boundary_edit",
   "name_edit",

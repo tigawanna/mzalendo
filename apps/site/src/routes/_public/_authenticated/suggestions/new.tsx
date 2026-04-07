@@ -3,19 +3,19 @@ import { SuggestionForm } from "@/components/suggestions/SuggestionForm";
 import { z } from "zod";
 
 export const suggestionSearchSchema = z.object({
-  suggestionType: z.enum(["boundary_edit", "name_edit", "new_entity", "remove_entity", "leader_assignment"]).optional(),
-  targetType: z.enum(["county", "constituency", "ward", "governor", "mp", "mca"]).optional(),
-  targetId: z.coerce.number().positive().optional(),
+  suggestionType: z.enum(["boundary_edit", "name_edit", "new_entity", "remove_entity", "leader_assignment"]).catch(undefined as never).optional(),
+  targetType: z.enum(["county", "constituency", "ward", "governor", "mp", "mca"]).catch(undefined as never).optional(),
+  targetId: z.coerce.number().positive().catch(undefined as never).optional(),
   existingName: z.string().optional(),
   reason: z.string().optional(),
   currentName: z.string().optional(),
   proposedName: z.string().optional(),
-  parentId: z.coerce.number().positive().optional(),
+  parentId: z.coerce.number().positive().catch(undefined as never).optional(),
   proposedCode: z.string().optional(),
   leaderName: z.string().optional(),
-  leaderEntityType: z.enum(["county", "constituency", "ward"]).optional(),
-  leaderEntityId: z.coerce.number().positive().optional(),
-  partyId: z.coerce.number().positive().optional(),
+  leaderEntityType: z.enum(["county", "constituency", "ward"]).catch(undefined as never).optional(),
+  leaderEntityId: z.coerce.number().positive().catch(undefined as never).optional(),
+  partyId: z.coerce.number().positive().catch(undefined as never).optional(),
   fromDate: z.string().optional(),
   toDate: z.string().optional(),
 });
