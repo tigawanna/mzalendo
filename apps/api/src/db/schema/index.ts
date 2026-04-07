@@ -7,4 +7,5 @@ export * from "./parties";
 export * from "./governors";
 export * from "./mps";
 export * from "./mcas";
+export * from "./user-profiles";
 export * from "./relations";

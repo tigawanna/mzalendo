@@ -1,4 +1,5 @@
 import { relations } from "drizzle-orm";
+import { user } from "./auth-schema";
 import { kenyaCounties } from "./counties";
 import { kenyaConstituencies } from "./constituencies";
 import { kenyaWards } from "./wards";
@@ -6,6 +7,7 @@ import { kenyaParties } from "./parties";
 import { kenyaGovernors } from "./governors";
 import { kenyaMPs } from "./mps";
 import { kenyaMCAs } from "./mcas";
+import { userProfiles } from "./user-profiles";
 
 export const kenyaCountiesRelations = relations(kenyaCounties, ({ many }) => ({
   constituencies: many(kenyaConstituencies),
@@ -30,6 +32,7 @@ export const kenyaWardsRelations = relations(kenyaWards, ({ one, many }) => ({
     references: [kenyaConstituencies.id],
   }),
   mcas: many(kenyaMCAs),
+  userProfiles: many(userProfiles),
 }));
 
 export const kenyaPartiesRelations = relations(kenyaParties, ({ many }) => ({
@@ -68,5 +71,16 @@ export const kenyaMCAsRelations = relations(kenyaMCAs, ({ one }) => ({
   party: one(kenyaParties, {
     fields: [kenyaMCAs.partyId],
     references: [kenyaParties.id],
+  }),
+}));
+
+export const userProfileRelations = relations(userProfiles, ({ one }) => ({
+  user: one(user, {
+    fields: [userProfiles.userId],
+    references: [user.id],
+  }),
+  ward: one(kenyaWards, {
+    fields: [userProfiles.wardId],
+    references: [kenyaWards.id],
   }),
 }));
