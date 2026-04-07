@@ -51,8 +51,8 @@ export function WardCard({ ward }: WardCardProps) {
       </Link>
       {viewer?.data?.user && (
         <Link
-          to="/suggestions/wards/new"
-          search={{ wardId: ward.id, wardName: ward.name }}
+          to="/suggestions/new"
+          search={{ targetType: "ward", targetId: ward.id, existingName: ward.name }}
           className="absolute top-3 right-14 z-10 rounded-md border bg-background/90 p-1.5 text-muted-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent hover:text-foreground"
           onClick={(e) => e.stopPropagation()}
           title="Suggest a change"

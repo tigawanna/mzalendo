@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,46 +24,49 @@ import {
 } from "@repo/isomorphic/suggestion-types";
 import { Loader2Icon, SendIcon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
+import { wardNearbyQueryOptions } from "@/data-access-layer/wards/wards-query-options";
+import { useState } from "react";
+import { Route } from "@/routes/_public/_authenticated/suggestions/new";
 
-interface SuggestionFormProps {
-  defaultTargetType?: TargetType;
-  defaultTargetId?: number;
-  defaultSuggestionType?: SuggestionType;
-  existingGeojson?: string | null;
-  existingName?: string;
-}
-
-export function SuggestionForm({
-  defaultTargetType,
-  defaultTargetId,
-  defaultSuggestionType,
-  existingGeojson,
-  existingName,
-}: SuggestionFormProps) {
-  const navigate = useNavigate();
+export function SuggestionForm() {
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
   const createMutation = useCreateSuggestion();
 
-  const [suggestionType, setSuggestionType] = useState<SuggestionType>(
-    defaultSuggestionType ?? "name_edit",
-  );
-  const [targetType, setTargetType] = useState<TargetType>(defaultTargetType ?? "ward");
-  const [targetId, setTargetId] = useState<string>(defaultTargetId?.toString() ?? "");
-  const [reason, setReason] = useState("");
-
-  const [currentName, setCurrentName] = useState(existingName ?? "");
-  const [proposedName, setProposedName] = useState("");
-
-  const [parentId, setParentId] = useState("");
-  const [proposedCode, setProposedCode] = useState("");
-
-  const [leaderName, setLeaderName] = useState("");
-  const [leaderEntityType, setLeaderEntityType] = useState<GeographicTargetType>("county");
-  const [leaderEntityId, setLeaderEntityId] = useState("");
-  const [partyId, setPartyId] = useState("");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
-
   const [proposedGeometry, setProposedGeometry] = useState<string | null>(null);
+
+  const suggestionType: SuggestionType = search.suggestionType ?? "name_edit";
+  const targetType: TargetType = search.targetType ?? "ward";
+  const targetId = search.targetId;
+  const existingName = search.existingName;
+  const currentName = search.currentName ?? existingName ?? "";
+  const proposedName = search.proposedName ?? "";
+  const reason = search.reason ?? "";
+  const parentId = search.parentId;
+  const proposedCode = search.proposedCode ?? "";
+  const leaderName = search.leaderName ?? "";
+  const leaderEntityType: GeographicTargetType = search.leaderEntityType ?? "county";
+  const leaderEntityId = search.leaderEntityId;
+  const partyId = search.partyId;
+  const fromDate = search.fromDate ?? "";
+  const toDate = search.toDate ?? "";
+
+  function updateSearch(patch: Record<string, unknown>) {
+    void navigate({
+      search: (prev) => ({ ...prev, ...patch }),
+      replace: true,
+    });
+  }
+
+  const isGeographicTarget = GEOGRAPHIC_TARGET_TYPES.includes(
+    targetType as GeographicTargetType,
+  );
+
+  const { data: wardData } = useQuery({
+    ...wardNearbyQueryOptions(targetId ?? 0),
+    enabled: isGeographicTarget && targetType === "ward" && !!targetId,
+  });
+  const existingGeojson = wardData?.data?.[0]?.geojson ?? null;
 
   const showGeometryEditor =
     suggestionType === "boundary_edit" || suggestionType === "new_entity";
@@ -76,29 +79,31 @@ export function SuggestionForm({
       ? LEADER_TARGET_TYPES
       : GEOGRAPHIC_TARGET_TYPES;
 
-  function buildPayload(): Record<string, unknown> {
+  const hasTargetLocked = !!targetId && !!existingName;
+
+  function buildPayload() {
     switch (suggestionType) {
       case "boundary_edit":
-        return { currentName };
+        return { currentName } as const;
       case "name_edit":
-        return { currentName, proposedName };
+        return { currentName, proposedName } as const;
       case "new_entity":
         return {
           proposedName,
-          parentId: Number(parentId),
+          parentId: parentId ?? 0,
           ...(proposedCode ? { proposedCode } : {}),
-        };
+        } as const;
       case "remove_entity":
-        return { currentName };
+        return { currentName } as const;
       case "leader_assignment":
         return {
           leaderName,
           entityType: leaderEntityType,
-          entityId: Number(leaderEntityId),
-          partyId: Number(partyId),
+          entityId: leaderEntityId ?? 0,
+          partyId: partyId ?? 0,
           fromDate,
           ...(toDate ? { toDate } : {}),
-        };
+        } as const;
     }
   }
 
@@ -108,13 +113,13 @@ export function SuggestionForm({
     await createMutation.mutateAsync({
       suggestionType,
       targetType,
-      targetId: showTargetId && targetId ? Number(targetId) : null,
+      targetId: showTargetId && targetId ? targetId : null,
       reason,
       payload: buildPayload(),
       proposedGeometry: showGeometryEditor ? proposedGeometry : null,
     });
 
-    void navigate({ to: "/suggestions" });
+    void navigate({ to: "/suggestions", search: { page: 1, perPage: 20 } });
   }
 
   return (
@@ -124,7 +129,7 @@ export function SuggestionForm({
           <Label htmlFor="suggestionType">Suggestion Type</Label>
           <Select
             value={suggestionType}
-            onValueChange={(v) => setSuggestionType(v as SuggestionType)}
+            onValueChange={(v) => updateSearch({ suggestionType: v })}
           >
             <SelectTrigger id="suggestionType">
               <SelectValue />
@@ -143,7 +148,8 @@ export function SuggestionForm({
           <Label htmlFor="targetType">Target Type</Label>
           <Select
             value={targetType}
-            onValueChange={(v) => setTargetType(v as TargetType)}
+            onValueChange={(v) => updateSearch({ targetType: v })}
+            disabled={hasTargetLocked}
           >
             <SelectTrigger id="targetType">
               <SelectValue />
@@ -166,9 +172,14 @@ export function SuggestionForm({
             id="targetId"
             type="number"
             placeholder="ID of the entity to modify"
-            value={targetId}
-            onChange={(e) => setTargetId(e.target.value)}
+            value={targetId ?? ""}
+            onChange={(e) =>
+              updateSearch({
+                targetId: e.target.value ? Number(e.target.value) : undefined,
+              })
+            }
             required
+            disabled={hasTargetLocked}
           />
         </div>
       )}
@@ -182,8 +193,9 @@ export function SuggestionForm({
             id="currentName"
             placeholder="Current name of the entity"
             value={currentName}
-            onChange={(e) => setCurrentName(e.target.value)}
+            onChange={(e) => updateSearch({ currentName: e.target.value || undefined })}
             required
+            disabled={!!existingName}
           />
         </div>
       )}
@@ -195,7 +207,7 @@ export function SuggestionForm({
             id="proposedName"
             placeholder="What the name should be"
             value={proposedName}
-            onChange={(e) => setProposedName(e.target.value)}
+            onChange={(e) => updateSearch({ proposedName: e.target.value || undefined })}
             required
           />
         </div>
@@ -209,7 +221,7 @@ export function SuggestionForm({
               id="newProposedName"
               placeholder="Name of the new entity"
               value={proposedName}
-              onChange={(e) => setProposedName(e.target.value)}
+              onChange={(e) => updateSearch({ proposedName: e.target.value || undefined })}
               required
             />
           </div>
@@ -220,8 +232,12 @@ export function SuggestionForm({
                 id="parentId"
                 type="number"
                 placeholder="ID of the parent entity"
-                value={parentId}
-                onChange={(e) => setParentId(e.target.value)}
+                value={parentId ?? ""}
+                onChange={(e) =>
+                  updateSearch({
+                    parentId: e.target.value ? Number(e.target.value) : undefined,
+                  })
+                }
                 required
               />
             </div>
@@ -231,7 +247,7 @@ export function SuggestionForm({
                 id="proposedCode"
                 placeholder="Official code if known"
                 value={proposedCode}
-                onChange={(e) => setProposedCode(e.target.value)}
+                onChange={(e) => updateSearch({ proposedCode: e.target.value || undefined })}
               />
             </div>
           </div>
@@ -246,7 +262,7 @@ export function SuggestionForm({
               id="leaderName"
               placeholder="Full name of the leader"
               value={leaderName}
-              onChange={(e) => setLeaderName(e.target.value)}
+              onChange={(e) => updateSearch({ leaderName: e.target.value || undefined })}
               required
             />
           </div>
@@ -255,7 +271,7 @@ export function SuggestionForm({
               <Label htmlFor="leaderEntityType">Area Type</Label>
               <Select
                 value={leaderEntityType}
-                onValueChange={(v) => setLeaderEntityType(v as GeographicTargetType)}
+                onValueChange={(v) => updateSearch({ leaderEntityType: v })}
               >
                 <SelectTrigger id="leaderEntityType">
                   <SelectValue />
@@ -275,24 +291,30 @@ export function SuggestionForm({
                 id="leaderEntityId"
                 type="number"
                 placeholder="ID of the area"
-                value={leaderEntityId}
-                onChange={(e) => setLeaderEntityId(e.target.value)}
+                value={leaderEntityId ?? ""}
+                onChange={(e) =>
+                  updateSearch({
+                    leaderEntityId: e.target.value ? Number(e.target.value) : undefined,
+                  })
+                }
                 required
               />
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="partyId">Party ID</Label>
-              <Input
-                id="partyId"
-                type="number"
-                placeholder="Political party ID"
-                value={partyId}
-                onChange={(e) => setPartyId(e.target.value)}
-                required
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="partyId">Party ID</Label>
+            <Input
+              id="partyId"
+              type="number"
+              placeholder="Political party ID"
+              value={partyId ?? ""}
+              onChange={(e) =>
+                updateSearch({
+                  partyId: e.target.value ? Number(e.target.value) : undefined,
+                })
+              }
+              required
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -301,7 +323,7 @@ export function SuggestionForm({
                 id="fromDate"
                 type="date"
                 value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
+                onChange={(e) => updateSearch({ fromDate: e.target.value || undefined })}
                 required
               />
             </div>
@@ -311,7 +333,7 @@ export function SuggestionForm({
                 id="toDate"
                 type="date"
                 value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
+                onChange={(e) => updateSearch({ toDate: e.target.value || undefined })}
               />
             </div>
           </div>
@@ -339,7 +361,7 @@ export function SuggestionForm({
           id="reason"
           placeholder="Explain why this change should be made..."
           value={reason}
-          onChange={(e) => setReason(e.target.value)}
+          onChange={(e) => updateSearch({ reason: e.target.value || undefined })}
           rows={4}
           required
           maxLength={2000}

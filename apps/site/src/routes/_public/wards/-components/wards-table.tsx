@@ -63,8 +63,8 @@ export function WardsTable({ items, startIndex = 0 }: WardsTableProps) {
                     <div className="flex items-center justify-end gap-2">
                       {viewer?.data?.user && (
                         <Link
-                          to="/suggestions/wards/new"
-                          search={{ wardId: ward.id, wardName: ward.name }}
+                          to="/suggestions/new"
+                          search={{ targetType: "ward", targetId: ward.id, existingName: ward.name }}
                           className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                           title="Suggest a change"
                         >
