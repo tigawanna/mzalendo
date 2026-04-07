@@ -14,8 +14,4 @@ export const queryKeyPrefixes = {
   suggestionDetail: "suggestionDetail",
   suggestionsPending: "suggestionsPending",
   suggestionGeometry: "suggestionGeometry",
-  wardSuggestions: "wardSuggestions",
-  wardSuggestionDetail: "wardSuggestionDetail",
-  wardSuggestionsPending: "wardSuggestionsPending",
-  wardSuggestionGeometry: "wardSuggestionGeometry",
 } as const;

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SuggestionForm } from "@/components/suggestions/SuggestionForm";
+import { TARGET_TYPE_LABELS, type TargetType } from "@repo/isomorphic/suggestion-types";
 import { z } from "zod";
 
 export const suggestionSearchSchema = z.object({
@@ -31,17 +32,25 @@ export const Route = createFileRoute("/_public/_authenticated/suggestions/new")(
 function NewSuggestionPage() {
   const search = Route.useSearch();
 
-  const heading = search.existingName
-    ? `Suggest Changes to ${search.existingName}`
-    : "Submit a Suggestion";
+  const targetLabel = search.targetType
+    ? TARGET_TYPE_LABELS[search.targetType as TargetType]
+    : null;
+
+  const heading = search.existingName && targetLabel
+    ? `Suggest Changes to ${search.existingName} (${targetLabel})`
+    : search.existingName
+      ? `Suggest Changes to ${search.existingName}`
+      : "Submit a Suggestion";
+
+  const subtitle = search.existingName && targetLabel
+    ? `Correct the name, fix the boundary, assign a leader, or flag an issue with this ${targetLabel.toLowerCase()}`
+    : "Help improve our data by suggesting name corrections, boundary fixes, leader assignments, or removals";
 
   return (
     <div className="container mx-auto max-w-2xl space-y-6 overflow-auto py-8">
       <div>
         <h1 className="text-2xl font-bold">{heading}</h1>
-        <p className="text-sm text-muted-foreground">
-          Help improve our data by suggesting corrections, additions, or removals
-        </p>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
       </div>
 
       <SuggestionForm />
