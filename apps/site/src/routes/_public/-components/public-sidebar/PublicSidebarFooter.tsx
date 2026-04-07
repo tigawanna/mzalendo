@@ -1,3 +1,4 @@
+import { SidebarUser } from "@/components/sidebar/SidebarUser";
 import { viewerqueryOptions } from "@/data-access-layer/auth/viewer";
 import { useTheme } from "@/lib/tanstack/router/use-theme";
 import {
@@ -8,7 +9,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, LogIn, Moon, Sun } from "lucide-react";
+import { LogIn, Moon, Sun } from "lucide-react";
 
 export function PublicSidebarFooter() {
   const { theme, updateTheme } = useTheme();
@@ -33,29 +34,30 @@ export function PublicSidebarFooter() {
   }
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton onClick={toggleTheme}>
-          {theme === "light" ? <Moon className="size-4" /> : <Sun className="size-4" />}
-          {showLabel && <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>}
-        </SidebarMenuButton>
-      </SidebarMenuItem>
+    <>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton onClick={toggleTheme}>
+            {theme === "light" ? <Moon className="size-4" /> : <Sun className="size-4" />}
+            {showLabel && <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>}
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
 
-      <SidebarMenuItem>
-        <SidebarMenuButton asChild>
-          {isAuthenticated ? (
-            <Link to="/dashboard">
-              <LayoutDashboard className="size-4" />
-              {showLabel && <span>Dashboard</span>}
-            </Link>
-          ) : (
-            <Link to="/auth" search={{ returnTo: "/" }}>
-              <LogIn className="size-4" />
-              {showLabel && <span>Sign in</span>}
-            </Link>
-          )}
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
+      {isAuthenticated ? (
+        <SidebarUser />
+      ) : (
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild>
+              <Link to="/auth" search={{ returnTo: "/" }}>
+                <LogIn className="size-4" />
+                {showLabel && <span>Sign in</span>}
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      )}
+    </>
   );
 }

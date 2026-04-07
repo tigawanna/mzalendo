@@ -16,7 +16,7 @@ import {
   User,
 } from "lucide-react";
 
-export const Route = createFileRoute("/_dashboard/profile")({
+export const Route = createFileRoute("/_public/_authenticated/profile")({
   component: ProfilePage,
 });
 
@@ -30,11 +30,11 @@ function ProfileRow({ label, value }: { label: string; value: React.ReactNode })
 }
 
 function ProfilePage() {
-  const { viewer,viewerQuery } = useViewer();
+  const { viewer, viewerQuery } = useViewer();
   const user = viewer.user;
   const session = viewer.session;
 
-  if(viewerQuery.isPending || !user) {
+  if (viewerQuery.isPending || !user) {
     return <RouterPendingComponent />;
   }
 
@@ -44,7 +44,7 @@ function ProfilePage() {
   const sessionCreated = session?.createdAt ? format(new Date(session.createdAt), "PPP p") : "—";
 
   return (
-    <div className="flex h-full w-full flex-col gap-8 p-6">
+    <div className="flex h-full min-h-screen w-full flex-col gap-8 p-6 overflow-auto">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
         <Avatar className="size-20 rounded-xl border border-base-300 shadow-sm">
           <AvatarImage src={avatarUrl} alt={user.name} />

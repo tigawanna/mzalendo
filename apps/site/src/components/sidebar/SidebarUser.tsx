@@ -1,4 +1,3 @@
-"use client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -18,16 +17,14 @@ import {
 import { useViewer } from "@/data-access-layer/auth/viewer";
 import {
   BadgeCheck,
-  Bell,
   ChevronsUpDown,
-  CreditCard,
   LogOut,
+  Settings,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 
-export function DashboardSidebarUser() {
+export function SidebarUser() {
   const tsrNavigate = useNavigate();
   const { isMobile } = useSidebar();
   const { viewer, logoutMutation } = useViewer();
@@ -47,7 +44,7 @@ export function DashboardSidebarUser() {
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="size-6 rounded-lg">
+              <Avatar className="size-6 shrink-0 rounded-lg">
                 <AvatarImage src={avatarUrl} alt={viewer.user?.name} />
                 <AvatarFallback className="rounded-lg">
                   {viewer.user?.name?.slice(0, 2)}
@@ -87,27 +84,18 @@ export function DashboardSidebarUser() {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <Sparkles />
-                Upgrade to Pro
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
               <Link to="/profile" className="w-full">
                 <DropdownMenuItem>
                   <BadgeCheck />
-                  Account
+                  Profile
                 </DropdownMenuItem>
               </Link>
-              <DropdownMenuItem>
-                <CreditCard />
-                Billing
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Bell />
-                Notifications
-              </DropdownMenuItem>
+              <Link to="/settings" className="w-full">
+                <DropdownMenuItem>
+                  <Settings />
+                  Settings
+                </DropdownMenuItem>
+              </Link>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem

@@ -12,18 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TestRouteImport } from './routes/test'
 import { Route as AuthLayoutRouteImport } from './routes/auth/layout'
 import { Route as PublicLayoutRouteImport } from './routes/_public/layout'
-import { Route as DashboardLayoutRouteImport } from './routes/_dashboard/layout'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
 import { Route as AuthSignupRouteImport } from './routes/auth/signup'
-import { Route as DashboardSettingsRouteImport } from './routes/_dashboard/settings'
-import { Route as DashboardProfileRouteImport } from './routes/_dashboard/profile'
-import { Route as DashboardDashboardRouteImport } from './routes/_dashboard/dashboard'
+import { Route as PublicAuthenticatedLayoutRouteImport } from './routes/_public/_authenticated/layout'
 import { Route as PublicWardsIndexRouteImport } from './routes/_public/wards/index'
 import { Route as PublicNiceIndexRouteImport } from './routes/_public/nice/index'
 import { Route as PublicWardsMapRouteImport } from './routes/_public/wards/map'
 import { Route as PublicWardsListRouteImport } from './routes/_public/wards/list'
 import { Route as PublicWardsWardIdRouteImport } from './routes/_public/wards/$wardId'
+import { Route as PublicAuthenticatedSettingsRouteImport } from './routes/_public/_authenticated/settings'
+import { Route as PublicAuthenticatedProfileRouteImport } from './routes/_public/_authenticated/profile'
 
 const TestRoute = TestRouteImport.update({
   id: '/test',
@@ -37,10 +36,6 @@ const AuthLayoutRoute = AuthLayoutRouteImport.update({
 } as any)
 const PublicLayoutRoute = PublicLayoutRouteImport.update({
   id: '/_public',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardLayoutRoute = DashboardLayoutRouteImport.update({
-  id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -58,21 +53,11 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => AuthLayoutRoute,
 } as any)
-const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => DashboardLayoutRoute,
-} as any)
-const DashboardProfileRoute = DashboardProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => DashboardLayoutRoute,
-} as any)
-const DashboardDashboardRoute = DashboardDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => DashboardLayoutRoute,
-} as any)
+const PublicAuthenticatedLayoutRoute =
+  PublicAuthenticatedLayoutRouteImport.update({
+    id: '/_authenticated',
+    getParentRoute: () => PublicLayoutRoute,
+  } as any)
 const PublicWardsIndexRoute = PublicWardsIndexRouteImport.update({
   id: '/wards/',
   path: '/wards/',
@@ -98,16 +83,27 @@ const PublicWardsWardIdRoute = PublicWardsWardIdRouteImport.update({
   path: '/wards/$wardId',
   getParentRoute: () => PublicLayoutRoute,
 } as any)
+const PublicAuthenticatedSettingsRoute =
+  PublicAuthenticatedSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => PublicAuthenticatedLayoutRoute,
+  } as any)
+const PublicAuthenticatedProfileRoute =
+  PublicAuthenticatedProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => PublicAuthenticatedLayoutRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthLayoutRouteWithChildren
   '/test': typeof TestRoute
-  '/dashboard': typeof DashboardDashboardRoute
-  '/profile': typeof DashboardProfileRoute
-  '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
+  '/profile': typeof PublicAuthenticatedProfileRoute
+  '/settings': typeof PublicAuthenticatedSettingsRoute
   '/wards/$wardId': typeof PublicWardsWardIdRoute
   '/wards/list': typeof PublicWardsListRoute
   '/wards/map': typeof PublicWardsMapRoute
@@ -117,11 +113,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/test': typeof TestRoute
-  '/dashboard': typeof DashboardDashboardRoute
-  '/profile': typeof DashboardProfileRoute
-  '/settings': typeof DashboardSettingsRoute
   '/auth/signup': typeof AuthSignupRoute
   '/auth': typeof AuthIndexRoute
+  '/profile': typeof PublicAuthenticatedProfileRoute
+  '/settings': typeof PublicAuthenticatedSettingsRoute
   '/wards/$wardId': typeof PublicWardsWardIdRoute
   '/wards/list': typeof PublicWardsListRoute
   '/wards/map': typeof PublicWardsMapRoute
@@ -131,15 +126,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_dashboard': typeof DashboardLayoutRouteWithChildren
   '/_public': typeof PublicLayoutRouteWithChildren
   '/auth': typeof AuthLayoutRouteWithChildren
   '/test': typeof TestRoute
-  '/_dashboard/dashboard': typeof DashboardDashboardRoute
-  '/_dashboard/profile': typeof DashboardProfileRoute
-  '/_dashboard/settings': typeof DashboardSettingsRoute
+  '/_public/_authenticated': typeof PublicAuthenticatedLayoutRouteWithChildren
   '/auth/signup': typeof AuthSignupRoute
   '/auth/': typeof AuthIndexRoute
+  '/_public/_authenticated/profile': typeof PublicAuthenticatedProfileRoute
+  '/_public/_authenticated/settings': typeof PublicAuthenticatedSettingsRoute
   '/_public/wards/$wardId': typeof PublicWardsWardIdRoute
   '/_public/wards/list': typeof PublicWardsListRoute
   '/_public/wards/map': typeof PublicWardsMapRoute
@@ -152,11 +146,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/test'
-    | '/dashboard'
-    | '/profile'
-    | '/settings'
     | '/auth/signup'
     | '/auth/'
+    | '/profile'
+    | '/settings'
     | '/wards/$wardId'
     | '/wards/list'
     | '/wards/map'
@@ -166,11 +159,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/test'
-    | '/dashboard'
-    | '/profile'
-    | '/settings'
     | '/auth/signup'
     | '/auth'
+    | '/profile'
+    | '/settings'
     | '/wards/$wardId'
     | '/wards/list'
     | '/wards/map'
@@ -179,15 +171,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/_dashboard'
     | '/_public'
     | '/auth'
     | '/test'
-    | '/_dashboard/dashboard'
-    | '/_dashboard/profile'
-    | '/_dashboard/settings'
+    | '/_public/_authenticated'
     | '/auth/signup'
     | '/auth/'
+    | '/_public/_authenticated/profile'
+    | '/_public/_authenticated/settings'
     | '/_public/wards/$wardId'
     | '/_public/wards/list'
     | '/_public/wards/map'
@@ -197,7 +188,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DashboardLayoutRoute: typeof DashboardLayoutRouteWithChildren
   PublicLayoutRoute: typeof PublicLayoutRouteWithChildren
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
   TestRoute: typeof TestRoute
@@ -226,13 +216,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicLayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_dashboard': {
-      id: '/_dashboard'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof DashboardLayoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -254,26 +237,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthLayoutRoute
     }
-    '/_dashboard/settings': {
-      id: '/_dashboard/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof DashboardSettingsRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/profile': {
-      id: '/_dashboard/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof DashboardProfileRouteImport
-      parentRoute: typeof DashboardLayoutRoute
-    }
-    '/_dashboard/dashboard': {
-      id: '/_dashboard/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardDashboardRouteImport
-      parentRoute: typeof DashboardLayoutRoute
+    '/_public/_authenticated': {
+      id: '/_public/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicAuthenticatedLayoutRouteImport
+      parentRoute: typeof PublicLayoutRoute
     }
     '/_public/wards/': {
       id: '/_public/wards/'
@@ -310,26 +279,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicWardsWardIdRouteImport
       parentRoute: typeof PublicLayoutRoute
     }
+    '/_public/_authenticated/settings': {
+      id: '/_public/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof PublicAuthenticatedSettingsRouteImport
+      parentRoute: typeof PublicAuthenticatedLayoutRoute
+    }
+    '/_public/_authenticated/profile': {
+      id: '/_public/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof PublicAuthenticatedProfileRouteImport
+      parentRoute: typeof PublicAuthenticatedLayoutRoute
+    }
   }
 }
 
-interface DashboardLayoutRouteChildren {
-  DashboardDashboardRoute: typeof DashboardDashboardRoute
-  DashboardProfileRoute: typeof DashboardProfileRoute
-  DashboardSettingsRoute: typeof DashboardSettingsRoute
+interface PublicAuthenticatedLayoutRouteChildren {
+  PublicAuthenticatedProfileRoute: typeof PublicAuthenticatedProfileRoute
+  PublicAuthenticatedSettingsRoute: typeof PublicAuthenticatedSettingsRoute
 }
 
-const DashboardLayoutRouteChildren: DashboardLayoutRouteChildren = {
-  DashboardDashboardRoute: DashboardDashboardRoute,
-  DashboardProfileRoute: DashboardProfileRoute,
-  DashboardSettingsRoute: DashboardSettingsRoute,
-}
+const PublicAuthenticatedLayoutRouteChildren: PublicAuthenticatedLayoutRouteChildren =
+  {
+    PublicAuthenticatedProfileRoute: PublicAuthenticatedProfileRoute,
+    PublicAuthenticatedSettingsRoute: PublicAuthenticatedSettingsRoute,
+  }
 
-const DashboardLayoutRouteWithChildren = DashboardLayoutRoute._addFileChildren(
-  DashboardLayoutRouteChildren,
-)
+const PublicAuthenticatedLayoutRouteWithChildren =
+  PublicAuthenticatedLayoutRoute._addFileChildren(
+    PublicAuthenticatedLayoutRouteChildren,
+  )
 
 interface PublicLayoutRouteChildren {
+  PublicAuthenticatedLayoutRoute: typeof PublicAuthenticatedLayoutRouteWithChildren
   PublicWardsWardIdRoute: typeof PublicWardsWardIdRoute
   PublicWardsListRoute: typeof PublicWardsListRoute
   PublicWardsMapRoute: typeof PublicWardsMapRoute
@@ -338,6 +322,7 @@ interface PublicLayoutRouteChildren {
 }
 
 const PublicLayoutRouteChildren: PublicLayoutRouteChildren = {
+  PublicAuthenticatedLayoutRoute: PublicAuthenticatedLayoutRouteWithChildren,
   PublicWardsWardIdRoute: PublicWardsWardIdRoute,
   PublicWardsListRoute: PublicWardsListRoute,
   PublicWardsMapRoute: PublicWardsMapRoute,
@@ -365,7 +350,6 @@ const AuthLayoutRouteWithChildren = AuthLayoutRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DashboardLayoutRoute: DashboardLayoutRouteWithChildren,
   PublicLayoutRoute: PublicLayoutRouteWithChildren,
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
   TestRoute: TestRoute,

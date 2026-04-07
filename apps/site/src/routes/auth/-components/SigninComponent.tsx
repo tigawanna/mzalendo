@@ -13,8 +13,7 @@ export function SigninComponent() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        // callbackURL: "/dashboard",
-        callbackURL: `${window.location.origin}${returnTo || "/dashboard"}`,
+        callbackURL: `${window.location.origin}${returnTo || "/"}`,
       });
       if (error) throw error;
     } catch (err) {

@@ -13,7 +13,9 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { viewerqueryOptions } from "@/data-access-layer/auth/viewer";
 import { TSRBreadCrumbs } from "@/lib/tanstack/router/TSRBreadCrumbs";
+import { useQuery } from "@tanstack/react-query";
 import { Outlet } from "@tanstack/react-router";
 import { PublicSidebarFooter } from "./PublicSidebarFooter";
 import { PublicSidebarHeader } from "./PublicSidebarHeader";
@@ -21,9 +23,19 @@ import { PublicSidebarHeader } from "./PublicSidebarHeader";
 interface PublicLayoutProps {
   sidebarRoutes: SidebarItem[];
   sidebarLabel: string;
+  protectedRoutes: SidebarItem[];
+  protectedLabel: string;
 }
 
-export function PublicLayout({ sidebarRoutes, sidebarLabel }: PublicLayoutProps) {
+export function PublicLayout({
+  sidebarRoutes,
+  sidebarLabel,
+  protectedRoutes,
+  protectedLabel,
+}: PublicLayoutProps) {
+  const { data } = useQuery(viewerqueryOptions);
+  const isAuthenticated = Boolean(data?.data?.user);
+
   return (
     <SidebarProvider defaultOpen={false}>
       <Sidebar collapsible="icon">
@@ -36,11 +48,19 @@ export function PublicLayout({ sidebarRoutes, sidebarLabel }: PublicLayoutProps)
               {sidebarLabel}
             </SidebarGroupLabel>
             <SidebarLinks links={sidebarRoutes} />
+
+            {isAuthenticated && protectedRoutes.length > 0 && (
+              <>
+                <SidebarGroupLabel className="mt-4 text-sm font-semibold tracking-wide">
+                  {protectedLabel}
+                </SidebarGroupLabel>
+                <SidebarLinks links={protectedRoutes} />
+              </>
+            )}
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className="gap-3">
+        <SidebarFooter className="pb-3">
           <PublicSidebarFooter />
-          <div className="h-1" />
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>

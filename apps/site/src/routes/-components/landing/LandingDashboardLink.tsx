@@ -7,15 +7,15 @@ export default function LandingDashboardLink() {
 
   if (viewer?.user) {
     return (
-      <Link to="/dashboard">
+      <Link to="/profile">
         <Button size="sm" className="rounded-full px-6">
-          Dashboard
+          My Account
         </Button>
       </Link>
     );
   }
   return (
-    <Link to="/auth" search={{ returnTo: "/dashboard" }}>
+    <Link to="/auth" search={{ returnTo: "/profile" }}>
       <Button size="sm" className="rounded-full px-6">
         Get Started
       </Button>
